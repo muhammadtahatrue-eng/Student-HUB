@@ -165,7 +165,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
           onVerificationPendingChange?.(cleanEmail);
           setUnconfirmedLoginBanner({
             type: 'info',
-            text: 'Your email address has not been verified yet. Confirm your email via the link or verification code below to unlock Step 2.'
+            text: 'Your email address has not been verified yet. Please open the confirmation link sent to your email or resend a new link below to unlock Step 2.'
           });
           setPassword('');
         } else {

@@ -349,8 +349,6 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
     const pending = loadPendingSignupDraft();
     return pending?.email || null;
   });
-  const [otpCode, setOtpCode] = useState('');
-  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
   const [isCheckingVerification, setIsCheckingVerification] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
@@ -621,7 +619,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
       }
       if (!silent) {
         setResendErrorMsg(
-          'Your email is not verified yet. Please click the verification link in your inbox or enter the 6-digit code below.'
+          'Your email is not verified yet. Please click the confirmation link in your inbox, then try again.'
         );
       }
     } catch {
@@ -785,56 +783,6 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
     } catch (err: any) {
       setErrorMsg(err?.message || 'A network error occurred while creating your account.');
       setIsSubmittingStep1(false);
-    }
-  };
-
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const targetEmail = (verificationPendingEmail || email).trim().toLowerCase();
-    const cleanToken = otpCode.trim();
-    if (!targetEmail || !cleanToken || isVerifyingOtp) return;
-
-    setResendErrorMsg(null);
-    setResendSuccessMsg(null);
-
-    const supabase = getSupabaseInstance(supabaseConfig);
-    if (!supabase) {
-      setResendErrorMsg('Authentication service is not configured yet.');
-      return;
-    }
-
-    setIsVerifyingOtp(true);
-    try {
-      const { data, error } = await supabase.auth.verifyOtp({
-        email: targetEmail,
-        token: cleanToken,
-        type: 'signup'
-      });
-
-      if (error) {
-        setResendErrorMsg(
-          error.message || 'Invalid or expired verification code. Please check your email or resend.'
-        );
-        setIsVerifyingOtp(false);
-        return;
-      }
-
-      const verifiedUser = data.user || data.session?.user;
-      if (verifiedUser && verifiedUser.email_confirmed_at) {
-        const hydrated = await fetchAuthenticatedUserProfile(supabase, verifiedUser);
-        setVerificationPendingEmail(null);
-        onVerificationPendingChange?.(null);
-        clearPendingSignupDraft();
-        setIsVerifyingOtp(false);
-        onStep1Authenticated?.(hydrated, true);
-        return;
-      }
-
-      await checkVerificationNow(false);
-    } catch (err: any) {
-      setResendErrorMsg(err?.message || 'Could not verify code. Please try again.');
-    } finally {
-      setIsVerifyingOtp(false);
     }
   };
 
@@ -1353,11 +1301,11 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                       Verify your email address
                     </h1>
                     <p className="text-xs text-white/65 leading-relaxed max-w-md mx-auto">
-                      We sent a verification email to{' '}
+                      We sent a confirmation link to{' '}
                       <span className="text-[#00f0ff] font-mono font-semibold break-all">
                         {verificationPendingEmail}
                       </span>
-                      . Open the confirmation link in your email or enter the verification code below to unlock Step 2.
+                      . Click the confirmation link in your email to verify your account and unlock Step 2.
                     </p>
                   </div>
 
@@ -1381,55 +1329,13 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                     </div>
                   )}
 
-                  {/* Optional 6-digit OTP Verification Code Entry */}
-                  <form onSubmit={handleVerifyOtp} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
-                    <label
-                      htmlFor="onboarding-otp-code"
-                      className="block text-xs font-semibold text-white/85"
-                    >
-                      Have a verification code? Enter it here
-                    </label>
-                    <div className="flex flex-col sm:flex-row gap-2">
-                      <input
-                        id="onboarding-otp-code"
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        value={otpCode}
-                        onChange={(e) => {
-                          setOtpCode(e.target.value.replace(/\s+/g, ''));
-                          if (resendErrorMsg) setResendErrorMsg(null);
-                        }}
-                        placeholder="Enter 6-digit code"
-                        className="flex-1 px-3.5 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-xs font-mono tracking-widest focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
-                      />
-                      <button
-                        type="submit"
-                        disabled={isVerifyingOtp || otpCode.trim().length < 6}
-                        className="px-4 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-40 text-black font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
-                      >
-                        {isVerifyingOtp ? (
-                          <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            <span>Verifying...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Check className="w-3.5 h-3.5" />
-                            <span>Verify Code</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </form>
-
                   {/* Resend & Manual Status Check Actions */}
-                  <div className="space-y-2.5">
+                  <div className="space-y-2.5 pt-1">
                     <button
                       type="button"
                       onClick={() => checkVerificationNow(false)}
                       disabled={isCheckingVerification}
-                      className="w-full py-2.5 px-5 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-50 border border-white/15 text-white font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
+                      className="w-full py-2.5 px-5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-50 text-black font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,240,255,0.2)]"
                     >
                       {isCheckingVerification ? (
                         <>
@@ -1438,7 +1344,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                         </>
                       ) : (
                         <>
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#00f0ff]" />
+                          <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>I&apos;ve Verified My Email — Continue</span>
                         </>
                       )}
@@ -1453,7 +1359,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                       {isResending ? (
                         <>
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Sending Verification Email...</span>
+                          <span>Sending Confirmation Link...</span>
                         </>
                       ) : resendCooldown > 0 ? (
                         <>
@@ -1463,7 +1369,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                       ) : (
                         <>
                           <RefreshCw className="w-3.5 h-3.5" />
-                          <span>Resend Verification Link / Code</span>
+                          <span>Resend Confirmation Link</span>
                         </>
                       )}
                     </button>
