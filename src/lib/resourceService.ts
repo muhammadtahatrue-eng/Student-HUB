@@ -75,6 +75,17 @@ export function recordUploadedNoteOwnership(noteId: string, uploaderId: string):
   } catch {}
 }
 
+function removeOwnedNoteOwnership(noteId: string): void {
+  if (!noteId) return;
+  try {
+    const reg = getOwnedNotesRegistry();
+    if (reg[noteId]) {
+      delete reg[noteId];
+      localStorage.setItem(STORAGE_KEY_OWNED_NOTE_IDS, JSON.stringify(reg));
+    }
+  } catch {}
+}
+
 /**
  * Strictly determines whether the given user is the original uploader of `note`
  * and is therefore authorized to delete (or manage) it.
@@ -98,7 +109,8 @@ export function canUserDeleteNote(
   const currentUserId = user?.id?.trim();
   const localUploaderId = getOrCreateLocalUploaderId();
   const ownedRegistry = getOwnedNotesRegistry();
-  const recordedOwnerId = note.uploaderId?.trim() || ownedRegistry[note.id];
+  const recordedOwnerId =
+    note.uploaderId?.trim() || ownedRegistry[note.id];
 
   // 1. If the note has an explicit uploaderId (either on the record or in ownership registry)
   if (recordedOwnerId) {
@@ -1748,94 +1760,183 @@ export async function updateSharedResource(
   return updated;
 }
 
+function extractStoragePathFromUrl(
+  fileUrl?: string | null,
+  bucketName = 'study-materials'
+): string {
+  if (!fileUrl || !fileUrl.startsWith('http')) return '';
+  try {
+    const markers = [
+      `/storage/v1/object/public/${bucketName}/`,
+      `/storage/v1/object/sign/${bucketName}/`,
+      `/storage/v1/object/authenticated/${bucketName}/`,
+      `/object/public/${bucketName}/`
+    ];
+    for (const marker of markers) {
+      const idx = fileUrl.indexOf(marker);
+      if (idx !== -1) {
+        const after = fileUrl.slice(idx + marker.length).split('?')[0];
+        return decodeURIComponent(after);
+      }
+    }
+  } catch {}
+  return '';
+}
+
 /**
- * Deletes a shared resource from both My Program and Study Library.
- * Enforces that ONLY the user who uploaded the resource can delete it.
- * Reference-counted physical storage cleanup:
- * Only deletes the physical file from storage when ZERO remaining resources
- * reference the same contentHash / storagePath / fileUrl.
+ * Permanently deletes a shared resource from the database (`study_notes`, `stored_files`,
+ * and Supabase Storage bucket) as well as local browser caches.
+ * Enforces that ONLY the uploader (or admin) can delete it, and verifies remote deletion
+ * succeeded before clearing local state so deleted uploads never silently persist in DB.
  */
 export async function deleteSharedResource(
   noteId: string,
   supabaseClient?: SupabaseClient | null,
-  currentUser?: StudentUser | null
+  currentUser?: StudentUser | null,
+  noteObj?: StudyNote | null
 ): Promise<{
   deletedNoteId: string;
   physicalFileDeleted: boolean;
   remainingReferencesCount: number;
 }> {
   const notes = getLocalNotes();
-  const target = notes.find(n => n.id === noteId);
+  const target = notes.find(n => n.id === noteId) || noteObj || undefined;
 
   if (target && !canUserDeleteNote(target, currentUser)) {
     throw new Error('Permission denied: Only the student who uploaded this resource can delete it.');
   }
 
-  if (supabaseClient) {
-    let query = supabaseClient.from('study_notes').delete().eq('id', noteId);
-    if (
-      currentUser?.id &&
-      target?.uploaderId &&
-      target.uploaderId === currentUser.id &&
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(currentUser.id)
-    ) {
-      query = query.eq('uploader_id', currentUser.id);
-    }
-    const { error: deleteErr } = await query;
+  let dbRow: any = null;
+  const isSeed = noteId.startsWith('seed-') || Boolean(target?.id?.startsWith('seed-'));
+
+  if (supabaseClient && !isSeed) {
+    // 1. Fetch authoritative DB record before deleting so we have exact storage_bucket, storage_path, and hash
+    try {
+      const { data: existingRow } = await supabaseClient
+        .from('study_notes')
+        .select(
+          'id, uploader_id, author_id, storage_bucket, storage_path, content_hash, file_sha256, file_url, is_restricted'
+        )
+        .eq('id', noteId)
+        .maybeSingle();
+      dbRow = existingRow || null;
+    } catch {}
+
+    // 2. Permanently delete row from public.study_notes and verify affected row
+    const { data: deletedRows, error: deleteErr } = await supabaseClient
+      .from('study_notes')
+      .delete()
+      .eq('id', noteId)
+      .select('id');
+
     if (deleteErr) {
       const classified = classifySupabaseError(deleteErr, 'study_notes');
-      if (classified.category === 'permission_denied') {
-        throw new Error(classified.userMessage);
+      throw new Error(
+        classified.userMessage || 'Failed to delete this resource from the database.'
+      );
+    }
+
+    if (dbRow && (!deletedRows || deletedRows.length === 0)) {
+      const { data: stillExists } = await supabaseClient
+        .from('study_notes')
+        .select('id')
+        .eq('id', noteId)
+        .maybeSingle();
+
+      if (stillExists) {
+        throw new Error(
+          'Permission denied: Could not permanently delete this resource from the database. Please sign in as the uploader.'
+        );
       }
     }
   }
 
+  // 3. Remove from local state only after confirmed DB removal (or for local-only/seed items)
   recordDeletedNoteId(noteId);
+  removeOwnedNoteOwnership(noteId);
 
   const remainingNotes = notes.filter(n => n.id !== noteId);
   setLocalNotes(remainingNotes);
 
-  if (!target) {
-    return {
-      deletedNoteId: noteId,
-      physicalFileDeleted: false,
-      remainingReferencesCount: 0
-    };
+  const effectiveBucket =
+    dbRow?.storage_bucket ||
+    (dbRow?.is_restricted || target?.isRestricted
+      ? 'study-materials-restricted'
+      : 'study-materials');
+  const effectiveHash =
+    dbRow?.file_sha256 || dbRow?.content_hash || target?.contentHash || '';
+  const effectiveFileUrl = dbRow?.file_url || target?.fileUrl || '';
+  const effectiveStoragePath =
+    dbRow?.storage_path ||
+    target?.storagePath ||
+    extractStoragePathFromUrl(effectiveFileUrl, effectiveBucket);
+
+  // 4. Count remaining references globally (Supabase + local) before deleting physical file
+  const localRefsCount = remainingNotes.filter(n => {
+    if (effectiveHash && n.contentHash === effectiveHash) return true;
+    if (effectiveStoragePath && n.storagePath === effectiveStoragePath) return true;
+    if (effectiveFileUrl && n.fileUrl === effectiveFileUrl) return true;
+    return false;
+  }).length;
+
+  let remoteRefsCount = 0;
+  if (supabaseClient && !isSeed && (effectiveHash || effectiveStoragePath)) {
+    try {
+      const filters: string[] = [];
+      if (effectiveStoragePath) filters.push(`storage_path.eq.${effectiveStoragePath}`);
+      if (effectiveHash) {
+        filters.push(`file_sha256.eq.${effectiveHash}`);
+        filters.push(`content_hash.eq.${effectiveHash}`);
+      }
+      if (filters.length > 0) {
+        const { count } = await supabaseClient
+          .from('study_notes')
+          .select('id', { count: 'exact', head: true })
+          .neq('id', noteId)
+          .or(filters.join(','));
+        if (typeof count === 'number') {
+          remoteRefsCount = count;
+        }
+      }
+    } catch {}
   }
 
-  // Count how many remaining resources still reference this physical file
-  const remainingRefs = remainingNotes.filter(n => {
-    if (target.contentHash && n.contentHash === target.contentHash) return true;
-    if (target.storagePath && n.storagePath === target.storagePath) return true;
-    if (target.fileUrl && n.fileUrl === target.fileUrl) return true;
-    return false;
-  });
-
+  const totalRemainingRefs = localRefsCount + remoteRefsCount;
   let physicalFileDeleted = false;
 
-  if (remainingRefs.length === 0) {
-    // Safe to remove physical file from registry and Supabase Storage
-    if (target.contentHash) {
+  if (totalRemainingRefs === 0) {
+    if (effectiveHash) {
       const registry = getPhysicalFileRegistry();
-      delete registry[target.contentHash];
+      delete registry[effectiveHash];
       savePhysicalFileRegistry(registry);
     }
 
-    if (supabaseClient && target.storagePath) {
-      try {
-        await supabaseClient.storage
-          .from('study-materials')
-          .remove([target.storagePath]);
-      } catch {}
-    }
+    if (supabaseClient && !isSeed) {
+      if (effectiveStoragePath) {
+        try {
+          await supabaseClient.storage
+            .from(effectiveBucket)
+            .remove([effectiveStoragePath]);
+        } catch {}
+      }
 
-    if (supabaseClient && target.contentHash) {
-      try {
-        await supabaseClient
-          .from('stored_files')
-          .delete()
-          .eq('content_hash', target.contentHash);
-      } catch {}
+      if (effectiveHash) {
+        try {
+          await supabaseClient
+            .from('stored_files')
+            .delete()
+            .or(`content_hash.eq.${effectiveHash},sha256_hash.eq.${effectiveHash}`);
+        } catch {}
+      }
+
+      if (effectiveStoragePath) {
+        try {
+          await supabaseClient
+            .from('stored_files')
+            .delete()
+            .eq('storage_path', effectiveStoragePath);
+        } catch {}
+      }
     }
 
     physicalFileDeleted = true;
@@ -1844,7 +1945,7 @@ export async function deleteSharedResource(
   return {
     deletedNoteId: noteId,
     physicalFileDeleted,
-    remainingReferencesCount: remainingRefs.length
+    remainingReferencesCount: totalRemainingRefs
   };
 }
 

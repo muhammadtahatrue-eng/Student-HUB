@@ -1518,12 +1518,16 @@ export default function App() {
     }
     try {
       const supabase = getSupabaseInstance(supabaseConfig);
-      await deleteSharedResource(note.id, supabase, user);
+      if (!supabase && !note.isUnsynced && !note.id.startsWith('seed-')) {
+        triggerToast('Database connection is required to permanently delete this upload.');
+        return;
+      }
+      await deleteSharedResource(note.id, supabase, user, note);
       setNotes(prev => prev.filter(n => n.id !== note.id));
       if (previewNote?.id === note.id) {
         setPreviewNote(null);
       }
-      triggerToast(`Removed "${note.title}" from Study Library & My Program`);
+      triggerToast(`Permanently deleted "${note.title}" from the site and database.`);
     } catch (err: any) {
       triggerToast(err?.message || 'Only the uploader can delete this document.');
     }
