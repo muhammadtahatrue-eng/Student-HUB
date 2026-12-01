@@ -734,7 +734,12 @@ export default function App() {
           .on(
             'postgres_changes',
             { event: '*', schema: 'public', table: 'study_notes' },
-            () => {
+            (payload: any) => {
+              if (payload?.eventType === 'DELETE' && payload?.old?.id) {
+                const deletedId = String(payload.old.id);
+                setNotes(prev => prev.filter(n => n.id !== deletedId));
+                setPreviewNote(prev => (prev?.id === deletedId ? null : prev));
+              }
               loadData();
             }
           )

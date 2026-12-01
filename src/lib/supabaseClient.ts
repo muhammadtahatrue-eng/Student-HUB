@@ -816,7 +816,9 @@ export async function fetchAllNotes(
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(effectiveUserId)
     );
 
-    // Auto-sync any non-seed local notes belonging to the authenticated user that are missing from Supabase
+    // Only preserve & auto-sync genuinely unsynced upload drafts belonging to the current user.
+    // Previously-synced notes missing from `studyNotesTableRows` were deleted in the database
+    // and must be purged for everyone (never resurrected as "Local only (unsynced)").
     for (const ln of localNotes) {
       if (deletedIds.has(ln.id) || mergedById.has(ln.id)) continue;
       const isSeed = SEED_NOTE_IDS.has(ln.id) || ln.id.startsWith('seed-');
@@ -828,95 +830,99 @@ export async function fetchAllNotes(
         continue;
       }
 
+      const isGenuineUnsyncedUpload = Boolean(ln.isUnsynced && ln.syncError);
       const belongsToCurrentUser = Boolean(
         isUuidEffectiveUser &&
-          (!ln.uploaderId ||
-            ln.uploaderId === effectiveUserId ||
-            ln.uploaderId.startsWith('local-uploader-') ||
-            ln.uploaderId.startsWith('guest-') ||
-            ln.isUnsynced)
+          isGenuineUnsyncedUpload &&
+          (ln.uploaderId === effectiveUserId ||
+            ln.uploaderId?.startsWith('local-uploader-') ||
+            ln.uploaderId?.startsWith('guest-'))
       );
 
-      if (belongsToCurrentUser && effectiveUserId) {
-        try {
-          const syncPayload: Record<string, any> = {
-            id: ln.id,
-            title: ln.title,
-            description: ln.description || '',
-            subject: ln.subject || 'Engineering',
-            course_code: ln.courseCode || 'CRS-GEN',
-            university: ln.uploaderUniversity || 'Open Campus',
-            university_id: ln.universityId || null,
-            program_id: ln.programId || null,
-            course_id: null,
-            semester: ln.semester || 'Semester 1',
-            academic_year: String(ln.academicYear || new Date().getFullYear()),
-            professor: ln.professor || 'Course Instructor',
-            note_type: ln.materialType || 'lecture_notes',
-            resource_type: ln.materialType || 'lecture_notes',
-            storage_bucket: ln.isRestricted ? 'study-materials-restricted' : 'study-materials',
-            storage_path: ln.storagePath || '',
-            file_url: ln.fileUrl || '',
-            file_name: ln.fileName || 'Study_Notes.pdf',
-            file_type: 'application/pdf',
-            mime_type: 'application/pdf',
-            file_size: Math.min(ln.fileSizeBytes || 142000, 5242880),
-            file_size_bytes: Math.min(ln.fileSizeBytes || 142000, 5242880),
-            content_hash: null,
-            file_sha256: ln.contentHash || null,
-            page_count: Math.max(1, ln.pageCount || 4),
-            tags: Array.isArray(ln.tags) ? ln.tags : [],
-            pages: Array.isArray(ln.pages) ? ln.pages : [],
-            is_public: !ln.isRestricted,
-            is_published: true,
-            is_restricted: Boolean(ln.isRestricted),
-            author_id: effectiveUserId,
-            uploader_id: effectiveUserId,
-            author_name: ln.uploaderName || 'Student Contributor',
-            author_university: ln.uploaderUniversity || 'Open Campus'
-          };
-
-          let { error: pushErr } = await supabaseClient
-            .from('study_notes')
-            .insert([syncPayload]);
-
-          if (pushErr && pushErr.code === '23503') {
-            const retryFk = await supabaseClient.from('study_notes').insert([
-              {
-                ...syncPayload,
-                university_id: null,
-                program_id: null,
-                course_id: null,
-                content_hash: null
-              }
-            ]);
-            pushErr = retryFk.error;
-          }
-
-          if (!pushErr || pushErr.code === '23505') {
-            supabaseClient
-              .rpc('toggle_study_note_upvote', { p_note_id: ln.id })
-              .then(() => {}, () => {});
-            mergedById.set(ln.id, {
-              ...ln,
-              uploaderId: effectiveUserId,
-              isUnsynced: false,
-              syncError: undefined,
-              hasUpvoted: upvotes.has(ln.id)
-            });
-            continue;
-          }
-        } catch {
-          // Ignore background push failure
-        }
+      if (!belongsToCurrentUser || !effectiveUserId) {
+        continue;
       }
 
-      // Preserve unpushed local note in local state until authenticated sync completes
-      mergedById.set(ln.id, {
-        ...ln,
-        isUnsynced: true,
-        hasUpvoted: upvotes.has(ln.id)
-      });
+      let pushed = false;
+      try {
+        const syncPayload: Record<string, any> = {
+          id: ln.id,
+          title: ln.title,
+          description: ln.description || '',
+          subject: ln.subject || 'Engineering',
+          course_code: ln.courseCode || 'CRS-GEN',
+          university: ln.uploaderUniversity || 'Open Campus',
+          university_id: ln.universityId || null,
+          program_id: ln.programId || null,
+          course_id: null,
+          semester: ln.semester || 'Semester 1',
+          academic_year: String(ln.academicYear || new Date().getFullYear()),
+          professor: ln.professor || 'Course Instructor',
+          note_type: ln.materialType || 'lecture_notes',
+          resource_type: ln.materialType || 'lecture_notes',
+          storage_bucket: ln.isRestricted ? 'study-materials-restricted' : 'study-materials',
+          storage_path: ln.storagePath || '',
+          file_url: ln.fileUrl || '',
+          file_name: ln.fileName || 'Study_Notes.pdf',
+          file_type: 'application/pdf',
+          mime_type: 'application/pdf',
+          file_size: Math.min(ln.fileSizeBytes || 142000, 5242880),
+          file_size_bytes: Math.min(ln.fileSizeBytes || 142000, 5242880),
+          content_hash: null,
+          file_sha256: ln.contentHash || null,
+          page_count: Math.max(1, ln.pageCount || 4),
+          tags: Array.isArray(ln.tags) ? ln.tags : [],
+          pages: Array.isArray(ln.pages) ? ln.pages : [],
+          is_public: !ln.isRestricted,
+          is_published: true,
+          is_restricted: Boolean(ln.isRestricted),
+          author_id: effectiveUserId,
+          uploader_id: effectiveUserId,
+          author_name: ln.uploaderName || 'Student Contributor',
+          author_university: ln.uploaderUniversity || 'Open Campus'
+        };
+
+        let { error: pushErr } = await supabaseClient
+          .from('study_notes')
+          .insert([syncPayload]);
+
+        if (pushErr && pushErr.code === '23503') {
+          const retryFk = await supabaseClient.from('study_notes').insert([
+            {
+              ...syncPayload,
+              university_id: null,
+              program_id: null,
+              course_id: null,
+              content_hash: null
+            }
+          ]);
+          pushErr = retryFk.error;
+        }
+
+        if (!pushErr || pushErr.code === '23505') {
+          supabaseClient
+            .rpc('toggle_study_note_upvote', { p_note_id: ln.id })
+            .then(() => {}, () => {});
+          mergedById.set(ln.id, {
+            ...ln,
+            uploaderId: effectiveUserId,
+            isUnsynced: false,
+            syncError: undefined,
+            hasUpvoted: upvotes.has(ln.id)
+          });
+          pushed = true;
+        }
+      } catch {
+        // Ignore background push failure
+      }
+
+      if (!pushed) {
+        mergedById.set(ln.id, {
+          ...ln,
+          isUnsynced: true,
+          hasUpvoted: upvotes.has(ln.id)
+        });
+      }
     }
 
     const finalNotes = Array.from(mergedById.values()).sort(
