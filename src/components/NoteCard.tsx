@@ -12,6 +12,7 @@ interface NoteCardProps {
   onEdit?: (note: StudyNote) => void;
   onDelete?: (note: StudyNote) => void;
   canManage?: boolean;
+  canUpvote?: boolean;
 }
 
 export const NoteCard: React.FC<NoteCardProps> = ({
@@ -21,7 +22,8 @@ export const NoteCard: React.FC<NoteCardProps> = ({
   onUpvote,
   onEdit,
   onDelete,
-  canManage = false
+  canManage = false,
+  canUpvote = true
 }) => {
   // Format bytes into readable MB/KB
   const formattedSize =
@@ -141,18 +143,28 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               <Download className="w-3.5 h-3.5 text-white/40" />
               {note.downloadsCount}
             </span>
-            <button
-              onClick={() => onUpvote(note.id)}
-              className={`flex items-center gap-1 transition-colors cursor-pointer ${
-                note.hasUpvoted
-                  ? 'text-white font-bold'
-                  : 'text-white/50 hover:text-white'
-              }`}
-              title="Helpful study resource"
-            >
-              <ThumbsUp className={`w-3.5 h-3.5 ${note.hasUpvoted ? 'fill-white text-white' : ''}`} />
-              {note.upvotesCount}
-            </button>
+            {canUpvote ? (
+              <button
+                onClick={() => onUpvote(note.id)}
+                className={`flex items-center gap-1 transition-colors cursor-pointer ${
+                  note.hasUpvoted
+                    ? 'text-white font-bold'
+                    : 'text-white/50 hover:text-white'
+                }`}
+                title="Helpful study resource"
+              >
+                <ThumbsUp className={`w-3.5 h-3.5 ${note.hasUpvoted ? 'fill-white text-white' : ''}`} />
+                {note.upvotesCount}
+              </button>
+            ) : (
+              <span
+                className="flex items-center gap-1 text-white/45"
+                title="Sign in to upvote materials"
+              >
+                <ThumbsUp className="w-3.5 h-3.5" />
+                {note.upvotesCount}
+              </span>
+            )}
           </div>
         </div>
 

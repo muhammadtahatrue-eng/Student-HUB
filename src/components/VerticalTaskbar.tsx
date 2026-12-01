@@ -177,6 +177,25 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
           </span>
         </button>
 
+        {/* Upload Material (Registered & Verified Users Only) */}
+        {Boolean(user && !user.isGuest && (user.emailConfirmed || user.emailConfirmedAt)) && (
+          <button
+            type="button"
+            onClick={() => setCurrentTab('upload')}
+            aria-label="Upload Material"
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 ${
+              currentTab === 'upload'
+                ? 'bg-cyan-400 text-black shadow-[0_0_15px_rgba(0,240,255,0.4)] font-bold'
+                : 'text-white/60 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <PlusCircle className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+            <span className="pointer-events-none absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-black/90 backdrop-blur-md text-white text-[11px] font-medium font-outfit rounded-lg border border-white/15 shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-50">
+              Upload Material
+            </span>
+          </button>
+        )}
+
         {isAdmin && (
           <>
             {/* Task 3: My Program (Admin Only) */}

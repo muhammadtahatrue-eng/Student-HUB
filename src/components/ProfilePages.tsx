@@ -2088,7 +2088,7 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-6 items-start">
         {/* Left Navigation Sidebar */}
-        <aside className="bg-[#080a0f]/95 border border-white/15 rounded-2xl p-4 space-y-4 backdrop-blur-2xl">
+        <aside className="lg:sticky lg:top-6 self-start lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto bg-[#080a0f]/95 border border-white/15 rounded-2xl p-4 space-y-4 backdrop-blur-2xl">
           {/* User Summary Card */}
           <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
             {avatarUrl ? (

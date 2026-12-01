@@ -42,6 +42,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const profileContainerRef = useRef<HTMLDivElement>(null);
 
   const handleNavigateSection = (
@@ -96,17 +97,57 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isMenuOpen]);
 
+  // Track scroll position to dock navbar at top on home page and float as rounded pill on scroll
+  useEffect(() => {
+    let rafId: number | null = null;
+
+    const updateScrollState = () => {
+      const scrollY = Math.max(
+        0,
+        window.scrollY || document.documentElement.scrollTop || 0
+      );
+      setIsScrolled(scrollY > 24);
+    };
+
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        updateScrollState();
+        rafId = null;
+      });
+    };
+
+    updateScrollState();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [currentTab]);
+
   const displayHandle = user?.username
     ? `@${user.username}`
     : user?.name || 'student';
 
   const isExpanded = isHovered || isMenuOpen;
+  const isDockedAtTop = currentTab === 'landing' && !isScrolled;
 
   return (
     <>
-      {/* Top Floating Glass Navigation Header (Desktop & Mobile) */}
-      <header className="sticky top-2 sm:top-4 z-40 px-3 sm:px-6 w-full max-w-7xl mx-auto font-outfit">
-        <nav className="flex items-center justify-between bg-black/60 backdrop-blur-xl rounded-2xl sm:rounded-full px-3.5 sm:px-7 py-2 sm:py-3 border border-white/10 shadow-2xl">
+      {/* Top Glass Navigation Header (Attached to top on home at scroll 0, floats with rounded edges on scroll) */}
+      <header
+        className={`sticky z-40 w-full font-outfit transition-all duration-300 ease-out ${
+          isDockedAtTop ? 'top-0 px-0' : 'top-2 sm:top-4 px-3 sm:px-6'
+        }`}
+      >
+        <nav
+          className={`mx-auto w-full backdrop-blur-xl transition-all duration-300 ease-out ${
+            isDockedAtTop
+              ? 'max-w-full bg-black/70 rounded-none px-4 sm:px-8 py-3 sm:py-3.5 border-b border-white/10 shadow-lg'
+              : 'max-w-7xl bg-black/60 rounded-2xl sm:rounded-full px-3.5 sm:px-7 py-2 sm:py-3 border border-white/10 shadow-2xl'
+          }`}
+        >
+          <div className="w-full max-w-7xl mx-auto flex items-center justify-between">
           {/* Left Side: Brand Lockup & Desktop Navigation Links */}
           <div className="flex items-center gap-3 sm:gap-8">
             {/* Brand Lockup */}
@@ -193,7 +234,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
               >
-                {/* Synchronized Sliding Profile & Username Pill Button */}
+                {/* Crisp Sliding Profile & Username Pill Button */}
                 <button
                   type="button"
                   onClick={(e) => {
@@ -203,16 +244,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                   aria-haspopup="menu"
                   aria-expanded={isMenuOpen}
                   aria-label={`User profile for ${displayHandle}. Click to open account options.`}
-                  className={`group/profile relative h-9 rounded-full flex items-center overflow-hidden cursor-pointer select-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`group/profile relative h-9 rounded-full flex items-center pl-0.5 overflow-hidden cursor-pointer select-none border transition-[background-color,border-color,box-shadow,padding] duration-200 ease-out ${
                     isExpanded
-                      ? 'bg-[#0d1017]/95 border border-cyan-400/60 ring-1 ring-cyan-400/35 shadow-[0_0_20px_rgba(0,240,255,0.35)] pl-0.5 pr-3'
-                      : 'bg-black/60 border border-white/20 hover:border-white/40 shadow-[0_2px_10px_rgba(0,0,0,0.5)] p-0.5'
+                      ? 'bg-[#0d1017] border-cyan-400/70 shadow-[0_0_18px_rgba(0,240,255,0.28)] pr-3'
+                      : 'bg-black/70 border-white/20 hover:border-white/40 shadow-[0_2px_10px_rgba(0,0,0,0.5)] pr-0.5'
                   }`}
                 >
-                  {/* User Profile Avatar: stays visible and slides left in sync as the pill expands */}
+                  {/* User Profile Avatar: stays 1:1 pixel sharp without fractional scaling */}
                   <div
-                    className={`w-8 h-8 rounded-full overflow-hidden shrink-0 flex items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isExpanded ? 'ring-1 ring-cyan-400/50 scale-95' : 'scale-100'
+                    className={`w-8 h-8 rounded-full overflow-hidden shrink-0 flex items-center justify-center border transition-colors duration-200 ${
+                      isExpanded ? 'border-cyan-400/60' : 'border-transparent'
                     }`}
                   >
                     {user?.avatarUrl ? (
@@ -228,26 +269,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                     )}
                   </div>
 
-                  {/* Sliding Username Container: expands in sync with the avatar sliding left */}
+                  {/* Crisp Sliding Username Reveal */}
                   <div
-                    className={`grid transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isExpanded
-                        ? 'grid-cols-[1fr] opacity-100 ml-2'
-                        : 'grid-cols-[0fr] opacity-0 ml-0'
+                    className={`overflow-hidden flex items-center transition-[max-width,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      isExpanded ? 'max-w-[160px] opacity-100' : 'max-w-0 opacity-0'
                     }`}
                   >
-                    <div className="overflow-hidden flex items-center">
-                      <span className="text-cyan-300 text-xs font-mono font-medium whitespace-nowrap tracking-tight max-w-[140px] truncate">
-                        {displayHandle}
-                      </span>
-                    </div>
+                    <span
+                      className={`pl-2 text-cyan-300 text-xs font-mono font-medium whitespace-nowrap tracking-tight max-w-[148px] truncate transition-transform duration-200 ease-out ${
+                        isExpanded ? 'translate-x-0' : '-translate-x-1.5'
+                      }`}
+                    >
+                      {displayHandle}
+                    </span>
                   </div>
                 </button>
 
                 {/* Floating Option Window (My Profile, Settings & Logout) */}
                 {isMenuOpen && (
                   <div
-                    className="absolute right-0 top-full mt-2.5 w-48 rounded-2xl bg-[#0c0e14]/95 border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.9)] backdrop-blur-2xl p-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
+                    className="absolute right-0 top-full mt-2.5 w-48 rounded-2xl bg-[#0b0e14] border border-white/15 shadow-[0_14px_40px_rgba(0,0,0,0.92)] p-1.5 z-50 origin-top-right animate-in fade-in slide-in-from-top-1 duration-150"
                     role="menu"
                     aria-label="Account options"
                   >
@@ -329,6 +370,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               </div>
             )}
+          </div>
           </div>
         </nav>
       </header>

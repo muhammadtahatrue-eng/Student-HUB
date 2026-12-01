@@ -4,7 +4,6 @@ import {
   Play,
   FileText,
   BarChart3,
-  Layers,
   MessageSquare,
   Upload,
   ArrowRight,
@@ -16,7 +15,6 @@ import {
   GraduationCap,
   Users,
   CheckCircle2,
-  BookOpen,
   Compass
 } from 'lucide-react';
 import { StudyNote, StudentUser, AcademicProgram } from '../types/index.ts';
@@ -452,107 +450,6 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         </div>
       </section>
       )}
-
-      {/* 5B. XEUSAR PRODUCTS ECOSYSTEM */}
-      <section id="products" className="py-12 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/10 scroll-mt-24">
-        <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-10 bg-white/[0.02] backdrop-blur-md">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-            <div>
-              <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-widest text-cyan-400 font-jetbrains mb-2">
-                <Layers className="w-3.5 h-3.5 shrink-0" />
-                <span>Xeusar Product Suite</span>
-              </div>
-              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white neon-text">
-                Products Built for Academic Mastery
-              </h2>
-            </div>
-            <button
-              onClick={onBrowseMaterials}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-all cursor-pointer self-start sm:self-auto"
-            >
-              <span>Open Study Library</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <div className={`grid grid-cols-1 md:grid-cols-2 ${showAdminSections ? 'lg:grid-cols-4' : ''} gap-4 sm:gap-6`}>
-            {[
-              {
-                icon: BookOpen,
-                badge: 'Core Repository',
-                title: 'Study Library',
-                description:
-                  'Peer-verified lecture notes, past exams, formula sheets, and lab manuals organized by university course codes.',
-                actionLabel: 'Browse Library',
-                onClick: onBrowseMaterials,
-                adminOnly: false,
-              },
-              {
-                icon: GraduationCap,
-                badge: 'Cohort Hub',
-                title: 'Academic Programs',
-                description:
-                  'Dedicated degree workspaces that unlock automatically as students enroll and collaborate across semesters.',
-                actionLabel: 'Explore Programs',
-                onClick: onOpenExplorePrograms || onBrowseMaterials,
-                adminOnly: true,
-              },
-              {
-                icon: MessageSquare,
-                badge: 'Peer Network',
-                title: 'Public Forum',
-                description:
-                  'High-signal academic Q&A, problem-solving threads, and resource-linked discussions with peer voting.',
-                actionLabel: 'Join Discussions',
-                onClick: () => onOpenProgram?.('bs-cs'),
-                adminOnly: true,
-              },
-              {
-                icon: Upload,
-                badge: 'Creator Studio',
-                title: 'Note Publishing',
-                description:
-                  'Instant PDF indexing and course tagging so contributors can share study materials and build academic reputation.',
-                actionLabel: 'Upload Notes',
-                onClick: onUploadNotes,
-                adminOnly: false,
-              },
-            ]
-              .filter((product) => showAdminSections || !product.adminOnly)
-              .map((product) => {
-              const IconComponent = product.icon;
-              return (
-                <div
-                  key={product.title}
-                  onClick={product.onClick}
-                  className="p-5 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-cyan-400/50 hover:bg-white/[0.06] transition-all cursor-pointer flex flex-col justify-between group shadow-lg"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center text-cyan-300 group-hover:scale-105 transition-transform">
-                        <IconComponent className="w-4 h-4" />
-                      </div>
-                      <span className="text-[10px] font-jetbrains px-2.5 py-0.5 rounded-full bg-white/5 text-white/60 border border-white/10 uppercase">
-                        {product.badge}
-                      </span>
-                    </div>
-                    <h3 className="text-base font-bold text-white group-hover:text-cyan-300 transition-colors mb-2">
-                      {product.title}
-                    </h3>
-                    <p className="text-xs text-white/60 leading-relaxed font-light mb-5">
-                      {product.description}
-                    </p>
-                  </div>
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-jetbrains text-cyan-300">
-                    <span>{product.actionLabel}</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
 
       {/* 5C. ABOUT US SECTION */}
       <section id="about-us" className="py-12 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/10 scroll-mt-24">

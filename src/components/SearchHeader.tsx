@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useMemo } from 'react';
-import { Search, X, BookOpen } from 'lucide-react';
+import { Search, X, BookOpen, Upload, Lock } from 'lucide-react';
 import { FilterState, StudentUser } from '../types/index.ts';
 import { MATERIAL_TYPE_LABELS } from '../data/seedData.ts';
 import { getAvailableProgramsForFilter } from '../lib/resourceService.ts';
@@ -12,6 +12,8 @@ interface SearchHeaderProps {
   availableYears?: string[];
   availableSubjects?: string[];
   user?: StudentUser | null;
+  canUpload?: boolean;
+  onUploadMaterial?: () => void;
 }
 
 export const SearchHeader: React.FC<SearchHeaderProps> = ({
@@ -21,6 +23,8 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
   availableCourses = [],
   availableYears = [],
   availableSubjects = [],
+  canUpload = false,
+  onUploadMaterial,
 }) => {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const availablePrograms = useMemo(() => getAvailableProgramsForFilter(), []);
@@ -65,6 +69,45 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
 
   return (
     <section className="mb-6 font-outfit">
+      {/* Study Library Header & Upload Material Action */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              Study Library
+            </h1>
+          </div>
+          <p className="text-xs text-white/55 mt-0.5">
+            {canUpload
+              ? 'Browse, preview, download, and upload peer-shared study materials.'
+              : 'Browse, preview, and download study materials. Sign in to upload your own notes.'}
+          </p>
+        </div>
+
+        {onUploadMaterial && (
+          canUpload ? (
+            <button
+              type="button"
+              onClick={onUploadMaterial}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.25)] active:scale-95 shrink-0 self-start sm:self-auto"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Upload Material</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onUploadMaterial}
+              title="Only registered users can upload materials"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 text-white/75 hover:text-white font-semibold text-xs transition-all cursor-pointer shrink-0 self-start sm:self-auto"
+            >
+              <Lock className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Sign in to Upload</span>
+            </button>
+          )
+        )}
+      </div>
+
       {/* Primary Search Bar */}
       <div className="w-full mb-3 sm:mb-4">
         <div className="relative flex items-center">

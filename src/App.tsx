@@ -32,6 +32,7 @@ import { SearchHeader } from './components/SearchHeader.tsx';
 import { NoteCard } from './components/NoteCard.tsx';
 import { PDFPreviewModal } from './components/PDFPreviewModal.tsx';
 import { UploadView } from './components/UploadView.tsx';
+import { QuickUploadModal } from './components/QuickUploadModal.tsx';
 import { SupabaseModal } from './components/SupabaseModal.tsx';
 import { CodeExportModal } from './components/CodeExportModal.tsx';
 import { AuthModal, AuthModalMode } from './components/AuthModal.tsx';
@@ -49,6 +50,7 @@ import {
 } from './lib/profileService.ts';
 import { DemoModal } from './components/DemoModal.tsx';
 import { Footer } from './components/Footer.tsx';
+import { BackToTopButton } from './components/BackToTopButton.tsx';
 import { VerticalTaskbar } from './components/VerticalTaskbar.tsx';
 import { ExploreUniversitiesView } from './components/university/ExploreUniversitiesView.tsx';
 import { UniversityDirectoryView, UniversityTabKey } from './components/university/UniversityDirectoryView.tsx';
@@ -357,6 +359,7 @@ export default function App() {
   const [isUserSettingsOpen, setIsUserSettingsOpen] = useState(false);
   const [userSettingsTab, setUserSettingsTab] = useState<UserSettingsTab>('profile');
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
+  const [isQuickUploadOpen, setIsQuickUploadOpen] = useState(false);
   const [previewNote, setPreviewNote] = useState<StudyNote | null>(null);
 
   // LightRays atmospheric background effect state
@@ -1456,6 +1459,10 @@ export default function App() {
   };
 
   const handleUpvoteNote = (noteId: string) => {
+    if (!isRegisteredUser) {
+      triggerToast('Unregistered visitors can only view and download materials. Sign in to upvote.');
+      return;
+    }
     const { upvoted, count } = toggleUpvoteLocal(noteId, user?.id);
     const supabase = getSupabaseInstance(supabaseConfig);
     syncNoteUpvoteToSupabase(supabase, noteId, user?.id, upvoted, count).catch(() => {});
@@ -1474,7 +1481,7 @@ export default function App() {
     triggerToast(upvoted ? 'Upvoted study resource!' : 'Removed upvote');
   };
 
-  const handleUploadSuccess = (newNote: StudyNote) => {
+  const handleUploadSuccess = (newNote: StudyNote, options?: { openPreview?: boolean }) => {
     setNotes(prev => [newNote, ...prev.filter(n => n.id !== newNote.id)]);
     const supabase = getSupabaseInstance(supabaseConfig);
     syncProgramsFromSupabase(supabase, [newNote, ...notes.filter(n => n.id !== newNote.id)]).catch(() => {});
@@ -1494,7 +1501,9 @@ export default function App() {
       setCurrentTab('browse');
     }
     setUploadPrefill({});
-    setPreviewNote(newNote);
+    if (options?.openPreview !== false) {
+      setPreviewNote(newNote);
+    }
     triggerToast(
       isAdminAccount(user)
         ? `"${newNote.title}" published to Study Library & ${newNote.programName || 'My Program'}!`
@@ -1825,7 +1834,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white flex flex-col font-outfit relative overflow-x-hidden selection:bg-white selection:text-black">
+    <div className="min-h-screen bg-[#050505] text-white flex flex-col font-outfit relative overflow-x-clip selection:bg-white selection:text-black">
       {/* Top Verification Notification Banner for Unverified Users */}
       {pendingVerificationEmail && (
         <VerificationBanner
@@ -2149,6 +2158,14 @@ export default function App() {
             availableYears={availableYears}
             availableSubjects={availableSubjects}
             user={user}
+            canUpload={isRegisteredUser}
+            onUploadMaterial={() => {
+              if (isRegisteredUser) {
+                setIsQuickUploadOpen(true);
+              } else {
+                handleNavigateTab('upload');
+              }
+            }}
           />
 
           {isLoading ? (
@@ -2190,10 +2207,16 @@ export default function App() {
                   Clear Filters
                 </button>
                 <button
-                  onClick={() => handleNavigateTab('upload')}
+                  onClick={() => {
+                    if (isRegisteredUser) {
+                      setIsQuickUploadOpen(true);
+                    } else {
+                      handleNavigateTab('upload');
+                    }
+                  }}
                   className="px-5 py-2.5 text-xs font-black uppercase text-black bg-white hover:bg-white/90 rounded-full transition-colors cursor-pointer"
                 >
-                  Upload First Note
+                  {isRegisteredUser ? 'Upload Material' : 'Sign in to Upload'}
                 </button>
               </div>
             </div>
@@ -2209,6 +2232,7 @@ export default function App() {
                     onDownload={handleDownloadNote}
                     onUpvote={handleUpvoteNote}
                     canManage={isNoteOwner}
+                    canUpvote={isRegisteredUser}
                     onEdit={isNoteOwner ? (n) => setEditingNote({ ...n }) : undefined}
                     onDelete={isNoteOwner ? handleDeleteSharedNote : undefined}
                   />
@@ -2219,7 +2243,7 @@ export default function App() {
         </main>
       )}
 
-      {currentTab === 'upload' && (
+      {currentTab === 'upload' && isRegisteredUser && (
         <main className="relative z-10 flex-1 px-4 sm:px-6 pl-14 sm:pl-20 md:pl-24 lg:px-8 pt-6 sm:pt-8 pb-24 md:pb-8">
           <UploadView
             onBack={() => setCurrentTab(uploadPrefill.programId && isAdmin ? 'program' : 'browse')}
@@ -2381,6 +2405,7 @@ export default function App() {
         onClose={() => setPreviewNote(null)}
         onDownload={handleDownloadNote}
         onUpvote={handleUpvoteNote}
+        canUpvote={isRegisteredUser}
       />
 
       <DemoModal
@@ -2392,8 +2417,17 @@ export default function App() {
         }}
         onLaunchUpload={() => {
           setIsDemoModalOpen(false);
-          setCurrentTab('upload');
+          handleNavigateTab('upload');
         }}
+      />
+
+      <QuickUploadModal
+        isOpen={isQuickUploadOpen && isRegisteredUser}
+        onClose={() => setIsQuickUploadOpen(false)}
+        onSuccess={(newNote) => handleUploadSuccess(newNote, { openPreview: false })}
+        onOpenDetailedUpload={() => handleNavigateTab('upload')}
+        supabaseConfig={supabaseConfig}
+        user={user}
       />
 
       <SupabaseModal
@@ -2451,6 +2485,8 @@ export default function App() {
         user={user}
         onSaveProgram={handleSaveUserProgram}
       />
+
+      <BackToTopButton />
     </div>
   );
 }

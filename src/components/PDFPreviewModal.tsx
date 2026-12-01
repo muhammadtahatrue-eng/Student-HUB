@@ -33,6 +33,7 @@ interface PDFPreviewModalProps {
   onClose: () => void;
   onDownload: (note: StudyNote) => void;
   onUpvote: (noteId: string) => void;
+  canUpvote?: boolean;
 }
 
 /**
@@ -111,7 +112,8 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
   note,
   onClose,
   onDownload,
-  onUpvote
+  onUpvote,
+  canUpvote = true
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [zoomLevel, setZoomLevel] = useState(110);
@@ -437,23 +439,33 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
               )}
             </button>
 
-            {/* Upvote */}
-            <button
-              type="button"
-              onClick={() => onUpvote(note.id)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl border transition-colors cursor-pointer ${
-                note.hasUpvoted
-                  ? 'border-cyan-400 bg-cyan-400/10 text-cyan-300 font-bold'
-                  : 'border-white/10 bg-white/5 text-white/70 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              <ThumbsUp
-                className={`w-3.5 h-3.5 ${
-                  note.hasUpvoted ? 'fill-cyan-400 text-cyan-400' : ''
+            {/* Upvote (registered users only; read-only for visitors) */}
+            {canUpvote ? (
+              <button
+                type="button"
+                onClick={() => onUpvote(note.id)}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl border transition-colors cursor-pointer ${
+                  note.hasUpvoted
+                    ? 'border-cyan-400 bg-cyan-400/10 text-cyan-300 font-bold'
+                    : 'border-white/10 bg-white/5 text-white/70 hover:text-white hover:bg-white/10'
                 }`}
-              />
-              <span className="tabular-nums">{note.upvotesCount}</span>
-            </button>
+              >
+                <ThumbsUp
+                  className={`w-3.5 h-3.5 ${
+                    note.hasUpvoted ? 'fill-cyan-400 text-cyan-400' : ''
+                  }`}
+                />
+                <span className="tabular-nums">{note.upvotesCount}</span>
+              </button>
+            ) : (
+              <span
+                title="Sign in to upvote materials"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl border border-white/10 bg-white/5 text-white/50"
+              >
+                <ThumbsUp className="w-3.5 h-3.5" />
+                <span className="tabular-nums">{note.upvotesCount}</span>
+              </span>
+            )}
 
             {/* Download PDF CTA */}
             <button
