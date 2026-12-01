@@ -11,6 +11,7 @@ import {
   Shield
 } from 'lucide-react';
 import { SupabaseConfig, StudentUser } from '../types/index.ts';
+import { useScreenLayout } from '../lib/useScreenLayout.ts';
 
 interface NavbarProps {
   currentTab:
@@ -44,6 +45,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const profileContainerRef = useRef<HTMLDivElement>(null);
+  const screenLayout = useScreenLayout();
 
   const handleNavigateSection = (
     section: 'overview' | 'products' | 'about' | 'privacy'
@@ -149,7 +151,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <div className="w-full max-w-7xl mx-auto flex items-center justify-between">
           {/* Left Side: Brand Lockup & Desktop Navigation Links */}
-          <div className="flex items-center gap-3 sm:gap-8">
+          <div className={`flex items-center ${screenLayout.width < 940 ? 'gap-3 sm:gap-5' : 'gap-3 sm:gap-8'}`}>
             {/* Brand Lockup */}
             <button
               onClick={() => handleNavigateSection('overview')}
@@ -163,8 +165,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               </span>
             </button>
 
-            {/* Desktop Navigation Links */}
-            <div className="hidden md:flex items-center gap-6 text-sm font-medium text-white/70">
+            {/* Desktop Navigation Links (Scaled by viewport width/ratio) */}
+            <div
+              className={`hidden md:flex items-center font-medium text-white/70 whitespace-nowrap ${
+                screenLayout.width < 940 ? 'gap-3.5 text-xs' : 'gap-6 text-sm'
+              }`}
+            >
               <button
                 onClick={() => handleNavigateSection('overview')}
                 className={`hover:text-white transition-colors cursor-pointer ${
@@ -208,21 +214,25 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
 
-          {/* Right Side: Auth Actions (when logged out) or Synchronized Sliding Profile Pill (when logged in) */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {/* Right Side: Auth Actions (when logged out) or Crisp Sliding Profile Pill (when logged in) */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {!user || user.isGuest ? (
               <>
                 <button
                   type="button"
                   onClick={() => onOpenAuthModal('signin')}
-                  className="text-xs font-medium text-white/75 hover:text-white px-2.5 sm:px-3.5 py-1.5 rounded-full hover:bg-white/5 transition-colors cursor-pointer"
+                  className={`font-medium text-white/75 hover:text-white rounded-full hover:bg-white/5 transition-colors cursor-pointer whitespace-nowrap ${
+                    screenLayout.isUltraNarrow ? 'text-[11px] px-2 py-1' : 'text-xs px-2.5 sm:px-3.5 py-1.5'
+                  }`}
                 >
                   Log In
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenAuthModal('signup')}
-                  className="bg-white text-black text-xs font-semibold px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full hover:bg-white/90 transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)] cursor-pointer"
+                  className={`bg-white text-black font-semibold rounded-full hover:bg-white/90 transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)] cursor-pointer whitespace-nowrap ${
+                    screenLayout.isUltraNarrow ? 'text-[11px] px-3 py-1.5' : 'text-xs px-3.5 sm:px-4 py-1.5 sm:py-2'
+                  }`}
                 >
                   Sign Up
                 </button>
@@ -375,85 +385,131 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
       </header>
 
-      {/* Mobile Floating Bottom Navigation Dock (Optimized for Phone Ratio) */}
+      {/* Mobile Floating Bottom Navigation Dock (Adapts layout & button scale to device screen ratio) */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="md:hidden fixed bottom-3 inset-x-3 z-40 bg-[#0c0d14]/90 border border-white/15 rounded-2xl p-1.5 shadow-[0_10px_35px_rgba(0,0,0,0.85)] backdrop-blur-2xl flex items-center justify-around"
+        className={`md:hidden fixed z-40 bg-[#0c0d14]/92 border border-white/15 shadow-[0_10px_35px_rgba(0,0,0,0.85)] backdrop-blur-2xl flex items-center justify-around gap-0.5 ${
+          screenLayout.isShortLandscape
+            ? 'bottom-2 inset-x-4 rounded-xl p-1'
+            : screenLayout.isUltraNarrow
+            ? 'bottom-2 inset-x-2 rounded-2xl p-1'
+            : 'bottom-3 inset-x-3 rounded-2xl p-1.5'
+        }`}
       >
-        <button
-          onClick={() => handleNavigateSection('overview')}
-          className={`flex-1 flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition-all cursor-pointer active:scale-95 ${
-            currentTab === 'landing'
-              ? 'text-[#00f0ff] font-bold bg-white/10'
-              : 'text-white/60 hover:text-white'
-          }`}
-        >
-          <Home className="w-4 h-4 mb-0.5" />
-          <span className="text-[10px] tracking-tight">Overview</span>
-        </button>
+        {[
+          {
+            id: 'overview',
+            label: 'Overview',
+            icon: Home,
+            isActive: currentTab === 'landing',
+            onClick: () => handleNavigateSection('overview')
+          },
+          {
+            id: 'browse',
+            label: 'Library',
+            icon: BookOpen,
+            isActive: currentTab === 'browse',
+            onClick: () => setCurrentTab('browse')
+          },
+          {
+            id: 'products',
+            label: 'Products',
+            icon: Layers,
+            isActive: currentTab === 'products',
+            onClick: () => handleNavigateSection('products')
+          },
+          {
+            id: 'about',
+            label: screenLayout.width < 430 ? 'About' : 'About Us',
+            icon: Info,
+            isActive: currentTab === 'about',
+            onClick: () => handleNavigateSection('about')
+          },
+          {
+            id: 'privacy',
+            label: screenLayout.width < 480 ? 'Privacy' : 'Privacy Policy',
+            icon: Shield,
+            isActive: currentTab === 'privacy',
+            onClick: () => handleNavigateSection('privacy')
+          }
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={item.onClick}
+              className={`min-w-0 flex-1 flex items-center justify-center rounded-xl transition-all cursor-pointer active:scale-95 ${
+                screenLayout.isShortLandscape
+                  ? 'flex-row gap-1.5 py-1.5 px-1.5'
+                  : screenLayout.isUltraNarrow
+                  ? 'flex-col py-1 px-0.5'
+                  : 'flex-col py-1.5 px-1'
+              } ${
+                item.isActive
+                  ? 'text-[#00f0ff] font-bold bg-white/10'
+                  : 'text-white/60 hover:text-white'
+              }`}
+            >
+              <Icon
+                className={`shrink-0 ${
+                  screenLayout.isShortLandscape
+                    ? 'w-3.5 h-3.5'
+                    : screenLayout.isUltraNarrow
+                    ? 'w-3.5 h-3.5 mb-0.5'
+                    : 'w-4 h-4 mb-0.5'
+                }`}
+              />
+              <span
+                className={`truncate max-w-full tracking-tight ${
+                  screenLayout.isUltraNarrow ? 'text-[9px]' : 'text-[10px]'
+                }`}
+              >
+                {item.label}
+              </span>
+            </button>
+          );
+        })}
 
         <button
-          onClick={() => setCurrentTab('browse')}
-          className={`flex-1 flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition-all cursor-pointer active:scale-95 ${
-            currentTab === 'browse'
-              ? 'text-[#00f0ff] font-bold bg-white/10'
-              : 'text-white/60 hover:text-white'
-          }`}
-        >
-          <BookOpen className="w-4 h-4 mb-0.5" />
-          <span className="text-[10px] tracking-tight">Library</span>
-        </button>
-
-        <button
-          onClick={() => handleNavigateSection('products')}
-          className={`flex-1 flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition-all cursor-pointer active:scale-95 ${
-            currentTab === 'products'
-              ? 'text-[#00f0ff] font-bold bg-white/10'
-              : 'text-white/60 hover:text-white'
-          }`}
-        >
-          <Layers className="w-4 h-4 mb-0.5" />
-          <span className="text-[10px] tracking-tight">Products</span>
-        </button>
-
-        <button
-          onClick={() => handleNavigateSection('about')}
-          className={`flex-1 flex flex-col items-center justify-center py-1.5 px-1.5 rounded-xl transition-all cursor-pointer active:scale-95 ${
-            currentTab === 'about'
-              ? 'text-[#00f0ff] font-bold bg-white/10'
-              : 'text-white/60 hover:text-white'
-          }`}
-        >
-          <Info className="w-4 h-4 mb-0.5" />
-          <span className="text-[10px] tracking-tight whitespace-nowrap">About Us</span>
-        </button>
-
-        <button
-          onClick={() => handleNavigateSection('privacy')}
-          className={`flex-1 flex flex-col items-center justify-center py-1.5 px-1.5 rounded-xl transition-all cursor-pointer active:scale-95 ${
-            currentTab === 'privacy'
-              ? 'text-[#00f0ff] font-bold bg-white/10'
-              : 'text-white/60 hover:text-white'
-          }`}
-        >
-          <Shield className="w-4 h-4 mb-0.5" />
-          <span className="text-[10px] tracking-tight whitespace-nowrap">Privacy Policy</span>
-        </button>
-
-        <button
+          type="button"
           onClick={() => onOpenAuthModal('settings')}
-          className="flex-1 flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition-all cursor-pointer active:scale-95 text-cyan-300 font-semibold"
+          className={`min-w-0 flex-1 flex items-center justify-center rounded-xl transition-all cursor-pointer active:scale-95 text-cyan-300 font-semibold ${
+            screenLayout.isShortLandscape
+              ? 'flex-row gap-1.5 py-1.5 px-1.5'
+              : screenLayout.isUltraNarrow
+              ? 'flex-col py-1 px-0.5'
+              : 'flex-col py-1.5 px-1'
+          }`}
         >
           {user?.avatarUrl ? (
             <img
               src={user.avatarUrl}
               alt={user.name || 'Student'}
-              className="w-4 h-4 rounded-full object-cover mb-0.5 border border-cyan-400 shrink-0"
+              className={`rounded-full object-cover border border-cyan-400 shrink-0 ${
+                screenLayout.isShortLandscape
+                  ? 'w-3.5 h-3.5'
+                  : screenLayout.isUltraNarrow
+                  ? 'w-3.5 h-3.5 mb-0.5'
+                  : 'w-4 h-4 mb-0.5'
+              }`}
             />
           ) : (
-            <Settings className="w-4 h-4 mb-0.5" />
+            <Settings
+              className={`shrink-0 ${
+                screenLayout.isShortLandscape
+                  ? 'w-3.5 h-3.5'
+                  : screenLayout.isUltraNarrow
+                  ? 'w-3.5 h-3.5 mb-0.5'
+                  : 'w-4 h-4 mb-0.5'
+              }`}
+            />
           )}
-          <span className="text-[10px] truncate max-w-[60px] tracking-tight">
+          <span
+            className={`truncate max-w-full tracking-tight ${
+              screenLayout.isUltraNarrow ? 'text-[9px]' : 'text-[10px]'
+            }`}
+          >
             Settings
           </span>
         </button>
