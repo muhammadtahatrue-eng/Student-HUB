@@ -60,6 +60,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   onOpenExplorePrograms,
   onOpenInfoCenter,
 }) => {
+  const showAdminSections = Boolean(onOpenExplorePrograms || onOpenProgram);
   // Dynamically calculated platform metrics (zero hardcoded fallbacks)
   const liveStats = useMemo(() => {
     const allPrograms = getAllPrograms();
@@ -298,7 +299,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         </div>
       </section>
 
-      {/* 4. ACADEMIC PROGRAMS SPOTLIGHT */}
+      {/* 4. ACADEMIC PROGRAMS SPOTLIGHT (Admin Only) */}
+      {showAdminSections && (
       <section id="programs-spotlight" className="py-12 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto">
         <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-10 bg-white/[0.02] backdrop-blur-md">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
@@ -378,8 +380,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           )}
         </div>
       </section>
+      )}
 
-      {/* 5. COMMUNITY DISCUSSIONS & PEER FORUMS */}
+      {/* 5. COMMUNITY DISCUSSIONS & PEER FORUMS (Admin Only) */}
+      {showAdminSections && (
       <section id="community-discussions" className="py-12 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/10">
         <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-10 bg-white/[0.02]">
           <div className="flex items-center justify-between mb-8">
@@ -447,6 +451,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           )}
         </div>
       </section>
+      )}
 
       {/* 5B. XEUSAR PRODUCTS ECOSYSTEM */}
       <section id="products" className="py-12 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/10 scroll-mt-24">
@@ -470,7 +475,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className={`grid grid-cols-1 md:grid-cols-2 ${showAdminSections ? 'lg:grid-cols-4' : ''} gap-4 sm:gap-6`}>
             {[
               {
                 icon: BookOpen,
@@ -480,6 +485,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   'Peer-verified lecture notes, past exams, formula sheets, and lab manuals organized by university course codes.',
                 actionLabel: 'Browse Library',
                 onClick: onBrowseMaterials,
+                adminOnly: false,
               },
               {
                 icon: GraduationCap,
@@ -489,6 +495,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   'Dedicated degree workspaces that unlock automatically as students enroll and collaborate across semesters.',
                 actionLabel: 'Explore Programs',
                 onClick: onOpenExplorePrograms || onBrowseMaterials,
+                adminOnly: true,
               },
               {
                 icon: MessageSquare,
@@ -498,6 +505,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   'High-signal academic Q&A, problem-solving threads, and resource-linked discussions with peer voting.',
                 actionLabel: 'Join Discussions',
                 onClick: () => onOpenProgram?.('bs-cs'),
+                adminOnly: true,
               },
               {
                 icon: Upload,
@@ -507,8 +515,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   'Instant PDF indexing and course tagging so contributors can share study materials and build academic reputation.',
                 actionLabel: 'Upload Notes',
                 onClick: onUploadNotes,
+                adminOnly: false,
               },
-            ].map((product) => {
+            ]
+              .filter((product) => showAdminSections || !product.adminOnly)
+              .map((product) => {
               const IconComponent = product.icon;
               return (
                 <div

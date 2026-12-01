@@ -44,7 +44,8 @@ import {
   loadUserAppearanceFromLocal,
   saveUserAppearanceToLocal,
   saveRegisteredUserAppearanceSettings,
-  DEFAULT_USER_SETTINGS
+  DEFAULT_USER_SETTINGS,
+  isAdminAccount
 } from './lib/profileService.ts';
 import { DemoModal } from './components/DemoModal.tsx';
 import { Footer } from './components/Footer.tsx';
@@ -118,6 +119,9 @@ export type AppTab =
   | 'reset-password'
   | 'profile-setup'
   | 'profile-management';
+
+const isAdminOnlyTab = (tab: AppTab): boolean =>
+  tab === 'explore' || tab === 'program' || tab === 'university' || tab === 'forum';
 
 export default function App() {
   // Navigation including dedicated authentication and profile setup/management pages
@@ -1137,6 +1141,11 @@ export default function App() {
     let isCancelled = false;
 
     const verifySessionAndEnforceGuard = async () => {
+      if (isAdminOnlyTab(currentTab) && !isAdminAccount(user)) {
+        setCurrentTab('landing');
+        return;
+      }
+
       const supabase = supabaseConfig.isConnected
         ? getSupabaseInstance(supabaseConfig)
         : null;
@@ -1193,7 +1202,7 @@ export default function App() {
             } catch {}
           }
           if (isDashboardOrProfileSetupView) {
-            if (isRegisteredOnlyTab) {
+            if (isRegisteredOnlyTab && !isAdminOnlyTab(currentTab)) {
               setPostLoginDestination(currentTab);
             }
             setCurrentTab('login');
@@ -1204,7 +1213,7 @@ export default function App() {
         // If user has a pending unverified email (e.g. after signup/login attempt where session is null or unconfirmed)
         if (pendingVerificationEmail && (!sessionUser || !sessionUser.email_confirmed_at)) {
           if (isDashboardOrProfileSetupView) {
-            if (isRegisteredOnlyTab) {
+            if (isRegisteredOnlyTab && !isAdminOnlyTab(currentTab)) {
               setPostLoginDestination(currentTab);
             }
             setCurrentTab('login');
@@ -1230,8 +1239,12 @@ export default function App() {
         // Unregistered users can ONLY access 'landing' and 'browse' (Library).
         // Any attempt to access other pages redirects to the sign-in/login window first.
         if (isRegisteredOnlyTab && !isVerifiedAuthenticated) {
-          setPostLoginDestination(currentTab);
-          setCurrentTab('login');
+          if (isAdminOnlyTab(currentTab)) {
+            setCurrentTab('landing');
+          } else {
+            setPostLoginDestination(currentTab);
+            setCurrentTab('login');
+          }
           return;
         }
 
@@ -1261,8 +1274,12 @@ export default function App() {
       }
 
       if (isRegisteredOnlyTab && !isVerifiedLocal) {
-        setPostLoginDestination(currentTab);
-        setCurrentTab('login');
+        if (isAdminOnlyTab(currentTab)) {
+          setCurrentTab('landing');
+        } else {
+          setPostLoginDestination(currentTab);
+          setCurrentTab('login');
+        }
         return;
       }
 
@@ -1469,7 +1486,7 @@ export default function App() {
       );
       return;
     }
-    if (uploadPrefill.programId) {
+    if (uploadPrefill.programId && isAdminAccount(user)) {
       setSelectedProgramId(uploadPrefill.programId);
       setProgramSubTab('materials');
       setCurrentTab('program');
@@ -1478,7 +1495,11 @@ export default function App() {
     }
     setUploadPrefill({});
     setPreviewNote(newNote);
-    triggerToast(`"${newNote.title}" published to Study Library & ${newNote.programName || 'My Program'}!`);
+    triggerToast(
+      isAdminAccount(user)
+        ? `"${newNote.title}" published to Study Library & ${newNote.programName || 'My Program'}!`
+        : `"${newNote.title}" published to Study Library!`
+    );
   };
 
   const handleDeleteSharedNote = async (note: StudyNote) => {
@@ -1540,6 +1561,7 @@ export default function App() {
   const isRegisteredUser = Boolean(
     user && !user.isGuest && (user.emailConfirmed === true || Boolean(user.emailConfirmedAt))
   );
+  const isAdmin = isAdminAccount(user);
 
   const handleOpenInfoCenter = (section: InfoCenterSectionId = 'about') => {
     isPasswordRecoveryFlowRef.current = false;
@@ -1553,6 +1575,12 @@ export default function App() {
   const handleNavigateTab = (targetTab: AppTab) => {
     if (targetTab !== 'reset-password') {
       isPasswordRecoveryFlowRef.current = false;
+    }
+
+    if (isAdminOnlyTab(targetTab) && !isAdmin) {
+      setCurrentTab('landing');
+      triggerToast('This section is currently available to admin accounts only.');
+      return;
     }
 
     const isPublicTab =
@@ -1614,6 +1642,10 @@ export default function App() {
   };
 
   const handleOpenMyProgram = () => {
+    if (!isAdmin) {
+      triggerToast('My Program is currently restricted to admin accounts.');
+      return;
+    }
     if (!isRegisteredUser) {
       setPostLoginDestination('program');
       setCurrentTab('login');
@@ -1647,6 +1679,10 @@ export default function App() {
   };
 
   const handleSelectProgram = (program: string | AcademicProgram, subTab: ProgramTabKey = 'overview') => {
+    if (!isAdmin) {
+      triggerToast('Academic Programs are currently restricted to admin accounts.');
+      return;
+    }
     if (!isRegisteredUser) {
       setPostLoginDestination('program');
       setCurrentTab('login');
@@ -1661,7 +1697,7 @@ export default function App() {
 
   const handleSaveUserProgram = (program: AcademicProgram, semester?: string | number) => {
     if (!isRegisteredUser || !user) {
-      setPostLoginDestination('program');
+      setPostLoginDestination('landing');
       setCurrentTab('login');
       return;
     }
@@ -1677,9 +1713,11 @@ export default function App() {
       localStorage.setItem('studyvault_active_user', JSON.stringify(updatedUser));
     } catch {}
     triggerToast(`Enrolled in ${program.name} (${program.degreeTier})`);
-    setSelectedProgramId(program.id);
-    setProgramSubTab('overview');
-    setCurrentTab('program');
+    if (isAdmin) {
+      setSelectedProgramId(program.id);
+      setProgramSubTab('overview');
+      setCurrentTab('program');
+    }
   };
 
   const handleOpenMyUniversity = () => {
@@ -1687,6 +1725,10 @@ export default function App() {
   };
 
   const handleOpenExplore = () => {
+    if (!isAdmin) {
+      triggerToast('Explore Programs is currently restricted to admin accounts.');
+      return;
+    }
     if (!isRegisteredUser) {
       setPostLoginDestination('explore');
       setCurrentTab('login');
@@ -1697,6 +1739,10 @@ export default function App() {
   };
 
   const handleSelectUniversity = (uniId: string) => {
+    if (!isAdmin) {
+      triggerToast('Academic Programs are currently restricted to admin accounts.');
+      return;
+    }
     if (!isRegisteredUser) {
       setPostLoginDestination('program');
       setCurrentTab('login');
@@ -1906,12 +1952,12 @@ export default function App() {
               setCurrentTab('profile-setup');
               triggerToast('Account authenticated! Please complete your profile setup.');
             } else {
-              const target =
+              const isAllowedTarget =
                 postLoginDestination &&
                 postLoginDestination !== 'login' &&
-                postLoginDestination !== 'signup'
-                  ? postLoginDestination
-                  : 'landing';
+                postLoginDestination !== 'signup' &&
+                (!isAdminOnlyTab(postLoginDestination) || isAdminAccount(authenticatedUser));
+              const target = isAllowedTarget ? postLoginDestination : 'landing';
               setPostLoginDestination('landing');
               setCurrentTab(target);
               triggerToast(`Welcome back, ${authenticatedUser.name}!`);
@@ -1934,7 +1980,7 @@ export default function App() {
           onUserUpdated={(updated) => setUser(updated)}
           onSetupCompleted={(completedUser) => {
             setUser(completedUser);
-            if (completedUser.programId) {
+            if (isAdminAccount(completedUser) && completedUser.programId) {
               setSelectedProgramId(completedUser.programId);
               setProgramSubTab('overview');
               setCurrentTab('program');
@@ -1998,8 +2044,8 @@ export default function App() {
             onPreviewNote={handlePreviewNote}
             onDownloadNote={handleDownloadNote}
             onUpvoteNote={handleUpvoteNote}
-            onOpenProgram={handleSelectProgram}
-            onOpenExplorePrograms={handleOpenExplore}
+            onOpenProgram={isAdmin ? handleSelectProgram : undefined}
+            onOpenExplorePrograms={isAdmin ? handleOpenExplore : undefined}
             onOpenInfoCenter={handleOpenInfoCenter}
             rayColor={rayColor}
             onChangeRayColor={handleChangeRayColor}
@@ -2017,8 +2063,8 @@ export default function App() {
             initialSection={infoCenterSection}
             onBackToHome={() => handleNavigateTab('landing')}
             onOpenLibrary={() => handleNavigateTab('browse')}
-            onOpenExplorePrograms={handleOpenExplore}
-            onOpenForum={() => handleNavigateTab('forum')}
+            onOpenExplorePrograms={isAdmin ? handleOpenExplore : undefined}
+            onOpenForum={isAdmin ? () => handleNavigateTab('forum') : undefined}
             onOpenPrivacyPolicy={() => handleNavigateTab('privacy')}
           />
         </main>
@@ -2042,7 +2088,7 @@ export default function App() {
         </main>
       )}
 
-      {currentTab === 'explore' && (
+      {currentTab === 'explore' && isAdmin && (
         <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto pl-16 sm:pl-20 md:pl-24 pr-4 sm:pr-6 lg:pr-8 pt-5 sm:pt-7 pb-20 md:pb-10">
           <ExploreProgramsView
             user={user}
@@ -2054,7 +2100,7 @@ export default function App() {
         </main>
       )}
 
-      {currentTab === 'forum' && (
+      {currentTab === 'forum' && isAdmin && (
         <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto pl-16 sm:pl-20 md:pl-24 pr-4 sm:pr-6 lg:pr-8 pt-5 sm:pt-7 pb-20 md:pb-10">
           <PublicForumView
             user={user}
@@ -2069,7 +2115,7 @@ export default function App() {
         </main>
       )}
 
-      {(currentTab === 'program' || currentTab === 'university') && (
+      {(currentTab === 'program' || currentTab === 'university') && isAdmin && (
         <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto pl-16 sm:pl-20 md:pl-24 pr-4 sm:pr-6 lg:pr-8 pt-5 sm:pt-7 pb-20 md:pb-10">
           <ProgramDirectoryView
             programId={selectedProgramId}
@@ -2176,7 +2222,7 @@ export default function App() {
       {currentTab === 'upload' && (
         <main className="relative z-10 flex-1 px-4 sm:px-6 pl-14 sm:pl-20 md:pl-24 lg:px-8 pt-6 sm:pt-8 pb-24 md:pb-8">
           <UploadView
-            onBack={() => setCurrentTab(uploadPrefill.programId ? 'program' : 'browse')}
+            onBack={() => setCurrentTab(uploadPrefill.programId && isAdmin ? 'program' : 'browse')}
             onSuccess={handleUploadSuccess}
             supabaseConfig={supabaseConfig}
             user={user}

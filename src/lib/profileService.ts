@@ -791,6 +791,11 @@ export async function fetchAuthenticatedUserProfile(
   return studentUser;
 }
 
+export function isAdminAccount(user: StudentUser | null | undefined): boolean {
+  if (!user || user.isGuest) return false;
+  return user.moderatorRole === 'admin';
+}
+
 // ============================================================================
 // PER-USER BACKGROUND APPEARANCE PERSISTENCE (REGISTERED USERS)
 // ============================================================================
