@@ -145,14 +145,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         <nav
           className={`mx-auto w-full backdrop-blur-xl transition-all duration-300 ease-out ${
             isDockedAtTop
-              ? 'max-w-full bg-black/70 rounded-none px-4 sm:px-8 py-3 sm:py-3.5 border-b border-white/10 shadow-lg'
-              : 'max-w-7xl bg-black/60 rounded-2xl sm:rounded-full px-3.5 sm:px-7 py-2 sm:py-3 border border-white/10 shadow-2xl'
+              ? 'max-w-full bg-black/75 rounded-none px-4 sm:px-8 lg:px-12 xl:px-16 py-3 sm:py-3.5 border-b border-white/10 shadow-lg'
+              : 'max-w-[min(94vw,1520px)] bg-black/65 rounded-2xl sm:rounded-full px-3.5 sm:px-7 py-2 sm:py-3 border border-white/10 shadow-2xl'
           }`}
         >
-          <div className="w-full max-w-7xl mx-auto flex items-center justify-between">
-          {/* Left Side: Brand Lockup & Desktop Navigation Links */}
-          <div className={`flex items-center ${screenLayout.width < 940 ? 'gap-3 sm:gap-5' : 'gap-3 sm:gap-8'}`}>
-            {/* Brand Lockup */}
+          <div className="w-full flex items-center justify-between gap-3 sm:gap-6">
+          {/* Left Side: Brand Lockup */}
+          <div className="flex items-center shrink-0">
             <button
               onClick={() => handleNavigateSection('overview')}
               className="flex items-center gap-2 sm:gap-2.5 cursor-pointer text-left focus:outline-none group shrink-0"
@@ -164,54 +163,66 @@ export const Navbar: React.FC<NavbarProps> = ({
                 Xeusar
               </span>
             </button>
+          </div>
 
-            {/* Desktop Navigation Links (Scaled by viewport width/ratio) */}
-            <div
-              className={`hidden md:flex items-center font-medium text-white/70 whitespace-nowrap ${
-                screenLayout.width < 940 ? 'gap-3.5 text-xs' : 'gap-6 text-sm'
-              }`}
-            >
+          {/* Center: Desktop Navigation Buttons (Balanced & scaled dynamically by screen width/ratio) */}
+          <div
+            className={`hidden md:flex flex-1 items-center justify-center font-medium text-white/70 whitespace-nowrap ${
+              screenLayout.width >= 1680
+                ? 'gap-8 text-[15px]'
+                : screenLayout.width >= 1320
+                ? 'gap-5 text-sm'
+                : screenLayout.width >= 960
+                ? 'gap-3 text-sm'
+                : 'gap-1.5 text-xs'
+            }`}
+          >
+            {[
+              {
+                label: 'Overview',
+                isActive: currentTab === 'landing',
+                onClick: () => handleNavigateSection('overview')
+              },
+              {
+                label: 'Study Library',
+                isActive: currentTab === 'browse',
+                onClick: () => setCurrentTab('browse')
+              },
+              {
+                label: 'Products',
+                isActive: currentTab === 'products',
+                onClick: () => handleNavigateSection('products')
+              },
+              {
+                label: 'About Us',
+                isActive: currentTab === 'about',
+                onClick: () => handleNavigateSection('about')
+              },
+              {
+                label: 'Privacy Policy',
+                isActive: currentTab === 'privacy',
+                onClick: () => handleNavigateSection('privacy')
+              }
+            ].map((navItem) => (
               <button
-                onClick={() => handleNavigateSection('overview')}
-                className={`hover:text-white transition-colors cursor-pointer ${
-                  currentTab === 'landing' ? 'text-white font-semibold' : ''
+                key={navItem.label}
+                type="button"
+                onClick={navItem.onClick}
+                className={`rounded-full transition-colors cursor-pointer ${
+                  screenLayout.width >= 1680
+                    ? 'px-4 py-1.5'
+                    : screenLayout.width >= 960
+                    ? 'px-3 py-1.5'
+                    : 'px-2.5 py-1'
+                } ${
+                  navItem.isActive
+                    ? 'text-white font-semibold bg-white/10'
+                    : 'hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
-                Overview
+                {navItem.label}
               </button>
-              <button
-                onClick={() => setCurrentTab('browse')}
-                className={`hover:text-white transition-colors cursor-pointer ${
-                  currentTab === 'browse' ? 'text-white font-semibold' : ''
-                }`}
-              >
-                Study Library
-              </button>
-              <button
-                onClick={() => handleNavigateSection('products')}
-                className={`hover:text-white transition-colors cursor-pointer ${
-                  currentTab === 'products' ? 'text-white font-semibold' : ''
-                }`}
-              >
-                Products
-              </button>
-              <button
-                onClick={() => handleNavigateSection('about')}
-                className={`hover:text-white transition-colors cursor-pointer ${
-                  currentTab === 'about' ? 'text-white font-semibold' : ''
-                }`}
-              >
-                About Us
-              </button>
-              <button
-                onClick={() => handleNavigateSection('privacy')}
-                className={`hover:text-white transition-colors cursor-pointer ${
-                  currentTab === 'privacy' ? 'text-white font-semibold' : ''
-                }`}
-              >
-                Privacy Policy
-              </button>
-            </div>
+            ))}
           </div>
 
           {/* Right Side: Auth Actions (when logged out) or Crisp Sliding Profile Pill (when logged in) */}
