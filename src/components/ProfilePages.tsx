@@ -63,6 +63,7 @@ import {
   loadSetupDraft,
   loadPendingSignupDraft
 } from '../lib/profileService.ts';
+import { OnboardingWalkthrough } from './OnboardingWalkthrough.tsx';
 
 export type ProfileManagementSection =
   | 'profile'
@@ -2037,121 +2038,24 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
   );
 
   // ============================================================================
-  // PAGE MODE 1: DEDICATED PROFILE SETUP PAGE (Post-Signup Onboarding Page)
+  // PAGE MODE 1: DEDICATED MULTI-STEP PROFILE ONBOARDING WALKTHROUGH (Steps 2-4)
   // ============================================================================
   if (pageMode === 'setup') {
     return (
-      <div className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 font-outfit">
-        {/* Top Brand & Step Header */}
-        <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
-              <GraduationCap className="w-4 h-4 text-black" />
-            </div>
-            <div>
-              <span className="text-base font-bold tracking-tight uppercase text-white block leading-none">
-                Xeusar
-              </span>
-              <span className="text-[10px] font-mono text-cyan-300 uppercase tracking-wider">
-                Dedicated Profile Setup
-              </span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-rose-500/15 border border-white/10 hover:border-rose-500/30 text-xs text-white/70 hover:text-rose-200 flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
-          </button>
-        </div>
-
-        {/* Main Setup Page Container */}
-        <div className="bg-[#080a0f]/95 border border-white/15 rounded-3xl p-6 sm:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.9)] backdrop-blur-2xl space-y-6 min-w-0 w-full">
-          <div className="border-b border-white/10 pb-5">
-            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              Complete your Xeusar Profile
-            </h1>
-            <p className="text-xs sm:text-sm text-white/60 mt-1.5 leading-relaxed">
-              Only your <strong className="text-white">Display Name</strong> and{' '}
-              <strong className="text-white">Username</strong> are required to enter the Xeusar dashboard. All academic information, settings, and preferences are optional and can be filled now or updated anytime in Profile Settings.
-            </p>
-          </div>
-
-          {/* Alerts */}
-          {errorMsg && (
-            <div
-              role="alert"
-              className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs flex items-start gap-2.5"
-            >
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-
-          {successMsg && (
-            <div
-              role="status"
-              className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-xs flex items-start gap-2.5"
-            >
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-              <span>{successMsg}</span>
-            </div>
-          )}
-
-          {/* A. Basic Profile */}
-          {renderBasicProfileSection()}
-
-          {/* B. Academic Information (Optional) */}
-          {renderAcademicInfoSection()}
-
-          {/* C. Initial Settings Section */}
-          <div className="space-y-3">
-            <h2 className="text-xs font-bold text-white/80 uppercase tracking-wider font-jetbrains px-1">
-              C. Initial Settings (Optional)
-            </h2>
-            {renderSettingsSection()}
-          </div>
-
-          {/* D. Initial Preferences Section */}
-          <div className="space-y-3">
-            <h2 className="text-xs font-bold text-white/80 uppercase tracking-wider font-jetbrains px-1">
-              D. Initial Preferences (Optional)
-            </h2>
-            {renderPreferencesSection()}
-          </div>
-
-          {/* Complete Setup Action Bar */}
-          <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <p className="text-[11px] text-white/50">
-              Your progress is saved automatically. You can edit any of these fields later in Profile Management.
-            </p>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                disabled={isSaving}
-                onClick={() => handleSaveProfile(true)}
-                className="px-6 py-3 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-50 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_25px_rgba(0,240,255,0.35)] flex items-center justify-center gap-2"
-              >
-                {isSaving ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Completing Setup...</span>
-                  </>
-                ) : (
-                  <>
-                    <Check className="w-4 h-4" />
-                    <span>Complete Setup</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <OnboardingWalkthrough
+        stageMode="authenticated"
+        user={user}
+        supabaseConfig={supabaseConfig}
+        onUserUpdated={onUserUpdated}
+        onSetupCompleted={onSetupCompleted}
+        onSignOut={onSignOut}
+        flareSettings={{
+          flareLocked: isFlareLocked,
+          rayColor,
+          rayOrigin,
+          rayBrightness
+        }}
+      />
     );
   }
 

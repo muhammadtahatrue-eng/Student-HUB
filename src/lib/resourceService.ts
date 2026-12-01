@@ -537,9 +537,14 @@ export async function findExistingFileByHash(
 ): Promise<{ fileUrl: string; storagePath: string; sizeBytes: number } | null> {
   if (!contentHash) return null;
 
-  // 1. Check local physical file registry
+  // 1. Check local physical file registry (only reuse if already uploaded to a remote HTTP URL)
   const registry = getPhysicalFileRegistry();
-  if (registry[contentHash] && registry[contentHash].fileUrl) {
+  if (
+    registry[contentHash] &&
+    registry[contentHash].fileUrl &&
+    !registry[contentHash].fileUrl.startsWith('data:') &&
+    !registry[contentHash].fileUrl.startsWith('https://xeusar.local/')
+  ) {
     return {
       fileUrl: registry[contentHash].fileUrl,
       storagePath: registry[contentHash].storagePath,
@@ -547,10 +552,14 @@ export async function findExistingFileByHash(
     };
   }
 
-  // 2. Check existing notes in memory / local storage
+  // 2. Check existing notes in memory / local storage (only reuse if remote HTTP URL)
   const notes = existingNotes || getLocalNotes();
   const matchInNotes = notes.find(
-    n => n.contentHash === contentHash && Boolean(n.fileUrl)
+    n =>
+      n.contentHash === contentHash &&
+      Boolean(n.fileUrl) &&
+      !n.fileUrl.startsWith('data:') &&
+      !n.fileUrl.startsWith('https://xeusar.local/')
   );
   if (matchInNotes) {
     return {
@@ -1073,8 +1082,18 @@ endobj
       // Reserve bytes in-flight so concurrent uploads cannot exceed the 1 GB quota
       inFlightByteReservations.set(reservationId, finalSizeBytes);
 
+      let sessionUserId = params.uploaderId?.trim() || '';
+      if (params.supabaseClient) {
+        try {
+          const { data: sessionData } = await params.supabaseClient.auth.getSession();
+          if (sessionData?.session?.user?.id) {
+            sessionUserId = sessionData.session.user.id;
+          }
+        } catch {}
+      }
+
       const effectiveUploaderIdForStorage =
-        params.uploaderId?.trim() || getOrCreateLocalUploaderId();
+        sessionUserId || getOrCreateLocalUploaderId();
       const isUuidForStorage =
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
           effectiveUploaderIdForStorage
@@ -1144,7 +1163,7 @@ endobj
                   p_is_public: targetBucket === 'study-materials'
                 });
                 if (sfRpcErr) {
-                  await params.supabaseClient.from('stored_files').upsert(
+                  await params.supabaseClient.from('stored_files').insert(
                     [
                       {
                         content_hash: contentHash,
@@ -1159,8 +1178,7 @@ endobj
                         uploaded_by: isUuidForStorage ? effectiveUploaderIdForStorage : null,
                         created_by: isUuidForStorage ? effectiveUploaderIdForStorage : null
                       }
-                    ],
-                    { onConflict: 'content_hash', ignoreDuplicates: true }
+                    ]
                   );
                 }
               } catch {
@@ -1259,8 +1277,18 @@ endobj
         ? params.courseCode.trim().toUpperCase()
         : generateInternalCourseCode(normalizedCourseName, resolvedSubject, params.programName);
 
+    let activeSessionUid = params.uploaderId?.trim() || '';
+    if (params.supabaseClient) {
+      try {
+        const { data: sessionData } = await params.supabaseClient.auth.getSession();
+        if (sessionData?.session?.user?.id) {
+          activeSessionUid = sessionData.session.user.id;
+        }
+      } catch {}
+    }
+
     const effectiveUploaderId =
-      params.uploaderId?.trim() || getOrCreateLocalUploaderId();
+      activeSessionUid || getOrCreateLocalUploaderId();
     const isUuidUploaderId =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
         effectiveUploaderId
@@ -1332,9 +1360,10 @@ endobj
           isUuidUploaderId ? effectiveUploaderId : undefined
         );
       }
-      if (contentHash) {
+      let storedFileRegistered = false;
+      if (contentHash && storagePath) {
         try {
-          await params.supabaseClient.rpc('upsert_stored_file', {
+          const { error: sfErr } = await params.supabaseClient.rpc('upsert_stored_file', {
             p_content_hash: contentHash,
             p_storage_bucket: resolvedTargetBucket,
             p_storage_path: storagePath,
@@ -1344,6 +1373,9 @@ endobj
             p_size_bytes: finalSizeBytes,
             p_is_public: resolvedTargetBucket === 'study-materials'
           });
+          if (!sfErr) {
+            storedFileRegistered = true;
+          }
         } catch {
           // Ignore if RPC fails
         }
@@ -1380,10 +1412,8 @@ endobj
         university: params.uploaderUniversity.trim() || 'Open Campus',
         university_id: params.universityId || null,
         program_id: params.programId || null,
-        content_hash: contentHash || null,
+        content_hash: storedFileRegistered ? contentHash || null : null,
         file_sha256: contentHash || null,
-        upvotes: 1,
-        downloads: 0,
         is_public: params.isPublic !== false && !params.isRestricted,
         is_published: params.isPublished !== false,
         is_restricted: Boolean(params.isRestricted),
@@ -1434,8 +1464,6 @@ endobj
             page_count: fullPayload.page_count,
             author_name: fullPayload.author_name,
             author_university: fullPayload.author_university,
-            downloads: 0,
-            upvotes: 1,
             tags: fullPayload.tags,
             pages: notePages
           };
@@ -1476,9 +1504,9 @@ endobj
       dbSyncWarning = 'Supabase connection is not active; saved to local browser storage only.';
     }
 
-    if (storageErrorMsg && !dbSyncWarning) {
+    if (!syncedToSupabase && storageErrorMsg && !dbSyncWarning) {
       dbSyncWarning = storageErrorMsg;
-    } else if (storageErrorMsg && dbSyncWarning) {
+    } else if (!syncedToSupabase && storageErrorMsg && dbSyncWarning) {
       dbSyncWarning = `${dbSyncWarning} (${storageErrorMsg})`;
     }
 
@@ -1530,8 +1558,8 @@ endobj
           ? params.tags
           : [resolvedSubject, normalizedCourseName],
       pages: notePages,
-      isUnsynced: !syncedToSupabase || Boolean(storageErrorMsg),
-      syncError: dbSyncWarning
+      isUnsynced: !syncedToSupabase,
+      syncError: syncedToSupabase ? undefined : dbSyncWarning
     };
 
     recordUploadedNoteOwnership(newNote.id, effectiveUploaderId);
@@ -1548,8 +1576,8 @@ endobj
       finalSizeBytes,
       deduplicated,
       contentHash,
-      syncedToSupabase: syncedToSupabase && !storageErrorMsg,
-      syncWarning: dbSyncWarning
+      syncedToSupabase,
+      syncWarning: syncedToSupabase ? undefined : dbSyncWarning
     };
   } finally {
     inFlightByteReservations.delete(reservationId);

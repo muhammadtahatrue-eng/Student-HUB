@@ -21,6 +21,14 @@ import {
 import { extractCleanDisplayName } from './publicSyncRelay.ts';
 
 const SETUP_DRAFT_PREFIX = 'xeusar_profile_setup_draft_';
+const SESSION_DRAFT_PREFIX = 'xeusar_onboarding_draft_session_';
+
+export type OnboardingTierKey =
+  | 'high_school'
+  | 'college'
+  | 'bachelors'
+  | 'masters'
+  | 'phd';
 
 export const DEFAULT_USER_SETTINGS: UserSettingsData = {
   publicBadgeEnabled: true,
@@ -52,12 +60,40 @@ export function normalizeUsernameInput(raw: string): string {
   let cleaned = raw.trim().toLowerCase().replace(/\s+/g, '');
   // Strip leading @ if user typed @username
   cleaned = cleaned.replace(/^@+/, '');
-  // If browser autofill or user pasted an email address (e.g. muhammadtahatrue@gmail.com),
-  // extract the handle before the @ symbol
+  // If browser autofill or user pasted an email address, extract the handle before @
   if (cleaned.includes('@')) {
     cleaned = cleaned.split('@')[0] || '';
   }
   return cleaned;
+}
+
+export function normalizeOnboardingHandle(raw: string): string {
+  if (typeof raw !== 'string') return '';
+  let cleaned = raw.trim().toLowerCase().replace(/^@+/, '');
+  if (cleaned.includes('@')) {
+    cleaned = cleaned.split('@')[0] || '';
+  }
+  return cleaned.replace(/[^a-z0-9_]/g, '').slice(0, 30);
+}
+
+export function validateOnboardingHandle(handle: string): { valid: boolean; error?: string } {
+  const cleaned = normalizeOnboardingHandle(handle);
+  if (!cleaned) {
+    return { valid: false, error: 'Handle is required.' };
+  }
+  if (cleaned.length < 3) {
+    return { valid: false, error: 'Handle must be at least 3 characters.' };
+  }
+  if (cleaned.length > 30) {
+    return { valid: false, error: 'Handle cannot exceed 30 characters.' };
+  }
+  if (!/^[a-z0-9_]+$/.test(cleaned)) {
+    return {
+      valid: false,
+      error: 'Handle can only contain lowercase letters, numbers, and underscores (_).'
+    };
+  }
+  return { valid: true };
 }
 
 export function validateUsernameFormat(username: string): { valid: boolean; error?: string } {
@@ -78,6 +114,17 @@ export function validateUsernameFormat(username: string): { valid: boolean; erro
     };
   }
   return { valid: true };
+}
+
+export function parseSemesterNumber(val?: string | number | null): number | undefined {
+  if (typeof val === 'number' && !Number.isNaN(val) && val >= 1 && val <= 12) return val;
+  if (!val) return undefined;
+  const match = String(val).trim().match(/(\d+)/);
+  if (match) {
+    const num = parseInt(match[1], 10);
+    if (!Number.isNaN(num) && num >= 1 && num <= 12) return num;
+  }
+  return undefined;
 }
 
 export function validateDisplayName(displayName: string): { valid: boolean; error?: string } {
@@ -211,6 +258,8 @@ export async function checkUsernameAvailability(
 // ============================================================================
 
 export interface SetupDraftData {
+  onboardingStep?: 2 | 3 | 4;
+  selectedTierKey?: OnboardingTierKey | '';
   displayName?: string;
   username?: string;
   bio?: string;
@@ -234,21 +283,27 @@ export function saveSetupDraft(userId: string, draft: SetupDraftData): void {
       ...existing,
       ...draft,
       displayName:
-        draft.displayName && draft.displayName.trim()
-          ? draft.displayName.trim()
-          : existing.displayName,
+        draft.displayName !== undefined ? draft.displayName : existing.displayName,
       username:
-        draft.username && draft.username.trim()
-          ? draft.username.trim()
-          : existing.username,
+        draft.username !== undefined ? draft.username : existing.username,
       updatedAt: new Date().toISOString()
     };
-    localStorage.setItem(`${SETUP_DRAFT_PREFIX}${userId}`, JSON.stringify(merged));
+    const serialized = JSON.stringify(merged);
+    try {
+      sessionStorage.setItem(`${SESSION_DRAFT_PREFIX}${userId}`, serialized);
+    } catch {}
+    try {
+      localStorage.setItem(`${SETUP_DRAFT_PREFIX}${userId}`, serialized);
+    } catch {}
   } catch {}
 }
 
 export function loadSetupDraft(userId: string): SetupDraftData | null {
   if (!userId) return null;
+  try {
+    const sessionRaw = sessionStorage.getItem(`${SESSION_DRAFT_PREFIX}${userId}`);
+    if (sessionRaw) return JSON.parse(sessionRaw);
+  } catch {}
   try {
     const raw = localStorage.getItem(`${SETUP_DRAFT_PREFIX}${userId}`);
     if (!raw) return null;
@@ -261,35 +316,95 @@ export function loadSetupDraft(userId: string): SetupDraftData | null {
 export function clearSetupDraft(userId: string): void {
   if (!userId) return;
   try {
+    sessionStorage.removeItem(`${SESSION_DRAFT_PREFIX}${userId}`);
+  } catch {}
+  try {
     localStorage.removeItem(`${SETUP_DRAFT_PREFIX}${userId}`);
   } catch {}
+}
+
+export function resolveTierKeyFromAcademicFields(
+  educationLevel?: EducationLevel | '',
+  undergraduateStage?: UndergraduateStage | ''
+): OnboardingTierKey | '' {
+  if (educationLevel === 'bachelors') return 'bachelors';
+  if (educationLevel === 'masters') return 'masters';
+  if (educationLevel === 'phd') return 'phd';
+  if (educationLevel === 'undergraduate') {
+    return undergraduateStage === 'high_school' ? 'high_school' : 'college';
+  }
+  return '';
+}
+
+export function determineIncompleteOnboardingStep(
+  user: StudentUser,
+  draft?: SetupDraftData | null
+): 2 | 3 | 4 {
+  const effectiveName = (
+    draft?.displayName ??
+    (user.name && user.name !== 'Student' ? user.name : '')
+  ).trim();
+  const effectiveHandle = (draft?.username ?? user.username ?? '').trim().toLowerCase();
+  const hasValidStep2 =
+    validateDisplayName(effectiveName).valid &&
+    validateOnboardingHandle(effectiveHandle).valid;
+
+  if (!hasValidStep2) {
+    return 2;
+  }
+
+  if (draft?.onboardingStep === 2) {
+    return 2;
+  }
+
+  const tierKey =
+    draft?.selectedTierKey ||
+    resolveTierKeyFromAcademicFields(
+      (draft?.educationLevel as EducationLevel | '') || user.educationLevel || '',
+      draft?.undergraduateStage || user.undergraduateStage || ''
+    );
+
+  if (!tierKey) {
+    return 3;
+  }
+
+  if (draft?.onboardingStep === 3) {
+    return 3;
+  }
+
+  return 4;
 }
 
 const PENDING_SIGNUP_DRAFT_KEY = 'xeusar_pending_signup_draft';
 
 export function savePendingSignupDraft(
   email: string,
-  data: { displayName: string; username: string }
+  data: { displayName?: string; username?: string }
 ): void {
   if (!email) return;
   try {
-    localStorage.setItem(
-      PENDING_SIGNUP_DRAFT_KEY,
-      JSON.stringify({
-        email: email.trim().toLowerCase(),
-        displayName: data.displayName.trim(),
-        username: data.username.trim().toLowerCase(),
-        updatedAt: new Date().toISOString()
-      })
-    );
+    const serialized = JSON.stringify({
+      email: email.trim().toLowerCase(),
+      displayName: (data.displayName || '').trim(),
+      username: (data.username || '').trim().toLowerCase(),
+      updatedAt: new Date().toISOString()
+    });
+    try {
+      sessionStorage.setItem(PENDING_SIGNUP_DRAFT_KEY, serialized);
+    } catch {}
+    try {
+      localStorage.setItem(PENDING_SIGNUP_DRAFT_KEY, serialized);
+    } catch {}
   } catch {}
 }
 
 export function loadPendingSignupDraft(
   email?: string
-): { displayName?: string; username?: string } | null {
+): { email?: string; displayName?: string; username?: string } | null {
   try {
-    const raw = localStorage.getItem(PENDING_SIGNUP_DRAFT_KEY);
+    const raw =
+      sessionStorage.getItem(PENDING_SIGNUP_DRAFT_KEY) ||
+      localStorage.getItem(PENDING_SIGNUP_DRAFT_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (
@@ -303,6 +418,15 @@ export function loadPendingSignupDraft(
   } catch {
     return null;
   }
+}
+
+export function clearPendingSignupDraft(): void {
+  try {
+    sessionStorage.removeItem(PENDING_SIGNUP_DRAFT_KEY);
+  } catch {}
+  try {
+    localStorage.removeItem(PENDING_SIGNUP_DRAFT_KEY);
+  } catch {}
 }
 
 // ============================================================================
@@ -335,19 +459,23 @@ export async function fetchAuthenticatedUserProfile(
   const meta = authUser.user_metadata || {};
   const pendingDraft = loadPendingSignupDraft(email);
 
+  let setupCompleted = Boolean(meta.setup_completed);
+
   // Fallback values derived from signup metadata and pending signup draft
+  // When setup is incomplete, avoid synthesizing username/display name from email prefix
+  // so Step 2 of onboarding prompts the student cleanly.
   let displayName = (
     meta.display_name ||
     meta.full_name ||
     meta.name ||
     pendingDraft?.displayName ||
-    email.split('@')[0] ||
+    (setupCompleted ? email.split('@')[0] : '') ||
     ''
   ).trim();
   let username = (
     meta.username ||
     pendingDraft?.username ||
-    email.split('@')[0] ||
+    (setupCompleted ? email.split('@')[0] : '') ||
     ''
   )
     .trim()
@@ -355,7 +483,6 @@ export async function fetchAuthenticatedUserProfile(
     .replace(/[^a-z0-9_.-]/g, '');
   let avatarUrl: string | undefined = meta.avatar_url || undefined;
   let bio: string | undefined = meta.bio || undefined;
-  let setupCompleted = Boolean(meta.setup_completed);
 
   let educationLevel: EducationLevel | undefined = meta.education_level || undefined;
   let undergraduateStage: UndergraduateStage | undefined = meta.academic_stage || undefined;
@@ -408,17 +535,20 @@ export async function fetchAuthenticatedUserProfile(
       .maybeSingle();
 
     if (!profileError && profileRow) {
-      displayName =
-        profileRow.display_name ||
-        extractCleanDisplayName(profileRow.full_name) ||
-        profileRow.name ||
-        displayName;
-      username = profileRow.username || username;
-      avatarUrl = profileRow.avatar_url || avatarUrl;
-      bio = profileRow.bio ?? bio;
       if (typeof profileRow.setup_completed === 'boolean') {
         setupCompleted = profileRow.setup_completed;
       }
+      const rawProfileDisplay =
+        profileRow.display_name ||
+        extractCleanDisplayName(profileRow.full_name) ||
+        profileRow.name ||
+        '';
+      if (rawProfileDisplay && (setupCompleted || rawProfileDisplay !== 'Student')) {
+        displayName = rawProfileDisplay;
+      }
+      username = profileRow.username || username;
+      avatarUrl = profileRow.avatar_url || avatarUrl;
+      bio = profileRow.bio ?? bio;
     } else if (!profileError && !profileRow && displayName && username && emailConfirmed) {
       // Ensure initial profile row exists only after email verification is confirmed
       await supabase
@@ -449,10 +579,13 @@ export async function fetchAuthenticatedUserProfile(
       educationLevel = (academicRow.education_level as EducationLevel) || educationLevel;
       undergraduateStage =
         (academicRow.academic_stage as UndergraduateStage) || undergraduateStage;
-      majorOrField = academicRow.major || majorOrField;
+      majorOrField = academicRow.major || academicRow.degree_program || majorOrField;
       institution = academicRow.institution_name || institution;
       academicYear = academicRow.academic_year || academicYear;
-      semester = (academicRow.semester as AcademicSemester) || semester;
+      semester =
+        (academicRow.current_semester as AcademicSemester) ||
+        (academicRow.semester as AcademicSemester) ||
+        semester;
     }
 
     // 3. Fetch from private owner-only public.user_settings_preferences
@@ -571,14 +704,18 @@ export async function fetchAuthenticatedUserProfile(
   if (emailConfirmed && (matchedUni || systemProgram || institution || majorOrField)) {
     (async () => {
       try {
-        if (matchedUni) {
-          await ensureUniversityExistsInSupabase(supabase, matchedUni, userId);
+        const uniConfirmed = matchedUni
+          ? await ensureUniversityExistsInSupabase(supabase, matchedUni, userId)
+          : false;
+        if (matchedUni && uniConfirmed) {
           await supabase
             .from('university_follows')
             .upsert({ university_id: matchedUni.id, user_id: userId }, { onConflict: 'university_id,user_id' });
         }
-        if (systemProgram) {
-          await ensureProgramExistsInSupabase(supabase, systemProgram, userId);
+        const progConfirmed = systemProgram
+          ? await ensureProgramExistsInSupabase(supabase, systemProgram, userId)
+          : false;
+        if (systemProgram && progConfirmed) {
           await supabase
             .from('program_enrollments')
             .upsert({ program_id: systemProgram.id, user_id: userId }, { onConflict: 'program_id,user_id' });
@@ -586,8 +723,8 @@ export async function fetchAuthenticatedUserProfile(
         await supabase.from('academic_information').upsert(
           {
             user_id: userId,
-            university_id: matchedUni?.id || null,
-            program_id: systemProgram?.id || null,
+            university_id: uniConfirmed && matchedUni ? matchedUni.id : null,
+            program_id: progConfirmed && systemProgram ? systemProgram.id : null,
             institution_name: institution || '',
             degree_program: systemProgram?.name || majorOrField || '',
             field_of_study: majorOrField || '',
@@ -616,7 +753,7 @@ export async function fetchAuthenticatedUserProfile(
   const studentUser: StudentUser = {
     id: userId,
     email,
-    name: displayName || 'Student',
+    name: displayName || (setupCompleted ? 'Student' : ''),
     username: username || undefined,
     emailConfirmed,
     emailConfirmedAt,
@@ -633,7 +770,7 @@ export async function fetchAuthenticatedUserProfile(
     degreeTier: systemProgram?.degreeTier || degreeTier,
     program: systemProgram?.name || majorOrField || undefined,
     programId: systemProgram?.id,
-    currentSemester: semester === 'semester_2' ? 2 : semester === 'semester_1' ? 1 : undefined,
+    currentSemester: parseSemesterNumber(semester) ?? (semester || undefined),
     academicProfile: educationLevel
       ? {
           educationLevel,
@@ -837,12 +974,12 @@ export async function saveUserProfileToSupabase(
   }
 
   // Ensure university and program catalog records exist in Supabase before FK references
-  if (matchedUniEarly) {
-    await ensureUniversityExistsInSupabase(supabase, matchedUniEarly, userId);
-  }
-  if (earlyProgram) {
-    await ensureProgramExistsInSupabase(supabase, earlyProgram, userId);
-  }
+  const uniConfirmedInDb = matchedUniEarly
+    ? await ensureUniversityExistsInSupabase(supabase, matchedUniEarly, userId)
+    : false;
+  const progConfirmedInDb = earlyProgram
+    ? await ensureProgramExistsInSupabase(supabase, earlyProgram, userId)
+    : false;
 
   // 3. Upsert public.profiles with clean display_name and full_name (no comment-tag payloads)
   const { error: profileError } = await supabase.from('profiles').upsert(
@@ -891,22 +1028,45 @@ export async function saveUserProfileToSupabase(
   }
 
   // 4. Upsert private owner-only public.academic_information (including university_id, program_id, degree_program)
-  const { error: academicError } = await supabase.from('academic_information').upsert(
+  const baseAcademicPayload = {
+    user_id: userId,
+    degree_program: earlyProgram?.name || cleanMajor || '',
+    field_of_study: cleanMajor || '',
+    education_level: eduLevel || 'undergraduate',
+    academic_stage: acadStage || '',
+    major: cleanMajor || '',
+    institution_name: cleanInstitution || '',
+    academic_year: cleanYear || '',
+    semester: cleanSemester || '',
+    current_semester: cleanSemester || cleanYear || ''
+  };
+
+  let { error: academicError } = await supabase.from('academic_information').upsert(
     {
-      user_id: userId,
-      university_id: matchedUniEarly?.id || null,
-      program_id: earlyProgram?.id || null,
-      degree_program: earlyProgram?.name || cleanMajor || '',
-      field_of_study: cleanMajor || '',
-      education_level: eduLevel || 'undergraduate',
-      academic_stage: acadStage || '',
-      major: cleanMajor || '',
-      institution_name: cleanInstitution || '',
-      academic_year: cleanYear || '',
-      semester: cleanSemester || ''
+      ...baseAcademicPayload,
+      university_id: uniConfirmedInDb && matchedUniEarly ? matchedUniEarly.id : null,
+      program_id: progConfirmedInDb && earlyProgram ? earlyProgram.id : null
     },
     { onConflict: 'user_id' }
   );
+
+  // If a foreign key constraint error (23503) occurs on university_id or program_id,
+  // automatically retry with university_id: null and program_id: null while preserving all text fields
+  if (
+    academicError &&
+    (academicError.code === '23503' ||
+      String(academicError.message || '').toLowerCase().includes('foreign key'))
+  ) {
+    const retryRes = await supabase.from('academic_information').upsert(
+      {
+        ...baseAcademicPayload,
+        university_id: null,
+        program_id: null
+      },
+      { onConflict: 'user_id' }
+    );
+    academicError = retryRes.error;
+  }
 
   if (academicError && !isIgnorableSchemaOrTableError(academicError)) {
     return { success: false, error: academicError.message };
@@ -914,12 +1074,12 @@ export async function saveUserProfileToSupabase(
 
   // Sync program_enrollments and university_follows in Supabase
   try {
-    if (earlyProgram) {
+    if (earlyProgram && progConfirmedInDb) {
       await supabase
         .from('program_enrollments')
         .upsert({ program_id: earlyProgram.id, user_id: userId }, { onConflict: 'program_id,user_id' });
     }
-    if (matchedUniEarly) {
+    if (matchedUniEarly && uniConfirmedInDb) {
       await supabase
         .from('university_follows')
         .upsert({ university_id: matchedUniEarly.id, user_id: userId }, { onConflict: 'university_id,user_id' });
@@ -1010,9 +1170,7 @@ export async function saveUserProfileToSupabase(
 
   if (payload.setupCompleted) {
     clearSetupDraft(userId);
-    try {
-      localStorage.removeItem(PENDING_SIGNUP_DRAFT_KEY);
-    } catch {}
+    clearPendingSignupDraft();
   }
 
   // Preserve server-assigned moderator status (never client-editable)
@@ -1058,7 +1216,7 @@ export async function saveUserProfileToSupabase(
     program: systemProgram?.name || cleanMajor || undefined,
     programId: systemProgram?.id,
     currentSemester:
-      cleanSemester === 'semester_2' ? 2 : cleanSemester === 'semester_1' ? 1 : undefined,
+      parseSemesterNumber(cleanSemester) ?? (cleanSemester || undefined),
     academicProfile: eduLevel
       ? {
           educationLevel: eduLevel as EducationLevel,

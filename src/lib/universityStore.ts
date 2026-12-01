@@ -228,39 +228,49 @@ export async function ensureUniversityExistsInSupabase(
     typeof universityOrId === 'string'
       ? getUniversityById(universityOrId) || findUniversityByNameOrFuzzy(universityOrId)
       : universityOrId;
-  if (!uni || !uni.id) return false;
+  const rawId = typeof universityOrId === 'string' ? universityOrId.trim() : uni?.id?.trim();
+  if (!rawId) return false;
 
   try {
     const { data: existing } = await supabaseClient
       .from('universities')
       .select('id')
-      .eq('id', uni.id)
+      .eq('id', rawId)
       .maybeSingle();
     if (existing?.id) return true;
 
     const cleanUid = isUuidString(userId) ? userId!.trim() : undefined;
+    const safeName =
+      uni?.name && uni.name.trim().length >= 2 ? uni.name.trim() : `University (${rawId})`;
     const payload: Record<string, any> = {
-      id: uni.id,
-      name: uni.name,
-      short_name: uni.shortName || '',
-      slug: uni.id,
-      location: uni.location || uni.city || 'Pakistan',
-      country: uni.country || 'Pakistan',
-      website: uni.website || '',
-      description: uni.description || '',
-      logo_url: uni.logoUrl || '',
-      banner_url: uni.bannerUrl || '',
-      type: (uni.sector || 'public').toLowerCase(),
-      access_scope: uni.isMemberRestricted ? 'members_only' : 'public'
+      id: rawId,
+      name: safeName,
+      short_name: uni?.shortName || 'UNI',
+      slug: rawId,
+      location: uni?.location || uni?.city || 'Pakistan',
+      country: uni?.country || 'Pakistan',
+      website: uni?.website || '',
+      description: uni?.description || '',
+      logo_url: uni?.logoUrl || '',
+      banner_url: uni?.bannerUrl || '',
+      type: (uni?.sector || 'public').toLowerCase(),
+      access_scope: uni?.isMemberRestricted ? 'members_only' : 'public'
     };
     if (cleanUid) {
       payload.created_by = cleanUid;
     }
 
-    const { error } = await supabaseClient
+    const { error } = await supabaseClient.from('universities').insert([payload]);
+    if (!error || error.code === '23505') {
+      return true;
+    }
+
+    const { data: verifyRow } = await supabaseClient
       .from('universities')
-      .upsert([payload], { onConflict: 'id', ignoreDuplicates: true });
-    return !error;
+      .select('id')
+      .eq('id', rawId)
+      .maybeSingle();
+    return Boolean(verifyRow?.id);
   } catch {
     return false;
   }
@@ -548,7 +558,7 @@ export function addDiscussionPost(
         await sb.rpc('toggle_community_vote', {
           p_item_type: 'university_discussion',
           p_item_id: newPost.id,
-          p_vote: 1
+          p_vote_type: 1
         });
       }
     })().catch(() => {});
@@ -691,7 +701,7 @@ export function toggleDiscussionUpvote(postId: string): { upvoted: boolean; coun
     sb.rpc('toggle_community_vote', {
       p_item_type: 'university_discussion',
       p_item_id: postId,
-      p_vote: 1
+      p_vote_type: 1
     }).then(() => {}, () => {});
   }
 
@@ -833,7 +843,7 @@ export function addDoubtQuestion(
         await sb.rpc('toggle_community_vote', {
           p_item_type: 'university_doubt',
           p_item_id: newQuestion.id,
-          p_vote: 1
+          p_vote_type: 1
         });
       }
     })().catch(() => {});
@@ -1038,7 +1048,7 @@ export function toggleDoubtUpvote(questionId: string): { upvoted: boolean; count
     sb.rpc('toggle_community_vote', {
       p_item_type: 'university_doubt',
       p_item_id: questionId,
-      p_vote: 1
+      p_vote_type: 1
     }).then(() => {}, () => {});
   }
 
@@ -1153,15 +1163,23 @@ export async function syncUniversitiesFromSupabase(
   if (!sb) return;
 
   try {
+    const activeUserId = getActiveUserIdFromStorage();
+    const existingCustomUnis = getCustomUniversities();
+
     // 1. Authoritative custom universities from canonical universities table
     const customById = new Map<string, University>();
+    existingCustomUnis.forEach(u => {
+      if (u?.id) customById.set(u.id, u);
+    });
     const dbUniCounts: Record<string, number> = {};
+    const remoteUniIds = new Set<string>();
 
     try {
       const { data: dbUnis, error: uniErr } = await sb.from('universities').select('*').limit(300);
       if (!uniErr && Array.isArray(dbUnis)) {
         for (const row of dbUnis) {
           if (!row?.id) continue;
+          remoteUniIds.add(row.id);
           const followersCount = Number(row.followers_count ?? row.verified_students ?? 0);
           if (followersCount > 0) {
             dbUniCounts[row.id] = followersCount;
@@ -1194,10 +1212,18 @@ export async function syncUniversitiesFromSupabase(
           }
         }
         saveCustomUniversities(Array.from(customById.values()));
+
+        if (isUuidString(activeUserId)) {
+          for (const localUni of existingCustomUnis) {
+            if (localUni?.id && !remoteUniIds.has(localUni.id)) {
+              ensureUniversityExistsInSupabase(sb, localUni, activeUserId).catch(() => {});
+            }
+          }
+        }
       }
     } catch {}
 
-    // 2. Compute authoritative student enrollments per university from live Supabase profiles + notes (replaces stale local counts)
+    // 2. Compute authoritative student enrollments per university from live Supabase profiles + notes
     const studentsPerUni: Record<string, Set<string>> = {};
 
     try {
@@ -1219,6 +1245,26 @@ export async function syncUniversitiesFromSupabase(
       }
     } catch {}
 
+    // Also include active user's university and ensure it exists in universities table
+    try {
+      const rawUser = localStorage.getItem('studyvault_active_user');
+      if (rawUser) {
+        const parsedUser = JSON.parse(rawUser);
+        if (parsedUser && !parsedUser.isGuest && parsedUser.id) {
+          const matchedActiveUni =
+            (parsedUser.universityId ? getUniversityById(parsedUser.universityId) : null) ||
+            (parsedUser.university ? findUniversityByNameOrFuzzy(parsedUser.university) : null);
+          if (matchedActiveUni) {
+            if (!studentsPerUni[matchedActiveUni.id]) studentsPerUni[matchedActiveUni.id] = new Set();
+            studentsPerUni[matchedActiveUni.id].add(String(parsedUser.id));
+            if (isUuidString(parsedUser.id) && !remoteUniIds.has(matchedActiveUni.id)) {
+              ensureUniversityExistsInSupabase(sb, matchedActiveUni, parsedUser.id).catch(() => {});
+            }
+          }
+        }
+      }
+    } catch {}
+
     const notesList =
       currentNotes ||
       (() => {
@@ -1231,7 +1277,7 @@ export async function syncUniversitiesFromSupabase(
       })();
 
     for (const note of notesList) {
-      if (note.id.startsWith('seed-') || note.isUnsynced) continue;
+      if (note.id.startsWith('seed-')) continue;
       const matched =
         (note.universityId ? getUniversityById(note.universityId) : null) ||
         (note.uploaderUniversity ? findUniversityByNameOrFuzzy(note.uploaderUniversity) : null);
@@ -1255,7 +1301,6 @@ export async function syncUniversitiesFromSupabase(
     saveStudentEnrollments(freshEnrollments);
 
     // Hydrate user's persisted community votes if signed in
-    const activeUserId = getActiveUserIdFromStorage();
     const upvotedList = new Set<string>();
     if (isUuidString(activeUserId)) {
       try {
@@ -1284,10 +1329,18 @@ export async function syncUniversitiesFromSupabase(
       } catch {}
     }
 
-    // 3. Authoritative University Discussions & Comments from canonical tables
+    // 3. Authoritative University Discussions & Comments from canonical tables + Local Backfill
+    let localStoredDiscs: DiscussionPost[] = [];
+    try {
+      const rawLocalDiscs = localStorage.getItem(STORAGE_KEY_DISCUSSIONS);
+      if (rawLocalDiscs) localStoredDiscs = JSON.parse(rawLocalDiscs);
+    } catch {}
+    const seedDiscIds = new Set(INITIAL_DISCUSSIONS.map(d => d.id));
+
     const discById = new Map<string, DiscussionPost>();
     INITIAL_DISCUSSIONS.forEach(d => discById.set(d.id, { ...d, comments: [...(d.comments || [])] }));
 
+    const remoteDiscIds = new Set<string>();
     try {
       const { data: dbDiscs, error: discErr } = await sb
         .from('university_discussions')
@@ -1297,6 +1350,7 @@ export async function syncUniversitiesFromSupabase(
       if (!discErr && Array.isArray(dbDiscs)) {
         for (const row of dbDiscs) {
           if (row?.id && row.moderation_status !== 'rejected' && row.moderation_status !== 'archived') {
+            remoteDiscIds.add(row.id);
             const existing = discById.get(row.id);
             const rowTags: string[] = Array.isArray(row.tags) ? row.tags : [];
             const courseTagFromTags = rowTags.find(t => t.startsWith('course:'))?.slice(7);
@@ -1327,6 +1381,7 @@ export async function syncUniversitiesFromSupabase(
     } catch {}
 
     const allComments: DiscussionComment[] = [];
+    const remoteCommentIds = new Set<string>();
     try {
       const { data: dbComments } = await sb
         .from('university_discussion_comments')
@@ -1337,6 +1392,7 @@ export async function syncUniversitiesFromSupabase(
         for (const row of dbComments) {
           const parentDiscId = row?.discussion_id || row?.post_id;
           if (row?.id && parentDiscId && row.moderation_status !== 'rejected') {
+            remoteCommentIds.add(row.id);
             allComments.push({
               id: row.id,
               postId: parentDiscId,
@@ -1354,6 +1410,63 @@ export async function syncUniversitiesFromSupabase(
       }
     } catch {}
 
+    // Preserve and backfill any non-seed local discussions & comments missing from Supabase
+    for (const localDisc of localStoredDiscs) {
+      if (!localDisc?.id) continue;
+      if (!seedDiscIds.has(localDisc.id) && !remoteDiscIds.has(localDisc.id)) {
+        discById.set(localDisc.id, { ...localDisc, comments: [...(localDisc.comments || [])] });
+        if (isUuidString(activeUserId)) {
+          (async () => {
+            await ensureUniversityExistsInSupabase(sb, localDisc.universityId, activeUserId);
+            const tags = [
+              localDisc.courseTag ? `course:${localDisc.courseTag}` : '',
+              localDisc.authorMajor ? `major:${localDisc.authorMajor}` : '',
+              localDisc.authorUniversity ? `uni:${localDisc.authorUniversity}` : ''
+            ].filter(Boolean);
+            await sb.from('university_discussions').insert([
+              {
+                id: localDisc.id,
+                university_id: localDisc.universityId,
+                title: localDisc.title,
+                content: localDisc.content,
+                category: localDisc.category || 'Academic Advice',
+                tags,
+                author_id: isUuidString(localDisc.authorId) ? localDisc.authorId : activeUserId,
+                author_name: localDisc.authorName || 'Student Member',
+                author_avatar: localDisc.authorAvatar || '',
+                is_pinned: false
+              }
+            ]);
+          })().catch(() => {});
+        }
+      }
+      if (Array.isArray(localDisc.comments)) {
+        for (const lc of localDisc.comments) {
+          if (!lc?.id || remoteCommentIds.has(lc.id)) continue;
+          const isSeedComment = INITIAL_DISCUSSIONS.some(sd =>
+            (sd.comments || []).some(sc => sc.id === lc.id)
+          );
+          if (!isSeedComment) {
+            allComments.push({ ...lc, postId: lc.postId || localDisc.id });
+            if (isUuidString(activeUserId)) {
+              sb.from('university_discussion_comments')
+                .insert([
+                  {
+                    id: lc.id,
+                    discussion_id: lc.postId || localDisc.id,
+                    author_id: isUuidString(lc.authorId) ? lc.authorId : activeUserId,
+                    author_name: lc.authorName || 'Student Member',
+                    author_avatar: lc.authorAvatar || '',
+                    content: lc.content
+                  }
+                ])
+                .then(() => {}, () => {});
+            }
+          }
+        }
+      }
+    }
+
     for (const c of allComments) {
       const parent = discById.get(c.postId);
       if (parent) {
@@ -1367,10 +1480,18 @@ export async function syncUniversitiesFromSupabase(
 
     saveAllDiscussions(Array.from(discById.values()));
 
-    // 4. Authoritative University Doubts & Answers from canonical tables
+    // 4. Authoritative University Doubts & Answers from canonical tables + Local Backfill
+    let localStoredDoubts: DoubtQuestion[] = [];
+    try {
+      const rawLocalDoubts = localStorage.getItem(STORAGE_KEY_DOUBTS);
+      if (rawLocalDoubts) localStoredDoubts = JSON.parse(rawLocalDoubts);
+    } catch {}
+    const seedDoubtIds = new Set(INITIAL_DOUBTS.map(q => q.id));
+
     const doubtById = new Map<string, DoubtQuestion>();
     INITIAL_DOUBTS.forEach(q => doubtById.set(q.id, { ...q, answers: [...(q.answers || [])] }));
 
+    const remoteDoubtIds = new Set<string>();
     try {
       const { data: dbDoubts, error: doubtErr } = await sb
         .from('university_doubts')
@@ -1380,6 +1501,7 @@ export async function syncUniversitiesFromSupabase(
       if (!doubtErr && Array.isArray(dbDoubts)) {
         for (const row of dbDoubts) {
           if (row?.id && row.moderation_status !== 'rejected' && row.moderation_status !== 'archived') {
+            remoteDoubtIds.add(row.id);
             const existing = doubtById.get(row.id);
             const isResolved = Boolean(row.is_resolved || row.status === 'answered' || row.accepted_answer_id);
             doubtById.set(row.id, {
@@ -1408,6 +1530,7 @@ export async function syncUniversitiesFromSupabase(
     } catch {}
 
     const allAnswers: DoubtAnswer[] = [];
+    const remoteAnswerIds = new Set<string>();
     try {
       const { data: dbAnswers } = await sb
         .from('university_doubt_answers')
@@ -1418,6 +1541,7 @@ export async function syncUniversitiesFromSupabase(
         for (const row of dbAnswers) {
           const parentDoubtId = row?.doubt_id || row?.question_id;
           if (row?.id && parentDoubtId && row.moderation_status !== 'rejected') {
+            remoteAnswerIds.add(row.id);
             allAnswers.push({
               id: row.id,
               questionId: parentDoubtId,
@@ -1436,6 +1560,60 @@ export async function syncUniversitiesFromSupabase(
         }
       }
     } catch {}
+
+    // Preserve and backfill any non-seed local doubts & answers missing from Supabase
+    for (const localDoubt of localStoredDoubts) {
+      if (!localDoubt?.id) continue;
+      if (!seedDoubtIds.has(localDoubt.id) && !remoteDoubtIds.has(localDoubt.id)) {
+        doubtById.set(localDoubt.id, { ...localDoubt, answers: [...(localDoubt.answers || [])] });
+        if (isUuidString(activeUserId)) {
+          (async () => {
+            await ensureUniversityExistsInSupabase(sb, localDoubt.universityId, activeUserId);
+            await sb.from('university_doubts').insert([
+              {
+                id: localDoubt.id,
+                university_id: localDoubt.universityId,
+                title: localDoubt.title,
+                question: localDoubt.content,
+                content: localDoubt.content,
+                subject: localDoubt.courseCode || localDoubt.department || 'General',
+                tags: Array.isArray(localDoubt.tags) ? localDoubt.tags : [],
+                author_id: isUuidString(localDoubt.authorId) ? localDoubt.authorId : activeUserId,
+                author_name: localDoubt.authorName || 'Student Member',
+                author_avatar: localDoubt.authorAvatar || '',
+                is_resolved: localDoubt.status === 'answered'
+              }
+            ]);
+          })().catch(() => {});
+        }
+      }
+      if (Array.isArray(localDoubt.answers)) {
+        for (const la of localDoubt.answers) {
+          if (!la?.id || remoteAnswerIds.has(la.id)) continue;
+          const isSeedAnswer = INITIAL_DOUBTS.some(sq =>
+            (sq.answers || []).some(sa => sa.id === la.id)
+          );
+          if (!isSeedAnswer) {
+            allAnswers.push({ ...la, questionId: la.questionId || localDoubt.id });
+            if (isUuidString(activeUserId)) {
+              sb.from('university_doubt_answers')
+                .insert([
+                  {
+                    id: la.id,
+                    doubt_id: la.questionId || localDoubt.id,
+                    author_id: isUuidString(la.authorId) ? la.authorId : activeUserId,
+                    author_name: la.authorName || 'Student Member',
+                    author_avatar: la.authorAvatar || '',
+                    content: la.content,
+                    is_accepted: Boolean(la.isAccepted)
+                  }
+                ])
+                .then(() => {}, () => {});
+            }
+          }
+        }
+      }
+    }
 
     for (const a of allAnswers) {
       const parent = doubtById.get(a.questionId);

@@ -816,7 +816,7 @@ export async function fetchAllNotes(
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(effectiveUserId)
     );
 
-    // Auto-sync any previously unsynced local notes belonging to the authenticated user
+    // Auto-sync any non-seed local notes belonging to the authenticated user that are missing from Supabase
     for (const ln of localNotes) {
       if (deletedIds.has(ln.id) || mergedById.has(ln.id)) continue;
       const isSeed = SEED_NOTE_IDS.has(ln.id) || ln.id.startsWith('seed-');
@@ -829,11 +829,12 @@ export async function fetchAllNotes(
       }
 
       const belongsToCurrentUser = Boolean(
-        ln.isUnsynced &&
-          isUuidEffectiveUser &&
+        isUuidEffectiveUser &&
           (!ln.uploaderId ||
             ln.uploaderId === effectiveUserId ||
-            ln.uploaderId.startsWith('local-uploader-'))
+            ln.uploaderId.startsWith('local-uploader-') ||
+            ln.uploaderId.startsWith('guest-') ||
+            ln.isUnsynced)
       );
 
       if (belongsToCurrentUser && effectiveUserId) {
@@ -845,8 +846,8 @@ export async function fetchAllNotes(
             subject: ln.subject || 'Engineering',
             course_code: ln.courseCode || 'CRS-GEN',
             university: ln.uploaderUniversity || 'Open Campus',
-            university_id: null,
-            program_id: null,
+            university_id: ln.universityId || null,
+            program_id: ln.programId || null,
             course_id: null,
             semester: ln.semester || 'Semester 1',
             academic_year: String(ln.academicYear || new Date().getFullYear()),
@@ -859,15 +860,13 @@ export async function fetchAllNotes(
             file_name: ln.fileName || 'Study_Notes.pdf',
             file_type: 'application/pdf',
             mime_type: 'application/pdf',
-            file_size: ln.fileSizeBytes || 142000,
-            file_size_bytes: ln.fileSizeBytes || 142000,
+            file_size: Math.min(ln.fileSizeBytes || 142000, 5242880),
+            file_size_bytes: Math.min(ln.fileSizeBytes || 142000, 5242880),
             content_hash: null,
             file_sha256: ln.contentHash || null,
-            page_count: ln.pageCount || 4,
+            page_count: Math.max(1, ln.pageCount || 4),
             tags: Array.isArray(ln.tags) ? ln.tags : [],
             pages: Array.isArray(ln.pages) ? ln.pages : [],
-            upvotes: ln.upvotesCount || 1,
-            downloads: ln.downloadsCount || 0,
             is_public: !ln.isRestricted,
             is_published: true,
             is_restricted: Boolean(ln.isRestricted),
@@ -877,11 +876,27 @@ export async function fetchAllNotes(
             author_university: ln.uploaderUniversity || 'Open Campus'
           };
 
-          const { error: pushErr } = await supabaseClient
+          let { error: pushErr } = await supabaseClient
             .from('study_notes')
-            .upsert([syncPayload], { onConflict: 'id' });
+            .insert([syncPayload]);
 
-          if (!pushErr) {
+          if (pushErr && pushErr.code === '23503') {
+            const retryFk = await supabaseClient.from('study_notes').insert([
+              {
+                ...syncPayload,
+                university_id: null,
+                program_id: null,
+                course_id: null,
+                content_hash: null
+              }
+            ]);
+            pushErr = retryFk.error;
+          }
+
+          if (!pushErr || pushErr.code === '23505') {
+            supabaseClient
+              .rpc('toggle_study_note_upvote', { p_note_id: ln.id })
+              .then(() => {}, () => {});
             mergedById.set(ln.id, {
               ...ln,
               uploaderId: effectiveUserId,
@@ -895,6 +910,13 @@ export async function fetchAllNotes(
           // Ignore background push failure
         }
       }
+
+      // Preserve unpushed local note in local state until authenticated sync completes
+      mergedById.set(ln.id, {
+        ...ln,
+        isUnsynced: true,
+        hasUpvoted: upvotes.has(ln.id)
+      });
     }
 
     const finalNotes = Array.from(mergedById.values()).sort(

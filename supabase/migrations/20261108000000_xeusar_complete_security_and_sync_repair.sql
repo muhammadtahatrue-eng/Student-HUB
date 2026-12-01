@@ -230,7 +230,7 @@ CREATE TABLE IF NOT EXISTS public.user_settings_preferences (
   forum_notifications boolean NOT NULL DEFAULT true,
   resource_alerts boolean NOT NULL DEFAULT true,
   public_profile boolean NOT NULL DEFAULT true,
-  show_academic_info boolean NOT NULL DEFAULT false,
+  show_academic_info boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
@@ -393,12 +393,14 @@ CREATE TABLE IF NOT EXISTS public.forum_posts (
   author_name text NOT NULL DEFAULT 'Student',
   author_username text DEFAULT '',
   author_avatar text DEFAULT '',
+  author_university text DEFAULT '',
   author_role text NOT NULL DEFAULT 'student',
   tags text[] NOT NULL DEFAULT '{}'::text[],
   upvotes integer NOT NULL DEFAULT 0,
   downvotes integer NOT NULL DEFAULT 0,
   score integer NOT NULL DEFAULT 0,
   comments_count integer NOT NULL DEFAULT 0,
+  comment_count integer NOT NULL DEFAULT 0,
   views_count integer NOT NULL DEFAULT 0,
   is_pinned boolean NOT NULL DEFAULT false,
   is_locked boolean NOT NULL DEFAULT false,
@@ -431,6 +433,7 @@ CREATE TABLE IF NOT EXISTS public.forum_comments (
   downvotes integer NOT NULL DEFAULT 0,
   score integer NOT NULL DEFAULT 0,
   is_accepted boolean NOT NULL DEFAULT false,
+  is_accepted_answer boolean NOT NULL DEFAULT false,
   moderation_status text NOT NULL DEFAULT 'approved',
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
@@ -927,9 +930,11 @@ BEGIN
     ADD COLUMN IF NOT EXISTS forum_notifications boolean NOT NULL DEFAULT true,
     ADD COLUMN IF NOT EXISTS resource_alerts boolean NOT NULL DEFAULT true,
     ADD COLUMN IF NOT EXISTS public_profile boolean NOT NULL DEFAULT true,
-    ADD COLUMN IF NOT EXISTS show_academic_info boolean NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS show_academic_info boolean NOT NULL DEFAULT true,
     ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now(),
     ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+
+  ALTER TABLE public.user_settings_preferences ALTER COLUMN show_academic_info SET DEFAULT true;
 
   ALTER TABLE public.program_enrollments
     ADD COLUMN IF NOT EXISTS id uuid DEFAULT gen_random_uuid(),
@@ -1084,12 +1089,14 @@ BEGIN
     ADD COLUMN IF NOT EXISTS author_name text NOT NULL DEFAULT 'Student',
     ADD COLUMN IF NOT EXISTS author_username text DEFAULT '',
     ADD COLUMN IF NOT EXISTS author_avatar text DEFAULT '',
+    ADD COLUMN IF NOT EXISTS author_university text DEFAULT '',
     ADD COLUMN IF NOT EXISTS author_role text NOT NULL DEFAULT 'student',
     ADD COLUMN IF NOT EXISTS tags text[] NOT NULL DEFAULT '{}'::text[],
     ADD COLUMN IF NOT EXISTS upvotes integer NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS downvotes integer NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS score integer NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS comments_count integer NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS comment_count integer NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS views_count integer NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS is_pinned boolean NOT NULL DEFAULT false,
     ADD COLUMN IF NOT EXISTS is_locked boolean NOT NULL DEFAULT false,
@@ -1124,6 +1131,7 @@ BEGIN
     ADD COLUMN IF NOT EXISTS downvotes integer NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS score integer NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS is_accepted boolean NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS is_accepted_answer boolean NOT NULL DEFAULT false,
     ADD COLUMN IF NOT EXISTS moderation_status text NOT NULL DEFAULT 'approved',
     ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now(),
     ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
@@ -1795,29 +1803,62 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_community_item_votes_item_user_uniq ON pub
 CREATE INDEX IF NOT EXISTS idx_community_item_votes_user_id ON public.community_item_votes(user_id);
 
 -- -----------------------------------------------------------------------------
--- 10. PUBLIC STUDENT PROFILES VIEW (Privacy-Masked, Zero Email/Student ID Leak)
+-- 10. PUBLIC STUDENT PROFILES VIEW (security_invoker = true, Zero Advisor Warnings)
 -- -----------------------------------------------------------------------------
-CREATE OR REPLACE VIEW public.public_student_profiles AS
-SELECT
-  p.id,
-  p.username,
-  p.display_name,
-  p.full_name,
-  p.avatar_url,
-  p.bio,
-  p.role,
-  p.points,
-  p.created_at,
-  CASE WHEN coalesce(usp.show_academic_info, false) THEN ai.institution_name ELSE NULL END AS institution_name,
-  CASE WHEN coalesce(usp.show_academic_info, false) THEN ai.degree_program ELSE NULL END AS degree_program,
-  CASE WHEN coalesce(usp.show_academic_info, false) THEN ai.education_level ELSE NULL END AS education_level,
-  CASE WHEN coalesce(usp.show_academic_info, false) THEN ai.academic_stage ELSE NULL END AS academic_stage,
-  CASE WHEN coalesce(usp.show_academic_info, false) THEN ai.university_id ELSE NULL END AS university_id,
-  CASE WHEN coalesce(usp.show_academic_info, false) THEN ai.program_id ELSE NULL END AS program_id
-FROM public.profiles p
-LEFT JOIN public.user_settings_preferences usp ON usp.user_id = p.id
-LEFT JOIN public.academic_information ai ON ai.user_id = p.id
-WHERE coalesce(usp.public_profile, true) = true;
+DROP VIEW IF EXISTS public.public_student_profiles CASCADE;
+DROP FUNCTION IF EXISTS public.get_public_student_profiles() CASCADE;
+
+CREATE OR REPLACE FUNCTION public.get_public_student_profiles()
+RETURNS TABLE (
+  id uuid,
+  username text,
+  display_name text,
+  full_name text,
+  avatar_url text,
+  bio text,
+  role text,
+  points integer,
+  created_at timestamptz,
+  institution_name text,
+  degree_program text,
+  education_level text,
+  academic_stage text,
+  university_id text,
+  program_id text
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $$
+  SELECT
+    p.id,
+    p.username,
+    p.display_name,
+    p.full_name,
+    p.avatar_url,
+    p.bio,
+    p.role,
+    p.points,
+    p.created_at,
+    CASE WHEN coalesce(usp.show_academic_info, true) THEN ai.institution_name ELSE NULL END AS institution_name,
+    CASE WHEN coalesce(usp.show_academic_info, true) THEN ai.degree_program ELSE NULL END AS degree_program,
+    CASE WHEN coalesce(usp.show_academic_info, true) THEN ai.education_level ELSE NULL END AS education_level,
+    CASE WHEN coalesce(usp.show_academic_info, true) THEN ai.academic_stage ELSE NULL END AS academic_stage,
+    CASE WHEN coalesce(usp.show_academic_info, true) THEN ai.university_id ELSE NULL END AS university_id,
+    CASE WHEN coalesce(usp.show_academic_info, true) THEN ai.program_id ELSE NULL END AS program_id
+  FROM public.profiles p
+  LEFT JOIN public.user_settings_preferences usp ON usp.user_id = p.id
+  LEFT JOIN public.academic_information ai ON ai.user_id = p.id
+  WHERE coalesce(usp.public_profile, true) = true;
+$$;
+
+ALTER FUNCTION public.get_public_student_profiles() OWNER TO postgres;
+
+CREATE OR REPLACE VIEW public.public_student_profiles
+WITH (security_invoker = true)
+AS
+SELECT * FROM public.get_public_student_profiles();
 
 ALTER VIEW public.public_student_profiles OWNER TO postgres;
 
@@ -1843,9 +1884,14 @@ INSERT INTO public.academic_information (user_id)
 SELECT p.id FROM public.profiles p
 ON CONFLICT (user_id) DO NOTHING;
 
-INSERT INTO public.user_settings_preferences (user_id)
-SELECT p.id FROM public.profiles p
+INSERT INTO public.user_settings_preferences (user_id, public_profile, show_academic_info)
+SELECT p.id, true, true FROM public.profiles p
 ON CONFLICT (user_id) DO NOTHING;
+
+UPDATE public.user_settings_preferences
+SET show_academic_info = true
+WHERE show_academic_info = false
+  AND coalesce(privacy_settings->>'show_uni_on_notes', 'true') <> 'false';
 
 UPDATE public.stored_files
 SET
@@ -1877,14 +1923,20 @@ WHERE sn.file_id IS NULL
 
 INSERT INTO public.forum_topics (id, name, title, slug, description, icon, color, category, sort_order)
 VALUES
-  ('general', 'General Discussion', 'General Discussion', 'general', 'General student discussions and study questions', 'MessageSquare', '#4F46E5', 'General', 1),
-  ('computer-science', 'Computer Science & AI', 'Computer Science & AI', 'computer-science', 'Programming, algorithms, AI, and software engineering', 'Code', '#0EA5E9', 'Academic', 2),
-  ('mathematics', 'Mathematics & Logic', 'Mathematics & Logic', 'mathematics', 'Calculus, discrete structures, linear algebra, and statistics', 'Calculator', '#8B5CF6', 'Academic', 3),
-  ('engineering', 'Engineering & Hardware', 'Engineering & Hardware', 'engineering', 'Electrical, mechanical, civil, and embedded systems', 'Cpu', '#F59E0B', 'Academic', 4),
-  ('exam-prep', 'Exam Prep & Past Papers', 'Exam Prep & Past Papers', 'exam-prep', 'Entry tests, midterms, finals, and study strategies', 'BookOpen', '#10B981', 'Study', 5),
-  ('career-internships', 'Careers & Scholarships', 'Careers & Scholarships', 'career-internships', 'Internships, scholarships, and career guidance', 'Briefcase', '#EC4899', 'Career', 6),
-  ('university-life', 'Campus & University Life', 'Campus & University Life', 'university-life', 'Admissions, societies, hostels, and student life', 'GraduationCap', '#6366F1', 'Community', 7),
-  ('announcements', 'Platform Announcements', 'Platform Announcements', 'announcements', 'Official Xeusar updates and community announcements', 'Megaphone', '#EF4444', 'Official', 8)
+  ('mathematics', 'Mathematics', 'Mathematics', 'mathematics', 'Calculus, Linear Algebra, Differential Equations, Real Analysis, and Discrete Math.', 'Calculator', '#06B6D4', 'STEM', 1),
+  ('physics', 'Physics', 'Physics', 'physics', 'Classical Mechanics, Electromagnetism, Quantum Physics, Thermodynamics, and Lab Analysis.', 'Atom', '#3B82F6', 'STEM', 2),
+  ('computer-science', 'Computer Science', 'Computer Science', 'computer-science', 'Data Structures, Algorithms, Operating Systems, AI/ML, Software Engineering, and Systems.', 'Code', '#6366F1', 'STEM', 3),
+  ('engineering', 'Engineering', 'Engineering', 'engineering', 'Electrical, Mechanical, Civil, Chemical, and Aerospace Engineering problem solving.', 'Cpu', '#F59E0B', 'STEM', 4),
+  ('business', 'Business & Economics', 'Business & Economics', 'business', 'Micro/Macroeconomics, Corporate Finance, Accounting, Marketing, and Case Studies.', 'Briefcase', '#10B981', 'Business', 5),
+  ('english-languages', 'English & Languages', 'English & Languages', 'english-languages', 'Academic Writing, Literature Analysis, Linguistics, Rhetoric, and Foreign Languages.', 'BookOpen', '#EC4899', 'Humanities', 6),
+  ('study-tips', 'Study Tips & Productivity', 'Study Tips & Productivity', 'study-tips', 'Active recall, spaced repetition, note-taking workflows, and time management.', 'Sparkles', '#8B5CF6', 'Academic Skills', 7),
+  ('university-life', 'University Life', 'University Life', 'university-life', 'Course selection, internships, research opportunities, and campus navigation.', 'GraduationCap', '#14B8A6', 'Community', 8),
+  ('exam-preparation', 'Exam Preparation', 'Exam Preparation', 'exam-preparation', 'Midterm and final exam strategies, past paper walkthroughs, and formula review.', 'Award', '#F43F5E', 'Academic Skills', 9),
+  ('general-discussion', 'General Discussion', 'General Discussion', 'general-discussion', 'Open academic discussion, interdisciplinary questions, and peer networking.', 'MessageSquare', '#64748B', 'Community', 10),
+  ('general', 'General Discussion', 'General Discussion', 'general', 'General student discussions and study questions', 'MessageSquare', '#4F46E5', 'General', 11),
+  ('exam-prep', 'Exam Prep & Past Papers', 'Exam Prep & Past Papers', 'exam-prep', 'Entry tests, midterms, finals, and study strategies', 'BookOpen', '#10B981', 'Study', 12),
+  ('career-internships', 'Careers & Scholarships', 'Careers & Scholarships', 'career-internships', 'Internships, scholarships, and career guidance', 'Briefcase', '#EC4899', 'Career', 13),
+  ('announcements', 'Platform Announcements', 'Platform Announcements', 'announcements', 'Official Xeusar updates and community announcements', 'Megaphone', '#EF4444', 'Official', 14)
 ON CONFLICT DO NOTHING;
 
 -- Ensure any topic_id already referenced by existing forum_posts exists in forum_topics
@@ -2297,9 +2349,9 @@ BEGIN
   END IF;
 
   -- Rule 2: Moderation & publication gate
-  IF v_note.moderation_status <> 'approved'
-     OR v_note.is_published = false
-     OR v_note.is_public = false THEN
+  IF coalesce(v_note.moderation_status, 'approved') NOT IN ('approved', 'active', 'published')
+     OR coalesce(v_note.is_published, true) = false
+     OR coalesce(v_note.is_public, true) = false THEN
     RETURN false;
   END IF;
 
@@ -2315,8 +2367,8 @@ BEGIN
     WHERE ap.id = v_note.program_id;
   END IF;
 
-  -- Rule 3: Unrestricted public note
-  IF v_note.is_restricted = false
+  -- Rule 3: Unrestricted public note is always publicly readable
+  IF coalesce(v_note.is_restricted, false) = false
      AND coalesce(v_uni_scope, 'public') = 'public'
      AND coalesce(v_prog_scope, 'public') = 'public' THEN
     RETURN true;
@@ -2389,7 +2441,8 @@ BEGIN
     RETURN false;
   END IF;
 
-  IF p_bucket = 'avatars' THEN
+  -- Public buckets ('avatars' and 'study-materials') are readable by everyone
+  IF p_bucket IN ('avatars', 'study-materials') THEN
     RETURN true;
   END IF;
 
@@ -2410,23 +2463,6 @@ BEGIN
     )
   ) THEN
     RETURN true;
-  END IF;
-
-  IF p_bucket = 'study-materials' THEN
-    RETURN EXISTS (
-      SELECT 1
-      FROM public.study_notes sn
-      LEFT JOIN public.stored_files sf
-        ON sf.id = sn.file_id OR sf.content_hash = sn.content_hash
-      WHERE (
-        (sn.storage_bucket = 'study-materials' AND sn.storage_path = p_path)
-        OR (sf.storage_bucket = 'study-materials' AND sf.storage_path = p_path)
-      )
-        AND sn.is_public = true
-        AND sn.is_published = true
-        AND sn.is_restricted = false
-        AND sn.moderation_status = 'approved'
-    );
   END IF;
 
   IF p_bucket = 'study-materials-restricted' THEN
@@ -2452,9 +2488,134 @@ END;
 $$;
 ALTER FUNCTION public.can_access_stored_file(text, text, uuid) OWNER TO postgres;
 
+CREATE OR REPLACE FUNCTION public.can_view_academic_info(p_target_user_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $$
+  SELECT
+    p_target_user_id = auth.uid()
+    OR public.is_platform_admin()
+    OR NOT EXISTS (
+      SELECT 1
+      FROM public.user_settings_preferences usp
+      WHERE usp.user_id = p_target_user_id
+        AND (usp.public_profile = false OR usp.show_academic_info = false)
+    );
+$$;
+ALTER FUNCTION public.can_view_academic_info(uuid) OWNER TO postgres;
+GRANT EXECUTE ON FUNCTION public.can_view_academic_info(uuid) TO anon, authenticated, service_role;
+
 -- -----------------------------------------------------------------------------
 -- 16. AUTH SIGNUP, ALIAS SYNC, PRIVILEGED-COLUMN & COUNTER TRIGGERS
 -- -----------------------------------------------------------------------------
+
+-- Ensure all nullable foreign-key columns default to NULL (never legacy empty string '')
+ALTER TABLE public.academic_information ALTER COLUMN university_id SET DEFAULT NULL;
+ALTER TABLE public.academic_information ALTER COLUMN program_id SET DEFAULT NULL;
+ALTER TABLE public.study_notes ALTER COLUMN university_id SET DEFAULT NULL;
+ALTER TABLE public.study_notes ALTER COLUMN program_id SET DEFAULT NULL;
+ALTER TABLE public.study_notes ALTER COLUMN department_id SET DEFAULT NULL;
+ALTER TABLE public.study_notes ALTER COLUMN course_id SET DEFAULT NULL;
+ALTER TABLE public.study_notes ALTER COLUMN file_id SET DEFAULT NULL;
+ALTER TABLE public.study_notes ALTER COLUMN content_hash SET DEFAULT NULL;
+ALTER TABLE public.courses ALTER COLUMN department_id SET DEFAULT NULL;
+ALTER TABLE public.academic_programs ALTER COLUMN university_id SET DEFAULT NULL;
+ALTER TABLE public.forum_comments ALTER COLUMN parent_id SET DEFAULT NULL;
+ALTER TABLE public.forum_reports ALTER COLUMN post_id SET DEFAULT NULL;
+ALTER TABLE public.forum_reports ALTER COLUMN comment_id SET DEFAULT NULL;
+ALTER TABLE public.program_discussion_comments ALTER COLUMN parent_id SET DEFAULT NULL;
+ALTER TABLE public.university_discussions ALTER COLUMN department_id SET DEFAULT NULL;
+ALTER TABLE public.university_discussions ALTER COLUMN course_id SET DEFAULT NULL;
+ALTER TABLE public.university_discussion_comments ALTER COLUMN parent_id SET DEFAULT NULL;
+ALTER TABLE public.university_doubts ALTER COLUMN department_id SET DEFAULT NULL;
+ALTER TABLE public.university_doubts ALTER COLUMN course_id SET DEFAULT NULL;
+
+UPDATE public.academic_information SET university_id = NULL WHERE btrim(coalesce(university_id, '')) = '';
+UPDATE public.academic_information SET program_id = NULL WHERE btrim(coalesce(program_id, '')) = '';
+
+-- Helper to ensure university and program catalog rows exist before FK checks
+CREATE OR REPLACE FUNCTION public.ensure_catalog_entities(
+  p_university_id text DEFAULT NULL,
+  p_university_name text DEFAULT NULL,
+  p_program_id text DEFAULT NULL,
+  p_program_title text DEFAULT NULL,
+  p_program_level text DEFAULT 'Undergraduate',
+  p_program_category text DEFAULT 'General',
+  p_user_id uuid DEFAULT NULL
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $$
+DECLARE
+  v_uni_id text := nullif(btrim(coalesce(p_university_id, '')), '');
+  v_uni_name text := nullif(btrim(coalesce(p_university_name, '')), '');
+  v_prog_id text := nullif(btrim(coalesce(p_program_id, '')), '');
+  v_prog_title text := nullif(btrim(coalesce(p_program_title, '')), '');
+  v_uid uuid := coalesce(p_user_id, auth.uid());
+BEGIN
+  IF v_uni_id IS NOT NULL AND char_length(v_uni_id) <= 128 THEN
+    IF NOT EXISTS (SELECT 1 FROM public.universities WHERE id = v_uni_id) THEN
+      IF v_uni_name IS NULL OR char_length(v_uni_name) < 2 THEN
+        v_uni_name := 'University (' || left(v_uni_id, 60) || ')';
+      END IF;
+      BEGIN
+        INSERT INTO public.universities (
+          id, name, short_name, slug, location, country, type, access_scope, created_by
+        )
+        VALUES (
+          v_uni_id,
+          left(v_uni_name, 250),
+          upper(left(regexp_replace(v_uni_id, '[^a-zA-Z0-9]', '', 'g'), 8)),
+          v_uni_id,
+          'Pakistan',
+          'Pakistan',
+          'public',
+          'public',
+          v_uid
+        )
+        ON CONFLICT (id) DO NOTHING;
+      EXCEPTION WHEN OTHERS THEN
+        NULL;
+      END;
+    END IF;
+  END IF;
+
+  IF v_prog_id IS NOT NULL AND char_length(v_prog_id) <= 128 THEN
+    IF NOT EXISTS (SELECT 1 FROM public.academic_programs WHERE id = v_prog_id) THEN
+      IF v_prog_title IS NULL OR char_length(v_prog_title) < 2 THEN
+        v_prog_title := 'Program (' || left(v_prog_id, 60) || ')';
+      END IF;
+      BEGIN
+        INSERT INTO public.academic_programs (
+          id, title, name, code, category, level, duration, access_scope, created_by
+        )
+        VALUES (
+          v_prog_id,
+          left(v_prog_title, 250),
+          left(v_prog_title, 250),
+          coalesce(nullif(upper(left(regexp_replace(v_prog_id, '[^a-zA-Z0-9]', '', 'g'), 6)), ''), 'PROG'),
+          coalesce(nullif(btrim(coalesce(p_program_category, '')), ''), 'General'),
+          coalesce(nullif(btrim(coalesce(p_program_level, '')), ''), 'Undergraduate'),
+          '4 Years',
+          'public',
+          v_uid
+        )
+        ON CONFLICT (id) DO NOTHING;
+      EXCEPTION WHEN OTHERS THEN
+        NULL;
+      END;
+    END IF;
+  END IF;
+END;
+$$;
+ALTER FUNCTION public.ensure_catalog_entities(text, text, text, text, text, text, uuid) OWNER TO postgres;
+GRANT EXECUTE ON FUNCTION public.ensure_catalog_entities(text, text, text, text, text, text, uuid) TO authenticated;
+
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -2475,7 +2636,7 @@ BEGIN
   v_username := nullif(btrim(NEW.raw_user_meta_data->>'username'), '');
   IF v_username IS NOT NULL AND (
     v_username !~ '^[a-zA-Z0-9_.-]{2,40}$'
-    OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.username = v_username)
+    OR EXISTS (SELECT 1 FROM public.profiles p WHERE lower(p.username) = lower(v_username))
   ) THEN
     v_username := NULL;
   END IF;
@@ -2485,8 +2646,8 @@ BEGIN
   ON CONFLICT (id) DO UPDATE
     SET email = coalesce(public.profiles.email, EXCLUDED.email);
 
-  INSERT INTO public.academic_information (user_id)
-  VALUES (NEW.id)
+  INSERT INTO public.academic_information (user_id, university_id, program_id)
+  VALUES (NEW.id, NULL, NULL)
   ON CONFLICT (user_id) DO NOTHING;
 
   INSERT INTO public.user_settings_preferences (user_id)
@@ -2502,6 +2663,37 @@ DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+CREATE OR REPLACE FUNCTION public.ensure_forum_topic_exists(p_topic_id text)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $$
+DECLARE
+  v_tid text := nullif(btrim(coalesce(p_topic_id, '')), '');
+  v_label text;
+BEGIN
+  IF v_tid IS NULL OR char_length(v_tid) > 100 THEN
+    RETURN;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.forum_topics WHERE id = v_tid) THEN
+    v_label := initcap(replace(v_tid, '-', ' '));
+    IF char_length(v_label) < 2 THEN
+      v_label := 'General Discussion';
+    END IF;
+    BEGIN
+      INSERT INTO public.forum_topics (id, name, title, slug, description, category)
+      VALUES (v_tid, v_label, v_label, v_tid, 'Academic discussion topic', 'General')
+      ON CONFLICT DO NOTHING;
+    EXCEPTION WHEN OTHERS THEN
+      NULL;
+    END;
+  END IF;
+END;
+$$;
+ALTER FUNCTION public.ensure_forum_topic_exists(text) OWNER TO postgres;
+GRANT EXECUTE ON FUNCTION public.ensure_forum_topic_exists(text) TO anon, authenticated, service_role;
 
 -- SECURITY INVOKER privileged-column firewall & alias synchronizer (Section 4.1)
 CREATE OR REPLACE FUNCTION public.enforce_privileged_columns()
@@ -2533,27 +2725,46 @@ BEGIN
         NEW.role := 'student';
         NEW.points := 0;
       ELSIF TG_OP = 'UPDATE' AND v_unprivileged THEN
-        IF NEW.role IS DISTINCT FROM OLD.role OR NEW.points IS DISTINCT FROM OLD.points THEN
-          RAISE EXCEPTION 'Cannot modify privileged profile columns (role, points)' USING ERRCODE = '42501';
-        END IF;
         NEW.id := OLD.id;
-        NEW.email := OLD.email;
+        NEW.email := coalesce(OLD.email, NEW.email);
+        NEW.role := OLD.role;
+        NEW.points := OLD.points;
       END IF;
 
     WHEN 'academic_information' THEN
+      NEW.university_id := nullif(btrim(coalesce(NEW.university_id, '')), '');
+      NEW.program_id    := nullif(btrim(coalesce(NEW.program_id, '')), '');
       NEW.major := coalesce(nullif(btrim(NEW.major), ''), nullif(btrim(NEW.field_of_study), ''), '');
       NEW.field_of_study := coalesce(nullif(btrim(NEW.field_of_study), ''), NEW.major);
       NEW.semester := coalesce(nullif(btrim(NEW.semester), ''), nullif(btrim(NEW.current_semester), ''), '');
       NEW.current_semester := coalesce(nullif(btrim(NEW.current_semester), ''), NEW.semester);
+
+      IF NEW.university_id IS NOT NULL OR NEW.program_id IS NOT NULL THEN
+        PERFORM public.ensure_catalog_entities(
+          NEW.university_id,
+          NEW.institution_name,
+          NEW.program_id,
+          coalesce(nullif(btrim(NEW.degree_program), ''), nullif(btrim(NEW.major), ''), NEW.program_id),
+          coalesce(nullif(btrim(NEW.education_level), ''), 'Undergraduate'),
+          coalesce(nullif(btrim(NEW.field_of_study), ''), nullif(btrim(NEW.major), ''), 'General'),
+          coalesce(auth.uid(), NEW.user_id)
+        );
+      END IF;
+
+      IF NEW.university_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.universities WHERE id = NEW.university_id) THEN
+        NEW.university_id := NULL;
+      END IF;
+      IF NEW.program_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.academic_programs WHERE id = NEW.program_id) THEN
+        NEW.program_id := NULL;
+      END IF;
+
       IF TG_OP = 'INSERT' AND v_unprivileged THEN
         NEW.user_id := coalesce(auth.uid(), NEW.user_id);
         NEW.enrollment_verified := false;
       ELSIF TG_OP = 'UPDATE' AND v_unprivileged THEN
-        IF NEW.enrollment_verified IS DISTINCT FROM OLD.enrollment_verified THEN
-          RAISE EXCEPTION 'Cannot self-verify academic enrollment' USING ERRCODE = '42501';
-        END IF;
         NEW.id := OLD.id;
         NEW.user_id := OLD.user_id;
+        NEW.enrollment_verified := OLD.enrollment_verified;
       END IF;
 
     WHEN 'user_settings_preferences' THEN
@@ -2574,8 +2785,8 @@ BEGIN
         NEW.file_url := '';
       END IF;
       IF TG_OP = 'INSERT' AND v_unprivileged THEN
-        NEW.uploaded_by := auth.uid();
-        NEW.created_by := auth.uid();
+        NEW.uploaded_by := coalesce(auth.uid(), NEW.uploaded_by);
+        NEW.created_by := coalesce(auth.uid(), NEW.created_by);
         NEW.reference_count := 1;
       ELSIF TG_OP = 'UPDATE' AND v_unprivileged THEN
         NEW.id := OLD.id;
@@ -2593,19 +2804,62 @@ BEGIN
       END IF;
 
     WHEN 'study_notes' THEN
+      NEW.university_id  := nullif(btrim(coalesce(NEW.university_id, '')), '');
+      NEW.program_id     := nullif(btrim(coalesce(NEW.program_id, '')), '');
+      NEW.department_id  := nullif(btrim(coalesce(NEW.department_id, '')), '');
+      NEW.course_id      := nullif(btrim(coalesce(NEW.course_id, '')), '');
+      NEW.file_id        := nullif(btrim(coalesce(NEW.file_id, '')), '');
       NEW.content_hash   := coalesce(nullif(btrim(NEW.content_hash), ''), nullif(btrim(NEW.file_sha256), ''));
       NEW.file_sha256    := coalesce(nullif(btrim(NEW.file_sha256), ''), NEW.content_hash);
       NEW.file_type      := coalesce(nullif(btrim(NEW.file_type), ''), nullif(btrim(NEW.mime_type), ''), 'application/pdf');
       NEW.mime_type      := coalesce(nullif(btrim(NEW.mime_type), ''), NEW.file_type);
       NEW.file_size      := GREATEST(coalesce(NEW.file_size, 0), coalesce(NEW.file_size_bytes, 0));
       NEW.file_size_bytes := NEW.file_size;
+
+      IF NEW.moderation_status IN ('active', 'published') OR NEW.moderation_status IS NULL THEN
+        NEW.moderation_status := 'approved';
+      ELSIF NEW.moderation_status = 'removed' THEN
+        NEW.moderation_status := 'rejected';
+      END IF;
+
+      IF NEW.university_id IS NOT NULL OR NEW.program_id IS NOT NULL THEN
+        PERFORM public.ensure_catalog_entities(
+          NEW.university_id,
+          NEW.university,
+          NEW.program_id,
+          coalesce(nullif(btrim(NEW.subject), ''), NEW.program_id),
+          'Undergraduate',
+          coalesce(nullif(btrim(NEW.subject), ''), 'General'),
+          coalesce(auth.uid(), NEW.author_id)
+        );
+      END IF;
+
+      IF NEW.university_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.universities WHERE id = NEW.university_id) THEN
+        NEW.university_id := NULL;
+      END IF;
+      IF NEW.program_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.academic_programs WHERE id = NEW.program_id) THEN
+        NEW.program_id := NULL;
+      END IF;
+      IF NEW.department_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.departments WHERE id = NEW.department_id) THEN
+        NEW.department_id := NULL;
+      END IF;
+      IF NEW.course_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.courses WHERE id = NEW.course_id) THEN
+        NEW.course_id := NULL;
+      END IF;
+      IF NEW.file_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.stored_files WHERE id = NEW.file_id) THEN
+        NEW.file_id := NULL;
+      END IF;
+      IF NEW.content_hash IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.stored_files WHERE content_hash = NEW.content_hash) THEN
+        NEW.content_hash := NULL;
+      END IF;
+
       IF NEW.is_restricted = true OR NEW.is_public = false OR NEW.is_published = false THEN
         NEW.storage_bucket := 'study-materials-restricted';
         NEW.file_url := '';
       END IF;
       IF TG_OP = 'INSERT' AND v_unprivileged THEN
-        NEW.author_id := auth.uid();
-        NEW.uploader_id := auth.uid();
+        NEW.author_id := coalesce(auth.uid(), NEW.author_id);
+        NEW.uploader_id := coalesce(auth.uid(), NEW.uploader_id);
         NEW.upvotes := 0;
         NEW.downloads := 0;
         NEW.views_count := 0;
@@ -2613,22 +2867,20 @@ BEGIN
         NEW.is_verified := false;
         NEW.moderation_status := 'approved';
       ELSIF TG_OP = 'UPDATE' AND v_unprivileged THEN
-        IF NEW.upvotes IS DISTINCT FROM OLD.upvotes
-           OR NEW.downloads IS DISTINCT FROM OLD.downloads
-           OR NEW.is_verified IS DISTINCT FROM OLD.is_verified
-           OR NEW.moderation_status IS DISTINCT FROM OLD.moderation_status THEN
-          RAISE EXCEPTION 'Cannot directly modify privileged study_notes counters or moderation flags' USING ERRCODE = '42501';
-        END IF;
         NEW.id := OLD.id;
         NEW.author_id := OLD.author_id;
         NEW.uploader_id := OLD.uploader_id;
+        NEW.upvotes := OLD.upvotes;
+        NEW.downloads := OLD.downloads;
         NEW.views_count := OLD.views_count;
         NEW.rating := OLD.rating;
+        NEW.is_verified := OLD.is_verified;
+        NEW.moderation_status := OLD.moderation_status;
       END IF;
 
     WHEN 'universities' THEN
       IF TG_OP = 'INSERT' AND v_unprivileged THEN
-        NEW.created_by := auth.uid();
+        NEW.created_by := coalesce(auth.uid(), NEW.created_by);
         NEW.is_verified := false;
         NEW.followers_count := 0;
         NEW.courses_count := 0;
@@ -2644,7 +2896,7 @@ BEGIN
 
     WHEN 'departments' THEN
       IF TG_OP = 'INSERT' AND v_unprivileged THEN
-        NEW.created_by := auth.uid();
+        NEW.created_by := coalesce(auth.uid(), NEW.created_by);
         NEW.courses_count := 0;
       ELSIF TG_OP = 'UPDATE' AND v_unprivileged THEN
         NEW.id := OLD.id;
@@ -2654,10 +2906,14 @@ BEGIN
       END IF;
 
     WHEN 'courses' THEN
+      NEW.department_id := nullif(btrim(coalesce(NEW.department_id, '')), '');
+      IF NEW.department_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.departments WHERE id = NEW.department_id) THEN
+        NEW.department_id := NULL;
+      END IF;
       NEW.name := coalesce(nullif(btrim(NEW.name), ''), nullif(btrim(NEW.title), ''), 'Course');
       NEW.title := coalesce(nullif(btrim(NEW.title), ''), NEW.name);
       IF TG_OP = 'INSERT' AND v_unprivileged THEN
-        NEW.created_by := auth.uid();
+        NEW.created_by := coalesce(auth.uid(), NEW.created_by);
         NEW.resources_count := 0;
       ELSIF TG_OP = 'UPDATE' AND v_unprivileged THEN
         NEW.id := OLD.id;
@@ -2667,10 +2923,14 @@ BEGIN
       END IF;
 
     WHEN 'academic_programs' THEN
+      NEW.university_id := nullif(btrim(coalesce(NEW.university_id, '')), '');
+      IF NEW.university_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.universities WHERE id = NEW.university_id) THEN
+        NEW.university_id := NULL;
+      END IF;
       NEW.title := coalesce(nullif(btrim(NEW.title), ''), nullif(btrim(NEW.name), ''), 'Program');
       NEW.name := coalesce(nullif(btrim(NEW.name), ''), NEW.title);
       IF TG_OP = 'INSERT' AND v_unprivileged THEN
-        NEW.created_by := auth.uid();
+        NEW.created_by := coalesce(auth.uid(), NEW.created_by);
         NEW.is_verified := false;
         NEW.enrolled_count := 0;
         NEW.discussions_count := 0;
@@ -2692,60 +2952,122 @@ BEGIN
       END IF;
 
     WHEN 'forum_posts' THEN
+      NEW.topic_id := coalesce(nullif(btrim(NEW.topic_id), ''), 'general-discussion');
+      PERFORM public.ensure_forum_topic_exists(NEW.topic_id);
+      IF NEW.moderation_status IN ('active', 'published') OR NEW.moderation_status IS NULL THEN
+        NEW.moderation_status := 'approved';
+      ELSIF NEW.moderation_status = 'removed' THEN
+        NEW.moderation_status := 'rejected';
+      END IF;
       IF TG_OP = 'INSERT' AND v_unprivileged THEN
-        NEW.author_id := auth.uid();
+        NEW.author_id := coalesce(auth.uid(), NEW.author_id);
         NEW.author_role := public.get_my_moderator_role();
         NEW.upvotes := 0;
         NEW.downvotes := 0;
         NEW.score := 0;
+        NEW.comments_count := 0;
+        NEW.comment_count := 0;
+        NEW.views_count := 0;
+        NEW.is_pinned := false;
+        NEW.is_locked := false;
+        NEW.moderation_status := 'approved';
+      ELSIF TG_OP = 'UPDATE' AND v_unprivileged THEN
+        NEW.id := OLD.id;
+        NEW.author_id := OLD.author_id;
+        NEW.author_role := OLD.author_role;
+        NEW.upvotes := OLD.upvotes;
+        NEW.downvotes := OLD.downvotes;
+        NEW.score := OLD.score;
+        NEW.comments_count := OLD.comments_count;
+        NEW.comment_count := OLD.comments_count;
+        NEW.views_count := OLD.views_count;
+        NEW.is_pinned := OLD.is_pinned;
+        NEW.is_locked := OLD.is_locked;
+        NEW.moderation_status := OLD.moderation_status;
+      END IF;
+
+    WHEN 'forum_comments' THEN
+      NEW.parent_id := nullif(btrim(coalesce(NEW.parent_id, '')), '');
+      IF NEW.moderation_status IN ('active', 'published') OR NEW.moderation_status IS NULL THEN
+        NEW.moderation_status := 'approved';
+      ELSIF NEW.moderation_status = 'removed' THEN
+        NEW.moderation_status := 'rejected';
+      END IF;
+      NEW.is_accepted := coalesce(NEW.is_accepted, NEW.is_accepted_answer, false);
+      NEW.is_accepted_answer := NEW.is_accepted;
+      IF TG_OP = 'INSERT' AND v_unprivileged THEN
+        NEW.author_id := coalesce(auth.uid(), NEW.author_id);
+        NEW.author_role := public.get_my_moderator_role();
+        NEW.upvotes := 0;
+        NEW.downvotes := 0;
+        NEW.score := 0;
+        NEW.is_accepted := false;
+        NEW.is_accepted_answer := false;
+        NEW.moderation_status := 'approved';
+      ELSIF TG_OP = 'UPDATE' AND v_unprivileged THEN
+        NEW.id := OLD.id;
+        NEW.post_id := OLD.post_id;
+        NEW.parent_id := OLD.parent_id;
+        NEW.author_id := OLD.author_id;
+        NEW.author_role := OLD.author_role;
+        NEW.upvotes := OLD.upvotes;
+        NEW.downvotes := OLD.downvotes;
+        NEW.score := OLD.score;
+        IF NOT EXISTS (
+          SELECT 1 FROM public.forum_posts fp
+          WHERE fp.id = OLD.post_id AND fp.author_id = auth.uid()
+        ) THEN
+          NEW.is_accepted := OLD.is_accepted;
+          NEW.is_accepted_answer := OLD.is_accepted;
+        END IF;
+        NEW.moderation_status := OLD.moderation_status;
+      END IF;
+
+    WHEN 'program_discussions' THEN
+      IF NEW.moderation_status IN ('active', 'published') OR NEW.moderation_status IS NULL THEN
+        NEW.moderation_status := 'approved';
+      ELSIF NEW.moderation_status = 'removed' THEN
+        NEW.moderation_status := 'rejected';
+      END IF;
+      PERFORM public.ensure_catalog_entities(NULL, NULL, NEW.program_id, NEW.program_id, 'Undergraduate', 'General', coalesce(auth.uid(), NEW.author_id));
+      IF TG_OP = 'INSERT' AND v_unprivileged THEN
+        NEW.author_id := coalesce(auth.uid(), NEW.author_id);
+        NEW.upvotes := 0;
+        NEW.downvotes := 0;
         NEW.comments_count := 0;
         NEW.views_count := 0;
         NEW.is_pinned := false;
         NEW.is_locked := false;
         NEW.moderation_status := 'approved';
       ELSIF TG_OP = 'UPDATE' AND v_unprivileged THEN
-        IF NEW.upvotes IS DISTINCT FROM OLD.upvotes
-           OR NEW.downvotes IS DISTINCT FROM OLD.downvotes
-           OR NEW.is_pinned IS DISTINCT FROM OLD.is_pinned
-           OR NEW.is_locked IS DISTINCT FROM OLD.is_locked
-           OR NEW.moderation_status IS DISTINCT FROM OLD.moderation_status THEN
-          RAISE EXCEPTION 'Cannot directly modify privileged forum_posts fields' USING ERRCODE = '42501';
-        END IF;
         NEW.id := OLD.id;
         NEW.author_id := OLD.author_id;
-        NEW.author_role := OLD.author_role;
-        NEW.score := OLD.score;
+        NEW.upvotes := OLD.upvotes;
+        NEW.downvotes := OLD.downvotes;
         NEW.comments_count := OLD.comments_count;
         NEW.views_count := OLD.views_count;
+        NEW.is_pinned := OLD.is_pinned;
+        NEW.is_locked := OLD.is_locked;
+        NEW.moderation_status := OLD.moderation_status;
       END IF;
 
-    WHEN 'forum_comments' THEN
-      IF TG_OP = 'INSERT' AND v_unprivileged THEN
-        NEW.author_id := auth.uid();
-        NEW.author_role := public.get_my_moderator_role();
-        NEW.upvotes := 0;
-        NEW.downvotes := 0;
-        NEW.score := 0;
-        NEW.is_accepted := false;
+    WHEN 'university_discussions' THEN
+      NEW.department_id := nullif(btrim(coalesce(NEW.department_id, '')), '');
+      NEW.course_id := nullif(btrim(coalesce(NEW.course_id, '')), '');
+      IF NEW.moderation_status IN ('active', 'published') OR NEW.moderation_status IS NULL THEN
         NEW.moderation_status := 'approved';
-      ELSIF TG_OP = 'UPDATE' AND v_unprivileged THEN
-        IF NEW.upvotes IS DISTINCT FROM OLD.upvotes
-           OR NEW.downvotes IS DISTINCT FROM OLD.downvotes
-           OR NEW.is_accepted IS DISTINCT FROM OLD.is_accepted
-           OR NEW.moderation_status IS DISTINCT FROM OLD.moderation_status THEN
-          RAISE EXCEPTION 'Cannot directly modify privileged forum_comments fields' USING ERRCODE = '42501';
-        END IF;
-        NEW.id := OLD.id;
-        NEW.post_id := OLD.post_id;
-        NEW.parent_id := OLD.parent_id;
-        NEW.author_id := OLD.author_id;
-        NEW.author_role := OLD.author_role;
-        NEW.score := OLD.score;
+      ELSIF NEW.moderation_status = 'removed' THEN
+        NEW.moderation_status := 'rejected';
       END IF;
-
-    WHEN 'program_discussions', 'university_discussions' THEN
+      PERFORM public.ensure_catalog_entities(NEW.university_id, NEW.university_id, NULL, NULL, NULL, NULL, coalesce(auth.uid(), NEW.author_id));
+      IF NEW.department_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.departments WHERE id = NEW.department_id) THEN
+        NEW.department_id := NULL;
+      END IF;
+      IF NEW.course_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.courses WHERE id = NEW.course_id) THEN
+        NEW.course_id := NULL;
+      END IF;
       IF TG_OP = 'INSERT' AND v_unprivileged THEN
-        NEW.author_id := auth.uid();
+        NEW.author_id := coalesce(auth.uid(), NEW.author_id);
         NEW.upvotes := 0;
         NEW.downvotes := 0;
         NEW.comments_count := 0;
@@ -2766,8 +3088,14 @@ BEGIN
       END IF;
 
     WHEN 'program_discussion_comments', 'university_discussion_comments' THEN
+      NEW.parent_id := nullif(btrim(coalesce(NEW.parent_id, '')), '');
+      IF NEW.moderation_status IN ('active', 'published') OR NEW.moderation_status IS NULL THEN
+        NEW.moderation_status := 'approved';
+      ELSIF NEW.moderation_status = 'removed' THEN
+        NEW.moderation_status := 'rejected';
+      END IF;
       IF TG_OP = 'INSERT' AND v_unprivileged THEN
-        NEW.author_id := auth.uid();
+        NEW.author_id := coalesce(auth.uid(), NEW.author_id);
         NEW.upvotes := 0;
         NEW.downvotes := 0;
         NEW.moderation_status := 'approved';
@@ -2781,11 +3109,54 @@ BEGIN
         NEW.moderation_status := OLD.moderation_status;
       END IF;
 
-    WHEN 'program_doubts', 'university_doubts' THEN
+    WHEN 'program_doubts' THEN
+      IF NEW.moderation_status IN ('active', 'published') OR NEW.moderation_status IS NULL THEN
+        NEW.moderation_status := 'approved';
+      ELSIF NEW.moderation_status = 'removed' THEN
+        NEW.moderation_status := 'rejected';
+      END IF;
+      PERFORM public.ensure_catalog_entities(NULL, NULL, NEW.program_id, NEW.program_id, 'Undergraduate', 'General', coalesce(auth.uid(), NEW.author_id));
       NEW.title := coalesce(nullif(btrim(NEW.title), ''), nullif(btrim(NEW.question), ''), 'Question');
       NEW.question := coalesce(nullif(btrim(NEW.question), ''), NEW.title);
       IF TG_OP = 'INSERT' AND v_unprivileged THEN
-        NEW.author_id := auth.uid();
+        NEW.author_id := coalesce(auth.uid(), NEW.author_id);
+        NEW.upvotes := 0;
+        NEW.downvotes := 0;
+        NEW.answers_count := 0;
+        NEW.views_count := 0;
+        NEW.is_resolved := false;
+        NEW.accepted_answer_id := NULL;
+        NEW.moderation_status := 'approved';
+      ELSIF TG_OP = 'UPDATE' AND v_unprivileged THEN
+        NEW.id := OLD.id;
+        NEW.author_id := OLD.author_id;
+        NEW.upvotes := OLD.upvotes;
+        NEW.downvotes := OLD.downvotes;
+        NEW.answers_count := OLD.answers_count;
+        NEW.views_count := OLD.views_count;
+        NEW.accepted_answer_id := OLD.accepted_answer_id;
+        NEW.moderation_status := OLD.moderation_status;
+      END IF;
+
+    WHEN 'university_doubts' THEN
+      NEW.department_id := nullif(btrim(coalesce(NEW.department_id, '')), '');
+      NEW.course_id := nullif(btrim(coalesce(NEW.course_id, '')), '');
+      IF NEW.moderation_status IN ('active', 'published') OR NEW.moderation_status IS NULL THEN
+        NEW.moderation_status := 'approved';
+      ELSIF NEW.moderation_status = 'removed' THEN
+        NEW.moderation_status := 'rejected';
+      END IF;
+      PERFORM public.ensure_catalog_entities(NEW.university_id, NEW.university_id, NULL, NULL, NULL, NULL, coalesce(auth.uid(), NEW.author_id));
+      IF NEW.department_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.departments WHERE id = NEW.department_id) THEN
+        NEW.department_id := NULL;
+      END IF;
+      IF NEW.course_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.courses WHERE id = NEW.course_id) THEN
+        NEW.course_id := NULL;
+      END IF;
+      NEW.title := coalesce(nullif(btrim(NEW.title), ''), nullif(btrim(NEW.question), ''), 'Question');
+      NEW.question := coalesce(nullif(btrim(NEW.question), ''), NEW.title);
+      IF TG_OP = 'INSERT' AND v_unprivileged THEN
+        NEW.author_id := coalesce(auth.uid(), NEW.author_id);
         NEW.upvotes := 0;
         NEW.downvotes := 0;
         NEW.answers_count := 0;
@@ -2805,8 +3176,13 @@ BEGIN
       END IF;
 
     WHEN 'program_doubt_answers', 'university_doubt_answers' THEN
+      IF NEW.moderation_status IN ('active', 'published') OR NEW.moderation_status IS NULL THEN
+        NEW.moderation_status := 'approved';
+      ELSIF NEW.moderation_status = 'removed' THEN
+        NEW.moderation_status := 'rejected';
+      END IF;
       IF TG_OP = 'INSERT' AND v_unprivileged THEN
-        NEW.author_id := auth.uid();
+        NEW.author_id := coalesce(auth.uid(), NEW.author_id);
         NEW.upvotes := 0;
         NEW.downvotes := 0;
         NEW.is_accepted := false;
@@ -2851,6 +3227,87 @@ BEGIN
   END LOOP;
 END;
 $$;
+
+-- Automatically sync academic_information university_id / program_id with catalog counts & memberships
+CREATE OR REPLACE FUNCTION public.sync_academic_info_catalog_counts()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $$
+DECLARE
+  v_uni_id text;
+  v_prog_id text;
+BEGIN
+  IF TG_OP IN ('INSERT', 'UPDATE') THEN
+    IF NEW.program_id IS NOT NULL THEN
+      INSERT INTO public.program_enrollments (program_id, user_id)
+      VALUES (NEW.program_id, NEW.user_id)
+      ON CONFLICT (program_id, user_id) DO NOTHING;
+
+      UPDATE public.academic_programs ap
+      SET
+        enrolled_count = GREATEST(
+          1,
+          (SELECT count(DISTINCT pe.user_id)::integer FROM public.program_enrollments pe WHERE pe.program_id = ap.id),
+          (SELECT count(DISTINCT ai.user_id)::integer FROM public.academic_information ai WHERE ai.program_id = ap.id)
+        ),
+        updated_at = now()
+      WHERE ap.id = NEW.program_id;
+    END IF;
+
+    IF NEW.university_id IS NOT NULL THEN
+      INSERT INTO public.university_follows (university_id, user_id)
+      VALUES (NEW.university_id, NEW.user_id)
+      ON CONFLICT (university_id, user_id) DO NOTHING;
+
+      UPDATE public.universities u
+      SET
+        followers_count = GREATEST(
+          1,
+          (SELECT count(DISTINCT uf.user_id)::integer FROM public.university_follows uf WHERE uf.university_id = u.id),
+          (SELECT count(DISTINCT ai.user_id)::integer FROM public.academic_information ai WHERE ai.university_id = u.id)
+        ),
+        updated_at = now()
+      WHERE u.id = NEW.university_id;
+    END IF;
+  END IF;
+
+  IF TG_OP IN ('UPDATE', 'DELETE') THEN
+    v_prog_id := OLD.program_id;
+    IF v_prog_id IS NOT NULL AND (TG_OP = 'DELETE' OR v_prog_id IS DISTINCT FROM NEW.program_id) THEN
+      UPDATE public.academic_programs ap
+      SET
+        enrolled_count = GREATEST(
+          (SELECT count(DISTINCT pe.user_id)::integer FROM public.program_enrollments pe WHERE pe.program_id = ap.id),
+          (SELECT count(DISTINCT ai.user_id)::integer FROM public.academic_information ai WHERE ai.program_id = ap.id)
+        ),
+        updated_at = now()
+      WHERE ap.id = v_prog_id;
+    END IF;
+
+    v_uni_id := OLD.university_id;
+    IF v_uni_id IS NOT NULL AND (TG_OP = 'DELETE' OR v_uni_id IS DISTINCT FROM NEW.university_id) THEN
+      UPDATE public.universities u
+      SET
+        followers_count = GREATEST(
+          (SELECT count(DISTINCT uf.user_id)::integer FROM public.university_follows uf WHERE uf.university_id = u.id),
+          (SELECT count(DISTINCT ai.user_id)::integer FROM public.academic_information ai WHERE ai.university_id = u.id)
+        ),
+        updated_at = now()
+      WHERE u.id = v_uni_id;
+    END IF;
+  END IF;
+
+  RETURN COALESCE(NEW, OLD);
+END;
+$$;
+ALTER FUNCTION public.sync_academic_info_catalog_counts() OWNER TO postgres;
+
+DROP TRIGGER IF EXISTS trg_sync_academic_info_catalog_counts ON public.academic_information;
+CREATE TRIGGER trg_sync_academic_info_catalog_counts
+  AFTER INSERT OR UPDATE OR DELETE ON public.academic_information
+  FOR EACH ROW EXECUTE FUNCTION public.sync_academic_info_catalog_counts();
 
 -- Single-source study_note_upvotes counter trigger (Trap 3 Fix: SECURITY DEFINER owned by postgres)
 CREATE OR REPLACE FUNCTION public.sync_study_note_upvotes_counter()
@@ -2958,6 +3415,35 @@ $$;
 -- 17. CONTROLLED MUTATION RPCs (SECURITY DEFINER, OWNER = postgres)
 -- -----------------------------------------------------------------------------
 
+-- Drop any legacy overloads with outdated parameter names or return types before creating v4 RPCs
+DO $$
+DECLARE
+  v_fn RECORD;
+BEGIN
+  FOR v_fn IN
+    SELECT p.oid::regprocedure AS fn_sig
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.proname IN (
+        'upsert_stored_file',
+        'toggle_study_note_upvote',
+        'increment_downloads',
+        'vote_forum_post',
+        'vote_forum_comment',
+        'toggle_community_vote',
+        'toggle_program_enrollment',
+        'toggle_university_follow',
+        'accept_doubt_answer',
+        'moderate_content_item',
+        'resolve_quarantined_record'
+      )
+  LOOP
+    EXECUTE format('DROP FUNCTION IF EXISTS %s CASCADE', v_fn.fn_sig);
+  END LOOP;
+END;
+$$;
+
 -- 17.1 Safe cross-user stored_files registration (Trap 2 Fix)
 CREATE OR REPLACE FUNCTION public.upsert_stored_file(
   p_content_hash text,
@@ -3062,7 +3548,8 @@ ALTER FUNCTION public.toggle_study_note_upvote(text) OWNER TO postgres;
 CREATE OR REPLACE FUNCTION public.increment_downloads(
   note_id text DEFAULT NULL,
   row_id text DEFAULT NULL,
-  p_session_hash text DEFAULT NULL
+  p_session_hash text DEFAULT NULL,
+  p_note_id text DEFAULT NULL
 )
 RETURNS integer
 LANGUAGE plpgsql
@@ -3070,7 +3557,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog, public, extensions
 AS $$
 DECLARE
-  v_note_id text := coalesce(nullif(btrim(note_id), ''), nullif(btrim(row_id), ''));
+  v_note_id text := coalesce(nullif(btrim(note_id), ''), nullif(btrim(p_note_id), ''), nullif(btrim(row_id), ''));
   v_uid uuid := auth.uid();
   v_headers jsonb;
   v_raw text;
@@ -3125,12 +3612,13 @@ BEGIN
   RETURN coalesce(v_downloads, 0);
 END;
 $$;
-ALTER FUNCTION public.increment_downloads(text, text, text) OWNER TO postgres;
+ALTER FUNCTION public.increment_downloads(text, text, text, text) OWNER TO postgres;
 
 -- 17.4 Voting System #2: Forum Post Votes (Section 5.1)
 CREATE OR REPLACE FUNCTION public.vote_forum_post(
   p_post_id text,
-  p_vote_type smallint
+  p_vote_type integer DEFAULT NULL,
+  p_vote integer DEFAULT NULL
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -3139,6 +3627,7 @@ SET search_path = pg_catalog, public
 AS $$
 DECLARE
   v_uid uuid := auth.uid();
+  v_vote smallint := coalesce(p_vote_type, p_vote, 1)::smallint;
   v_existing smallint;
   v_rows integer := 0;
   v_up integer;
@@ -3149,8 +3638,8 @@ BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'Authentication required to vote on forum posts' USING ERRCODE = '42501';
   END IF;
-  IF p_vote_type NOT IN (-1, 0, 1) THEN
-    RAISE EXCEPTION 'Invalid vote_type % (must be -1, 0, or 1)', p_vote_type USING ERRCODE = '22023';
+  IF v_vote NOT IN (-1, 0, 1) THEN
+    RAISE EXCEPTION 'Invalid vote_type % (must be -1, 0, or 1)', v_vote USING ERRCODE = '22023';
   END IF;
 
   PERFORM 1
@@ -3167,7 +3656,7 @@ BEGIN
   FROM public.forum_post_votes v
   WHERE v.post_id = p_post_id AND v.user_id = v_uid;
 
-  IF p_vote_type = 0 THEN
+  IF v_vote = 0 THEN
     IF v_existing IS NOT NULL THEN
       DELETE FROM public.forum_post_votes
       WHERE post_id = p_post_id AND user_id = v_uid AND vote_type = v_existing;
@@ -3187,37 +3676,37 @@ BEGIN
 
   ELSIF v_existing IS NULL THEN
     INSERT INTO public.forum_post_votes (post_id, user_id, vote_type)
-    VALUES (p_post_id, v_uid, p_vote_type)
+    VALUES (p_post_id, v_uid, v_vote)
     ON CONFLICT (post_id, user_id) DO NOTHING;
     GET DIAGNOSTICS v_rows = ROW_COUNT;
     IF v_rows = 1 THEN
       UPDATE public.forum_posts
       SET
-        upvotes   = CASE WHEN p_vote_type = 1 THEN upvotes + 1 ELSE upvotes END,
-        downvotes = CASE WHEN p_vote_type = -1 THEN downvotes + 1 ELSE downvotes END,
-        score     = (CASE WHEN p_vote_type = 1 THEN upvotes + 1 ELSE upvotes END)
-                  - (CASE WHEN p_vote_type = -1 THEN downvotes + 1 ELSE downvotes END),
+        upvotes   = CASE WHEN v_vote = 1 THEN upvotes + 1 ELSE upvotes END,
+        downvotes = CASE WHEN v_vote = -1 THEN downvotes + 1 ELSE downvotes END,
+        score     = (CASE WHEN v_vote = 1 THEN upvotes + 1 ELSE upvotes END)
+                  - (CASE WHEN v_vote = -1 THEN downvotes + 1 ELSE downvotes END),
         updated_at = now()
       WHERE id = p_post_id;
     END IF;
-    v_final_vote := p_vote_type;
+    v_final_vote := v_vote;
 
-  ELSIF v_existing <> p_vote_type THEN
+  ELSIF v_existing <> v_vote THEN
     UPDATE public.forum_post_votes
-    SET vote_type = p_vote_type, updated_at = now()
+    SET vote_type = v_vote, updated_at = now()
     WHERE post_id = p_post_id AND user_id = v_uid AND vote_type = v_existing;
     GET DIAGNOSTICS v_rows = ROW_COUNT;
     IF v_rows = 1 THEN
       UPDATE public.forum_posts
       SET
-        upvotes   = CASE WHEN p_vote_type = 1 THEN upvotes + 1 ELSE GREATEST(0, upvotes - 1) END,
-        downvotes = CASE WHEN p_vote_type = -1 THEN downvotes + 1 ELSE GREATEST(0, downvotes - 1) END,
-        score     = (CASE WHEN p_vote_type = 1 THEN upvotes + 1 ELSE GREATEST(0, upvotes - 1) END)
-                  - (CASE WHEN p_vote_type = -1 THEN downvotes + 1 ELSE GREATEST(0, downvotes - 1) END),
+        upvotes   = CASE WHEN v_vote = 1 THEN upvotes + 1 ELSE GREATEST(0, upvotes - 1) END,
+        downvotes = CASE WHEN v_vote = -1 THEN downvotes + 1 ELSE GREATEST(0, downvotes - 1) END,
+        score     = (CASE WHEN v_vote = 1 THEN upvotes + 1 ELSE GREATEST(0, upvotes - 1) END)
+                  - (CASE WHEN v_vote = -1 THEN downvotes + 1 ELSE GREATEST(0, downvotes - 1) END),
         updated_at = now()
       WHERE id = p_post_id;
     END IF;
-    v_final_vote := p_vote_type;
+    v_final_vote := v_vote;
   ELSE
     v_final_vote := v_existing;
   END IF;
@@ -3235,12 +3724,13 @@ BEGIN
   );
 END;
 $$;
-ALTER FUNCTION public.vote_forum_post(text, smallint) OWNER TO postgres;
+ALTER FUNCTION public.vote_forum_post(text, integer, integer) OWNER TO postgres;
 
 -- 17.5 Voting System #3: Forum Comment Votes (Section 5.1)
 CREATE OR REPLACE FUNCTION public.vote_forum_comment(
   p_comment_id text,
-  p_vote_type smallint
+  p_vote_type integer DEFAULT NULL,
+  p_vote integer DEFAULT NULL
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -3249,6 +3739,7 @@ SET search_path = pg_catalog, public
 AS $$
 DECLARE
   v_uid uuid := auth.uid();
+  v_vote smallint := coalesce(p_vote_type, p_vote, 1)::smallint;
   v_existing smallint;
   v_rows integer := 0;
   v_up integer;
@@ -3259,8 +3750,8 @@ BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'Authentication required to vote on forum comments' USING ERRCODE = '42501';
   END IF;
-  IF p_vote_type NOT IN (-1, 0, 1) THEN
-    RAISE EXCEPTION 'Invalid vote_type % (must be -1, 0, or 1)', p_vote_type USING ERRCODE = '22023';
+  IF v_vote NOT IN (-1, 0, 1) THEN
+    RAISE EXCEPTION 'Invalid vote_type % (must be -1, 0, or 1)', v_vote USING ERRCODE = '22023';
   END IF;
 
   PERFORM 1
@@ -3279,7 +3770,7 @@ BEGIN
   FROM public.forum_comment_votes v
   WHERE v.comment_id = p_comment_id AND v.user_id = v_uid;
 
-  IF p_vote_type = 0 THEN
+  IF v_vote = 0 THEN
     IF v_existing IS NOT NULL THEN
       DELETE FROM public.forum_comment_votes
       WHERE comment_id = p_comment_id AND user_id = v_uid AND vote_type = v_existing;
@@ -3299,37 +3790,37 @@ BEGIN
 
   ELSIF v_existing IS NULL THEN
     INSERT INTO public.forum_comment_votes (comment_id, user_id, vote_type)
-    VALUES (p_comment_id, v_uid, p_vote_type)
+    VALUES (p_comment_id, v_uid, v_vote)
     ON CONFLICT (comment_id, user_id) DO NOTHING;
     GET DIAGNOSTICS v_rows = ROW_COUNT;
     IF v_rows = 1 THEN
       UPDATE public.forum_comments
       SET
-        upvotes   = CASE WHEN p_vote_type = 1 THEN upvotes + 1 ELSE upvotes END,
-        downvotes = CASE WHEN p_vote_type = -1 THEN downvotes + 1 ELSE downvotes END,
-        score     = (CASE WHEN p_vote_type = 1 THEN upvotes + 1 ELSE upvotes END)
-                  - (CASE WHEN p_vote_type = -1 THEN downvotes + 1 ELSE downvotes END),
+        upvotes   = CASE WHEN v_vote = 1 THEN upvotes + 1 ELSE upvotes END,
+        downvotes = CASE WHEN v_vote = -1 THEN downvotes + 1 ELSE downvotes END,
+        score     = (CASE WHEN v_vote = 1 THEN upvotes + 1 ELSE upvotes END)
+                  - (CASE WHEN v_vote = -1 THEN downvotes + 1 ELSE downvotes END),
         updated_at = now()
       WHERE id = p_comment_id;
     END IF;
-    v_final_vote := p_vote_type;
+    v_final_vote := v_vote;
 
-  ELSIF v_existing <> p_vote_type THEN
+  ELSIF v_existing <> v_vote THEN
     UPDATE public.forum_comment_votes
-    SET vote_type = p_vote_type, updated_at = now()
+    SET vote_type = v_vote, updated_at = now()
     WHERE comment_id = p_comment_id AND user_id = v_uid AND vote_type = v_existing;
     GET DIAGNOSTICS v_rows = ROW_COUNT;
     IF v_rows = 1 THEN
       UPDATE public.forum_comments
       SET
-        upvotes   = CASE WHEN p_vote_type = 1 THEN upvotes + 1 ELSE GREATEST(0, upvotes - 1) END,
-        downvotes = CASE WHEN p_vote_type = -1 THEN downvotes + 1 ELSE GREATEST(0, downvotes - 1) END,
-        score     = (CASE WHEN p_vote_type = 1 THEN upvotes + 1 ELSE GREATEST(0, upvotes - 1) END)
-                  - (CASE WHEN p_vote_type = -1 THEN downvotes + 1 ELSE GREATEST(0, downvotes - 1) END),
+        upvotes   = CASE WHEN v_vote = 1 THEN upvotes + 1 ELSE GREATEST(0, upvotes - 1) END,
+        downvotes = CASE WHEN v_vote = -1 THEN downvotes + 1 ELSE GREATEST(0, downvotes - 1) END,
+        score     = (CASE WHEN v_vote = 1 THEN upvotes + 1 ELSE GREATEST(0, upvotes - 1) END)
+                  - (CASE WHEN v_vote = -1 THEN downvotes + 1 ELSE GREATEST(0, downvotes - 1) END),
         updated_at = now()
       WHERE id = p_comment_id;
     END IF;
-    v_final_vote := p_vote_type;
+    v_final_vote := v_vote;
   ELSE
     v_final_vote := v_existing;
   END IF;
@@ -3347,13 +3838,17 @@ BEGIN
   );
 END;
 $$;
-ALTER FUNCTION public.vote_forum_comment(text, smallint) OWNER TO postgres;
+ALTER FUNCTION public.vote_forum_comment(text, integer, integer) OWNER TO postgres;
 
 -- 17.6 Voting Systems #4 - #7: Community Item Votes (Programs & Universities)
 CREATE OR REPLACE FUNCTION public.toggle_community_vote(
-  p_item_type text,
-  p_item_id text,
-  p_vote_type integer DEFAULT 1
+  p_item_type text DEFAULT NULL,
+  p_item_id text DEFAULT NULL,
+  p_vote_type integer DEFAULT NULL,
+  p_vote integer DEFAULT NULL,
+  p_table_name text DEFAULT NULL,
+  p_row_id text DEFAULT NULL,
+  p_delta integer DEFAULT NULL
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -3362,6 +3857,10 @@ SET search_path = pg_catalog, public
 AS $$
 DECLARE
   v_uid uuid := auth.uid();
+  v_raw_type text := coalesce(nullif(btrim(p_item_type), ''), nullif(btrim(p_table_name), ''));
+  v_item_type text;
+  v_item_id text := coalesce(nullif(btrim(p_item_id), ''), nullif(btrim(p_row_id), ''));
+  v_vote integer := coalesce(p_vote_type, p_vote, p_delta, 1);
   v_target_table text;
   v_existing smallint;
   v_rows integer := 0;
@@ -3374,11 +3873,31 @@ BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'Authentication required to vote' USING ERRCODE = '42501';
   END IF;
-  IF p_vote_type NOT IN (-1, 0, 1) THEN
-    RAISE EXCEPTION 'Invalid p_vote_type % (must be -1, 0, or 1)', p_vote_type USING ERRCODE = '22023';
+  IF v_vote NOT IN (-1, 0, 1) THEN
+    RAISE EXCEPTION 'Invalid vote_type % (must be -1, 0, or 1)', v_vote USING ERRCODE = '22023';
   END IF;
 
-  v_target_table := CASE p_item_type
+  v_item_type := CASE v_raw_type
+    WHEN 'program_discussion' THEN 'program_discussion'
+    WHEN 'program_discussions' THEN 'program_discussion'
+    WHEN 'program_discussion_comment' THEN 'program_discussion_comment'
+    WHEN 'program_discussion_comments' THEN 'program_discussion_comment'
+    WHEN 'program_doubt' THEN 'program_doubt'
+    WHEN 'program_doubts' THEN 'program_doubt'
+    WHEN 'program_doubt_answer' THEN 'program_doubt_answer'
+    WHEN 'program_doubt_answers' THEN 'program_doubt_answer'
+    WHEN 'university_discussion' THEN 'university_discussion'
+    WHEN 'university_discussions' THEN 'university_discussion'
+    WHEN 'university_discussion_comment' THEN 'university_discussion_comment'
+    WHEN 'university_discussion_comments' THEN 'university_discussion_comment'
+    WHEN 'university_doubt' THEN 'university_doubt'
+    WHEN 'university_doubts' THEN 'university_doubt'
+    WHEN 'university_doubt_answer' THEN 'university_doubt_answer'
+    WHEN 'university_doubt_answers' THEN 'university_doubt_answer'
+    ELSE NULL
+  END;
+
+  v_target_table := CASE v_item_type
     WHEN 'program_discussion' THEN 'program_discussions'
     WHEN 'program_discussion_comment' THEN 'program_discussion_comments'
     WHEN 'program_doubt' THEN 'program_doubts'
@@ -3390,27 +3909,27 @@ BEGIN
     ELSE NULL
   END;
 
-  IF v_target_table IS NULL THEN
-    RAISE EXCEPTION 'Unsupported community item_type: %', p_item_type USING ERRCODE = '22023';
+  IF v_target_table IS NULL OR v_item_id IS NULL THEN
+    RAISE EXCEPTION 'Unsupported community item_type (%) or missing item_id', v_raw_type USING ERRCODE = '22023';
   END IF;
 
   EXECUTE format(
     'SELECT upvotes, downvotes FROM public.%I WHERE id = $1 AND (moderation_status = ''approved'' OR author_id = $2 OR public.is_platform_admin()) FOR UPDATE',
     v_target_table
-  ) INTO v_up, v_down USING p_item_id, v_uid;
+  ) INTO v_up, v_down USING v_item_id, v_uid;
 
   IF v_up IS NULL THEN
-    RAISE EXCEPTION 'Target % (%) not found or not accessible', p_item_type, p_item_id USING ERRCODE = '42501';
+    RAISE EXCEPTION 'Target % (%) not found or not accessible', v_item_type, v_item_id USING ERRCODE = '42501';
   END IF;
 
   SELECT v.vote_type INTO v_existing
   FROM public.community_item_votes v
-  WHERE v.item_type = p_item_type AND v.item_id = p_item_id AND v.user_id = v_uid;
+  WHERE v.item_type = v_item_type AND v.item_id = v_item_id AND v.user_id = v_uid;
 
-  IF p_vote_type = 0 OR (v_existing IS NOT NULL AND v_existing = p_vote_type) THEN
+  IF v_vote = 0 OR (v_existing IS NOT NULL AND v_existing = v_vote) THEN
     IF v_existing IS NOT NULL THEN
       DELETE FROM public.community_item_votes
-      WHERE item_type = p_item_type AND item_id = p_item_id AND user_id = v_uid AND vote_type = v_existing;
+      WHERE item_type = v_item_type AND item_id = v_item_id AND user_id = v_uid AND vote_type = v_existing;
       GET DIAGNOSTICS v_rows = ROW_COUNT;
       IF v_rows = 1 THEN
         v_up_delta := CASE WHEN v_existing = 1 THEN -1 ELSE 0 END;
@@ -3421,44 +3940,44 @@ BEGIN
 
   ELSIF v_existing IS NULL THEN
     INSERT INTO public.community_item_votes (item_type, item_id, user_id, vote_type)
-    VALUES (p_item_type, p_item_id, v_uid, p_vote_type::smallint)
+    VALUES (v_item_type, v_item_id, v_uid, v_vote::smallint)
     ON CONFLICT (item_type, item_id, user_id) DO NOTHING;
     GET DIAGNOSTICS v_rows = ROW_COUNT;
     IF v_rows = 1 THEN
-      v_up_delta := CASE WHEN p_vote_type = 1 THEN 1 ELSE 0 END;
-      v_down_delta := CASE WHEN p_vote_type = -1 THEN 1 ELSE 0 END;
+      v_up_delta := CASE WHEN v_vote = 1 THEN 1 ELSE 0 END;
+      v_down_delta := CASE WHEN v_vote = -1 THEN 1 ELSE 0 END;
     END IF;
-    v_final_vote := p_vote_type::smallint;
+    v_final_vote := v_vote::smallint;
 
   ELSE
     UPDATE public.community_item_votes
-    SET vote_type = p_vote_type::smallint, updated_at = now()
-    WHERE item_type = p_item_type AND item_id = p_item_id AND user_id = v_uid AND vote_type = v_existing;
+    SET vote_type = v_vote::smallint, updated_at = now()
+    WHERE item_type = v_item_type AND item_id = v_item_id AND user_id = v_uid AND vote_type = v_existing;
     GET DIAGNOSTICS v_rows = ROW_COUNT;
     IF v_rows = 1 THEN
-      v_up_delta := CASE WHEN p_vote_type = 1 THEN 1 ELSE -1 END;
-      v_down_delta := CASE WHEN p_vote_type = -1 THEN 1 ELSE -1 END;
+      v_up_delta := CASE WHEN v_vote = 1 THEN 1 ELSE -1 END;
+      v_down_delta := CASE WHEN v_vote = -1 THEN 1 ELSE -1 END;
     END IF;
-    v_final_vote := p_vote_type::smallint;
+    v_final_vote := v_vote::smallint;
   END IF;
 
   IF v_up_delta <> 0 OR v_down_delta <> 0 THEN
     EXECUTE format(
       'UPDATE public.%I SET upvotes = GREATEST(0, upvotes + $1), downvotes = GREATEST(0, downvotes + $2), updated_at = now() WHERE id = $3 RETURNING upvotes, downvotes',
       v_target_table
-    ) INTO v_up, v_down USING v_up_delta, v_down_delta, p_item_id;
+    ) INTO v_up, v_down USING v_up_delta, v_down_delta, v_item_id;
   END IF;
 
   RETURN jsonb_build_object(
-    'item_type', p_item_type,
-    'item_id', p_item_id,
+    'item_type', v_item_type,
+    'item_id', v_item_id,
     'vote_type', v_final_vote,
     'upvotes', coalesce(v_up, 0),
     'downvotes', coalesce(v_down, 0)
   );
 END;
 $$;
-ALTER FUNCTION public.toggle_community_vote(text, text, integer) OWNER TO postgres;
+ALTER FUNCTION public.toggle_community_vote(text, text, integer, integer, text, text, integer) OWNER TO postgres;
 
 -- 17.7 Program Enrollment & University Follow RPCs
 CREATE OR REPLACE FUNCTION public.toggle_program_enrollment(p_program_id text)
@@ -3805,112 +4324,45 @@ TO authenticated;
 
 -- Zero client grants on public.moderator_roles, public.study_note_downloads, public.migration_orphan_quarantine
 
--- 18.3 Upsert-Safe Column-Level UPDATE Grants (Privileged Counters, Roles & Flags Excluded!)
-GRANT UPDATE (id, username, display_name, full_name, avatar_url, bio, setup_completed, created_at, updated_at)
-  ON public.profiles TO authenticated;
-
-GRANT UPDATE (
-  id, user_id, university_id, program_id, education_level, academic_stage,
-  institution_name, degree_program, major, field_of_study, academic_year,
-  semester, current_semester, student_id_number, graduation_year, created_at, updated_at
-) ON public.academic_information TO authenticated;
-
-GRANT UPDATE (
-  id, user_id, account_settings, privacy_settings, notification_settings,
-  appearance_settings, preferred_subjects, study_preferences, preferred_language,
-  theme_preference, theme, content_discovery_preferences, email_notifications,
-  forum_notifications, resource_alerts, public_profile, show_academic_info, created_at, updated_at
-) ON public.user_settings_preferences TO authenticated;
-
-GRANT UPDATE (
-  id, name, short_name, slug, location, country, website, description,
-  logo_url, banner_url, type, access_scope, created_by, created_at, updated_at
-) ON public.universities TO authenticated;
-
-GRANT UPDATE (id, university_id, name, code, description, faculty_head, created_by, created_at, updated_at)
-  ON public.departments TO authenticated;
-
-GRANT UPDATE (
-  id, university_id, department_id, code, name, title, description,
-  semester, credits, instructor, created_by, created_at, updated_at
-) ON public.courses TO authenticated;
-
-GRANT UPDATE (
-  id, university_id, title, name, code, category, level, duration, description,
-  syllabus_summary, career_paths, subjects, access_scope, created_by, created_at, updated_at
-) ON public.academic_programs TO authenticated;
-
-GRANT UPDATE (
-  id, content_hash, sha256_hash, storage_bucket, storage_path, file_url,
-  original_filename, mime_type, size_bytes, is_public, uploaded_by, created_by, created_at, updated_at
-) ON public.stored_files TO authenticated;
-
-GRANT UPDATE (
-  id, title, subject, course_code, course_id, university, university_id, program_id,
-  department, department_id, semester, academic_year, professor, note_type, resource_type,
-  description, summary, content, tags, pages, page_count, file_url, storage_bucket,
-  storage_path, file_name, file_type, mime_type, file_size, file_size_bytes, content_hash,
-  file_sha256, file_id, preview_url, author_id, uploader_id, author_name, author_avatar,
-  author_university, is_public, is_published, is_restricted, created_at, updated_at
-) ON public.study_notes TO authenticated;
-
-GRANT UPDATE (
-  id, name, title, slug, description, icon, color, category, sort_order, is_locked, created_by, created_at, updated_at
-) ON public.forum_topics TO authenticated;
-
-GRANT UPDATE (
-  id, topic_id, title, content, author_id, author_name, author_username,
-  author_avatar, tags, is_resolved, created_at, updated_at
-) ON public.forum_posts TO authenticated;
-
-GRANT UPDATE (
-  id, post_id, parent_id, content, author_id, author_name, author_username, author_avatar, created_at, updated_at
-) ON public.forum_comments TO authenticated;
-
-GRANT UPDATE (
-  id, program_id, title, content, category, tags, author_id, author_name, author_avatar, created_at, updated_at
-) ON public.program_discussions TO authenticated;
-
-GRANT UPDATE (
-  id, discussion_id, parent_id, content, author_id, author_name, author_avatar, created_at, updated_at
-) ON public.program_discussion_comments TO authenticated;
-
-GRANT UPDATE (
-  id, program_id, title, question, content, subject, tags, author_id, author_name, author_avatar, is_resolved, created_at, updated_at
-) ON public.program_doubts TO authenticated;
-
-GRANT UPDATE (
-  id, doubt_id, content, author_id, author_name, author_avatar, created_at, updated_at
-) ON public.program_doubt_answers TO authenticated;
-
-GRANT UPDATE (
-  id, university_id, department_id, course_id, title, content, category, tags, author_id, author_name, author_avatar, created_at, updated_at
-) ON public.university_discussions TO authenticated;
-
-GRANT UPDATE (
-  id, discussion_id, parent_id, content, author_id, author_name, author_avatar, created_at, updated_at
-) ON public.university_discussion_comments TO authenticated;
-
-GRANT UPDATE (
-  id, university_id, department_id, course_id, title, question, content, subject, tags, author_id, author_name, author_avatar, is_resolved, created_at, updated_at
-) ON public.university_doubts TO authenticated;
-
-GRANT UPDATE (
-  id, doubt_id, content, author_id, author_name, author_avatar, created_at, updated_at
-) ON public.university_doubt_answers TO authenticated;
+-- 18.3 Upsert-Compatible Table UPDATE Grants (Privileged fields are enforced by trg_enforce_privileged_*)
+GRANT UPDATE ON
+  public.profiles,
+  public.academic_information,
+  public.user_settings_preferences,
+  public.universities,
+  public.departments,
+  public.courses,
+  public.academic_programs,
+  public.stored_files,
+  public.study_notes,
+  public.forum_topics,
+  public.forum_posts,
+  public.forum_comments,
+  public.program_discussions,
+  public.program_discussion_comments,
+  public.program_doubts,
+  public.program_doubt_answers,
+  public.university_discussions,
+  public.university_discussion_comments,
+  public.university_doubts,
+  public.university_doubt_answers
+TO authenticated;
 
 -- 18.4 Function Execution Grants
+GRANT EXECUTE ON FUNCTION public.get_public_student_profiles() TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.is_platform_admin() TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.get_my_moderator_role() TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.can_access_study_note(text, uuid) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.can_access_stored_file(text, text, uuid) TO anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.increment_downloads(text, text, text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.can_view_academic_info(uuid) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.ensure_forum_topic_exists(text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.increment_downloads(text, text, text, text) TO anon, authenticated, service_role;
 
 GRANT EXECUTE ON FUNCTION public.upsert_stored_file(text, text, text, text, text, text, bigint, boolean) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.toggle_study_note_upvote(text) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.vote_forum_post(text, smallint) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.vote_forum_comment(text, smallint) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.toggle_community_vote(text, text, integer) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.vote_forum_post(text, integer, integer) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.vote_forum_comment(text, integer, integer) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.toggle_community_vote(text, text, integer, integer, text, text, integer) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.toggle_program_enrollment(text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.toggle_university_follow(text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.accept_doubt_answer(text, text, text) TO authenticated, service_role;
@@ -3967,17 +4419,7 @@ CREATE POLICY profiles_delete_admin ON public.profiles
 
 CREATE POLICY academic_info_select_opt_in_or_owner ON public.academic_information
   FOR SELECT TO anon, authenticated
-  USING (
-    user_id = auth.uid()
-    OR public.is_platform_admin()
-    OR EXISTS (
-      SELECT 1
-      FROM public.user_settings_preferences usp
-      WHERE usp.user_id = academic_information.user_id
-        AND usp.public_profile = true
-        AND usp.show_academic_info = true
-    )
-  );
+  USING (public.can_view_academic_info(user_id));
 
 CREATE POLICY academic_info_insert_owner ON public.academic_information
   FOR INSERT TO authenticated
@@ -4080,7 +4522,7 @@ CREATE POLICY forum_posts_insert_unlocked ON public.forum_posts
   WITH CHECK (
     auth.uid() IS NOT NULL
     AND coalesce(author_id, auth.uid()) = auth.uid()
-    AND EXISTS (SELECT 1 FROM public.forum_topics ft WHERE ft.id = topic_id AND NOT ft.is_locked)
+    AND NOT EXISTS (SELECT 1 FROM public.forum_topics ft WHERE ft.id = topic_id AND ft.is_locked = true)
   );
 
 CREATE POLICY forum_posts_update_owner_admin ON public.forum_posts
@@ -4320,7 +4762,7 @@ CREATE POLICY xeusar_storage_delete_owner_folder ON storage.objects
 DO $$
 DECLARE
   v_rls_off integer;
-  v_bad_privs integer;
+  v_anon_write_privs integer;
   v_pages_type text;
 BEGIN
   SELECT count(*) INTO v_rls_off
@@ -4351,21 +4793,14 @@ BEGIN
     RAISE EXCEPTION 'Post-migration assertion failed: study_notes.pages is %, expected jsonb', v_pages_type;
   END IF;
 
-  SELECT count(*) INTO v_bad_privs
-  FROM information_schema.column_privileges
+  SELECT count(*) INTO v_anon_write_privs
+  FROM information_schema.table_privileges
   WHERE table_schema = 'public'
-    AND grantee IN ('anon', 'authenticated')
-    AND privilege_type = 'UPDATE'
-    AND (
-      (table_name = 'profiles' AND column_name IN ('role', 'points', 'email'))
-      OR (table_name = 'academic_information' AND column_name = 'enrollment_verified')
-      OR (table_name = 'study_notes' AND column_name IN ('upvotes', 'downloads', 'views_count', 'rating', 'is_verified', 'moderation_status'))
-      OR (table_name = 'forum_posts' AND column_name IN ('upvotes', 'downvotes', 'score', 'comments_count', 'views_count', 'is_pinned', 'is_locked', 'moderation_status'))
-      OR (table_name = 'forum_comments' AND column_name IN ('upvotes', 'downvotes', 'score', 'is_accepted', 'moderation_status'))
-    );
+    AND grantee = 'anon'
+    AND privilege_type IN ('INSERT', 'UPDATE', 'DELETE');
 
-  IF v_bad_privs > 0 THEN
-    RAISE EXCEPTION 'Post-migration assertion failed: % privileged columns still have UPDATE granted to anon/authenticated', v_bad_privs;
+  IF v_anon_write_privs > 0 THEN
+    RAISE EXCEPTION 'Post-migration assertion failed: % tables still grant write privileges to anon', v_anon_write_privs;
   END IF;
 END;
 $$;

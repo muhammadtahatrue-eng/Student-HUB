@@ -599,7 +599,17 @@ function mapRowToForumPost(
   isBookmarked = false
 ): ForumPost {
   const meta = decodeForumPostMetaFromRow(row);
-  const topicObj = FORUM_TOPICS.find(t => t.id === row.topic_id) || FORUM_TOPICS[9];
+  const tagTopicId =
+    Array.isArray(row?.tags) &&
+    typeof row.tags[0] === 'string' &&
+    FORUM_TOPICS.some(t => t.id === row.tags[0])
+      ? (row.tags[0] as ForumTopicId)
+      : undefined;
+  const resolvedTopicId: ForumTopicId =
+    FORUM_TOPICS.some(t => t.id === row.topic_id)
+      ? (row.topic_id as ForumTopicId)
+      : tagTopicId || 'general-discussion';
+  const topicObj = FORUM_TOPICS.find(t => t.id === resolvedTopicId) || FORUM_TOPICS[9];
   const upvotes = Number(row.upvotes ?? row.upvotes_count ?? 0);
   const downvotes = Number(row.downvotes ?? row.downvotes_count ?? 0);
   const rawStatus = row.moderation_status || row.status || 'published';
@@ -611,7 +621,7 @@ function mapRowToForumPost(
     title: String(row.title || ''),
     body: String(row.content ?? row.body ?? ''),
     postType: (row.post_type || meta.postType || 'Discussion') as ForumPostType,
-    topicId: (row.topic_id as ForumTopicId) || 'general-discussion',
+    topicId: resolvedTopicId,
     topicName: row.topic_name || meta.topicName || topicObj.name,
     authorId: String(row.author_id || ''),
     authorName: String(row.author_name || 'Student Scholar'),
@@ -764,38 +774,52 @@ export async function fetchForumPosts(
           });
         });
 
-        // Auto-push any unsynced local posts belonging to current authenticated user
+        // Auto-push any local posts belonging to current authenticated user that are missing from Supabase
+        const isUuidUser = Boolean(
+          currentUserId &&
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(currentUserId)
+        );
         for (const p of localPosts) {
           if (p.status === 'removed' || mergedById.has(p.id)) continue;
-          if (p.isUnsynced && currentUserId && p.authorId === currentUserId) {
+          const canPush = Boolean(
+            isUuidUser &&
+              currentUserId &&
+              (!p.authorId || p.authorId === currentUserId || p.isUnsynced)
+          );
+          if (canPush && currentUserId) {
             try {
-              const { error: pushErr } = await sb.from('forum_posts').upsert(
-                [
-                  {
-                    id: p.id,
-                    topic_id: p.topicId,
-                    title: p.title,
-                    content: p.body,
-                    author_id: p.authorId,
-                    author_name: p.authorName,
-                    author_username: p.authorUsername,
-                    author_avatar: p.authorAvatar || null,
-                    author_university: p.authorUniversity || '',
-                    tags: encodeForumPostMetaTags(p),
-                    upvotes: p.upvotesCount || 1,
-                    downvotes: p.downvotesCount || 0,
-                    comment_count: p.commentsCount || 0,
-                    is_resolved: Boolean(p.acceptedCommentId),
-                    moderation_status: 'active'
-                  }
-                ],
-                { onConflict: 'id' }
-              );
+              const postPayload = {
+                id: p.id,
+                topic_id: p.topicId,
+                title: p.title,
+                content: p.body,
+                author_id: currentUserId,
+                author_name: p.authorName,
+                author_username: p.authorUsername,
+                author_avatar: p.authorAvatar || '',
+                tags: encodeForumPostMetaTags(p),
+                is_resolved: Boolean(p.acceptedCommentId)
+              };
+              let { error: pushErr } = await sb.from('forum_posts').insert(postPayload);
+              if (pushErr && (pushErr.code === '23503' || pushErr.code === '42501')) {
+                const retryTopic = await sb.from('forum_posts').insert({
+                  ...postPayload,
+                  topic_id: 'general'
+                });
+                pushErr = retryTopic.error;
+              }
+              if (pushErr && pushErr.code === '23505') {
+                pushErr = null;
+              }
               if (!pushErr) {
+                await sb
+                  .rpc('vote_forum_post', { p_post_id: p.id, p_vote_type: 1 })
+                  .then(() => {}, () => {});
                 const vKey = `${currentUserId}::post::${p.id}`;
                 const uv = (voteMap[vKey] || 1) as -1 | 0 | 1;
                 mergedById.set(p.id, {
                   ...p,
+                  authorId: currentUserId,
                   isUnsynced: false,
                   syncError: undefined,
                   userVote: uv,
@@ -806,6 +830,38 @@ export async function fetchForumPosts(
             } catch {
               // Ignore background push error
             }
+          }
+          // Preserve unpushed local post in local state until authenticated sync completes
+          const vKey = currentUserId ? `${currentUserId}::post::${p.id}` : '';
+          const uv = (vKey ? voteMap[vKey] || 0 : 0) as -1 | 0 | 1;
+          mergedById.set(p.id, {
+            ...p,
+            isUnsynced: true,
+            userVote: uv,
+            isBookmarked: userBookmarks.has(p.id)
+          });
+        }
+
+        // Also auto-push any local comments belonging to current authenticated user
+        if (isUuidUser && currentUserId && localComments.length > 0) {
+          for (const c of localComments) {
+            if (!c.isUnsynced && c.authorId !== currentUserId) continue;
+            if (!mergedById.has(c.postId)) continue;
+            try {
+              await sb
+                .from('forum_comments')
+                .insert({
+                  id: c.id,
+                  post_id: c.postId,
+                  parent_id: c.parentCommentId || null,
+                  content: c.body,
+                  author_id: currentUserId,
+                  author_name: c.authorName,
+                  author_username: c.authorUsername,
+                  author_avatar: c.authorAvatar || ''
+                })
+                .then(() => {}, () => {});
+            } catch {}
           }
         }
 
@@ -982,14 +1038,9 @@ export async function createForumPost(params: {
         author_id: newPost.authorId,
         author_name: newPost.authorName,
         author_username: newPost.authorUsername,
-        author_avatar: newPost.authorAvatar || null,
-        author_university: newPost.authorUniversity || '',
+        author_avatar: newPost.authorAvatar || '',
         tags: encodeForumPostMetaTags(newPost),
-        upvotes: 1,
-        downvotes: 0,
-        comment_count: 0,
-        is_resolved: false,
-        moderation_status: 'active'
+        is_resolved: false
       };
 
       let { data, error } = await sb
@@ -998,23 +1049,20 @@ export async function createForumPost(params: {
         .select('*')
         .single();
 
-      // If forum_topics isn't seeded yet (FK 23503), seed FORUM_TOPICS and retry
-      if (error && error.code === '23503') {
-        await sb
-          .from('forum_topics')
-          .upsert(
-            FORUM_TOPICS.map(t => ({
-              id: t.id,
-              name: t.name,
-              slug: t.slug,
-              description: t.description
-            })),
-            { onConflict: 'id' }
-          )
-          .then(() => {}, () => {});
-        const retryRes = await sb.from('forum_posts').insert(insertPayload).select('*').single();
-        data = retryRes.data;
-        error = retryRes.error;
+      // If topic_id FK or RLS check fails because topic isn't seeded, fall back to 'general' topic_id while preserving real topicId in tags
+      if (error && (error.code === '23503' || error.code === '42501')) {
+        const fallbackRes = await sb
+          .from('forum_posts')
+          .insert({
+            ...insertPayload,
+            topic_id: 'general'
+          })
+          .select('*')
+          .single();
+        if (!fallbackRes.error) {
+          data = fallbackRes.data;
+          error = null;
+        }
       }
 
       if (error) {
@@ -1025,7 +1073,9 @@ export async function createForumPost(params: {
         syncWarning = classified.userMessage;
       } else if (data) {
         syncedToDb = true;
-        await sb.rpc('vote_forum_post', { p_post_id: postId, p_vote: 1 }).then(() => {}, () => {});
+        await sb
+          .rpc('vote_forum_post', { p_post_id: postId, p_vote_type: 1 })
+          .then(() => {}, () => {});
       }
     } catch (err: any) {
       syncWarning = err?.message || 'Could not persist forum post to Supabase.';
@@ -1228,6 +1278,42 @@ export async function fetchForumComments(
           merged.set(cid, mapRowToForumComment(row, vKey ? voteMap[vKey] || 0 : 0));
         });
 
+        const isUuidUser = Boolean(
+          currentUserId &&
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(currentUserId)
+        );
+        for (const lc of localComments) {
+          if (merged.has(lc.id)) continue;
+          if (isUuidUser && currentUserId && (!lc.authorId || lc.authorId === currentUserId)) {
+            try {
+              const { error: pushErr } = await sb.from('forum_comments').insert({
+                id: lc.id,
+                post_id: lc.postId,
+                parent_id: lc.parentCommentId || null,
+                content: lc.body,
+                author_id: currentUserId,
+                author_name: lc.authorName,
+                author_username: lc.authorUsername,
+                author_avatar: lc.authorAvatar || ''
+              });
+              if (!pushErr || pushErr.code === '23505') {
+                const vKey = `${currentUserId}::comment::${lc.id}`;
+                merged.set(lc.id, {
+                  ...lc,
+                  authorId: currentUserId,
+                  isUnsynced: false,
+                  userVote: (voteMap[vKey] || 1) as -1 | 0 | 1
+                });
+                continue;
+              }
+            } catch {}
+          }
+          merged.set(lc.id, {
+            ...lc,
+            isUnsynced: true
+          });
+        }
+
         const all = getStoredComments().filter(c => c.postId !== postId);
         const postList = Array.from(merged.values());
         saveStoredComments([...all, ...postList]);
@@ -1339,11 +1425,7 @@ export async function createForumComment(params: {
         author_id: newComment.authorId,
         author_name: newComment.authorName,
         author_username: newComment.authorUsername,
-        author_avatar: newComment.authorAvatar || null,
-        upvotes: 1,
-        downvotes: 0,
-        is_accepted_answer: false,
-        moderation_status: 'active'
+        author_avatar: newComment.authorAvatar || ''
       });
 
       if (error) {
@@ -1355,7 +1437,7 @@ export async function createForumComment(params: {
       } else {
         syncedToDb = true;
         await sb
-          .rpc('vote_forum_comment', { p_comment_id: commentId, p_vote: 1 })
+          .rpc('vote_forum_comment', { p_comment_id: commentId, p_vote_type: 1 })
           .then(() => {}, () => {});
       }
     } catch (err: any) {
@@ -1578,19 +1660,6 @@ export async function toggleAcceptedForumAnswer(params: {
           return { acceptedCommentId: post.acceptedCommentId || null, error: classified.userMessage };
         }
       }
-      await sb
-        .from('forum_comments')
-        .update({ is_accepted_answer: false })
-        .eq('post_id', params.postId)
-        .then(() => {
-          if (nextAcceptedId) {
-            return sb
-              .from('forum_comments')
-              .update({ is_accepted_answer: true })
-              .eq('id', nextAcceptedId)
-              .eq('post_id', params.postId);
-          }
-        }, () => {});
     } catch {}
   }
 
@@ -1699,7 +1768,7 @@ export async function voteOnForumTarget(params: {
       if (params.targetType === 'post') {
         const { error: rpcErr } = await sb.rpc('vote_forum_post', {
           p_post_id: params.targetId,
-          p_vote: nextVote
+          p_vote_type: nextVote
         });
         if (rpcErr) {
           if (nextVote === 0) {
@@ -1722,7 +1791,7 @@ export async function voteOnForumTarget(params: {
       } else {
         const { error: rpcErr } = await sb.rpc('vote_forum_comment', {
           p_comment_id: params.targetId,
-          p_vote: nextVote
+          p_vote_type: nextVote
         });
         if (rpcErr) {
           if (nextVote === 0) {

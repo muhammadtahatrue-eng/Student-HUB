@@ -467,37 +467,48 @@ export async function ensureProgramExistsInSupabase(
     typeof programOrId === 'string'
       ? getProgramById(programOrId) || findProgramByNameOrFuzzy(programOrId)
       : programOrId;
-  if (!prog || !prog.id) return false;
+  const rawId = typeof programOrId === 'string' ? programOrId.trim() : prog?.id?.trim();
+  if (!rawId) return false;
 
   try {
     const { data: existing } = await supabaseClient
       .from('academic_programs')
       .select('id')
-      .eq('id', prog.id)
+      .eq('id', rawId)
       .maybeSingle();
     if (existing?.id) return true;
 
     const cleanUid = isUuidString(userId) ? userId!.trim() : undefined;
+    const safeTitle =
+      prog?.name && prog.name.trim().length >= 2 ? prog.name.trim() : `Program (${rawId})`;
     const payload: Record<string, any> = {
-      id: prog.id,
-      title: prog.name,
-      name: prog.name,
-      code: prog.shortCode || 'PROG',
-      category: prog.discipline || 'General',
-      level: prog.degreeTier || 'Undergraduate',
-      duration: `${prog.durationYears || 4} Years`,
-      description: prog.description || '',
-      subjects: Array.isArray(prog.semesters) ? prog.semesters : [],
+      id: rawId,
+      title: safeTitle,
+      name: safeTitle,
+      code: prog?.shortCode || 'PROG',
+      category: prog?.discipline || 'General',
+      level: prog?.degreeTier || 'Undergraduate',
+      duration: `${prog?.durationYears || 4} Years`,
+      description: prog?.description || '',
+      subjects: Array.isArray(prog?.semesters) ? prog!.semesters : [],
       access_scope: 'public'
     };
     if (cleanUid) {
       payload.created_by = cleanUid;
     }
 
-    const { error } = await supabaseClient
+    const { error } = await supabaseClient.from('academic_programs').insert([payload]);
+    if (!error || error.code === '23505') {
+      return true;
+    }
+
+    // Re-check in case a trigger or concurrent request created it
+    const { data: verifyRow } = await supabaseClient
       .from('academic_programs')
-      .upsert([payload], { onConflict: 'id', ignoreDuplicates: true });
-    return !error;
+      .select('id')
+      .eq('id', rawId)
+      .maybeSingle();
+    return Boolean(verifyRow?.id);
   } catch {
     return false;
   }
@@ -692,7 +703,7 @@ export function createProgramDiscussion(params: {
         await sb.rpc('toggle_community_vote', {
           p_item_type: 'program_discussion',
           p_item_id: newPost.id,
-          p_vote: 1
+          p_vote_type: 1
         });
       }
     })().catch(() => {});
@@ -730,7 +741,7 @@ export function toggleUpvoteProgramDiscussion(postId: string): { upvotesCount: n
       sb.rpc('toggle_community_vote', {
         p_item_type: 'program_discussion',
         p_item_id: postId,
-        p_vote: 1
+        p_vote_type: 1
       }).then(() => {}, () => {});
     }
 
@@ -875,7 +886,7 @@ export function createProgramDoubt(params: {
         await sb.rpc('toggle_community_vote', {
           p_item_type: 'program_doubt',
           p_item_id: newQuestion.id,
-          p_vote: 1
+          p_vote_type: 1
         });
       }
     })().catch(() => {});
@@ -913,7 +924,7 @@ export function toggleUpvoteProgramDoubt(doubtId: string): { upvotesCount: numbe
       sb.rpc('toggle_community_vote', {
         p_item_type: 'program_doubt',
         p_item_id: doubtId,
-        p_vote: 1
+        p_vote_type: 1
       }).then(() => {}, () => {});
     }
 
@@ -1032,15 +1043,24 @@ export async function syncProgramsFromSupabase(
   if (!sb) return;
 
   try {
+    const activeUser = getActiveUserFromStorage();
+    const activeUserId = activeUser?.id;
+    const existingCustomProgs = getStoredSystemPrograms();
+
     // 1. Authoritative custom programs from canonical academic_programs table
     const customById = new Map<string, AcademicProgram>();
+    existingCustomProgs.forEach(p => {
+      if (p?.id) customById.set(p.id, p);
+    });
     const dbProgCounts: Record<string, number> = {};
+    const remoteProgIds = new Set<string>();
 
     try {
       const { data: dbProgs, error: progErr } = await sb.from('academic_programs').select('*').limit(300);
       if (!progErr && Array.isArray(dbProgs)) {
         for (const row of dbProgs) {
           if (!row?.id) continue;
+          remoteProgIds.add(row.id);
           const enrolledCount = Number(row.enrolled_count ?? 0);
           if (enrolledCount > 0) {
             dbProgCounts[row.id] = enrolledCount;
@@ -1073,10 +1093,19 @@ export async function syncProgramsFromSupabase(
           }
         }
         saveStoredSystemPrograms(Array.from(customById.values()));
+
+        // Backfill any locally created custom programs missing from Supabase
+        if (isUuidString(activeUserId)) {
+          for (const localProg of existingCustomProgs) {
+            if (localProg?.id && !remoteProgIds.has(localProg.id)) {
+              ensureProgramExistsInSupabase(sb, localProg, activeUserId).catch(() => {});
+            }
+          }
+        }
       }
     } catch {}
 
-    // 2. Compute authoritative cohort counts from live public_student_profiles + notes (replaces stale local counts)
+    // 2. Compute authoritative cohort counts from live public_student_profiles + notes
     const freshStudentMap: Record<string, string> = {};
     const countsByProgram: Record<string, Set<string>> = {};
 
@@ -1101,6 +1130,22 @@ export async function syncProgramsFromSupabase(
       }
     } catch {}
 
+    // Also include active user's program and ensure it exists in academic_programs
+    if (activeUser && !activeUser.isGuest && activeUser.id) {
+      const matchedActiveProg =
+        (activeUser.programId ? getProgramById(activeUser.programId) : undefined) ||
+        (activeUser.program ? findProgramByNameOrFuzzy(activeUser.program) : undefined) ||
+        (activeUser.majorOrField ? findProgramByNameOrFuzzy(activeUser.majorOrField) : undefined);
+      if (matchedActiveProg) {
+        freshStudentMap[activeUser.id] = matchedActiveProg.id;
+        if (!countsByProgram[matchedActiveProg.id]) countsByProgram[matchedActiveProg.id] = new Set();
+        countsByProgram[matchedActiveProg.id].add(activeUser.id);
+        if (isUuidString(activeUser.id) && !remoteProgIds.has(matchedActiveProg.id)) {
+          ensureProgramExistsInSupabase(sb, matchedActiveProg, activeUser.id).catch(() => {});
+        }
+      }
+    }
+
     const notesList =
       currentNotes ||
       (() => {
@@ -1113,7 +1158,7 @@ export async function syncProgramsFromSupabase(
       })();
 
     for (const note of notesList) {
-      if (note.id.startsWith('seed-') || note.isUnsynced) continue;
+      if (note.id.startsWith('seed-')) continue;
       const pids = new Set<string>();
       if (note.programId) pids.add(note.programId);
       if (Array.isArray(note.programIds)) note.programIds.forEach(p => p && pids.add(p));
@@ -1138,7 +1183,6 @@ export async function syncProgramsFromSupabase(
     saveProgramEnrollmentMap(freshEnrollmentCounts);
 
     // Hydrate user's persisted community votes if signed in
-    const activeUserId = getActiveUserFromStorage()?.id;
     const upvotedSet = new Set<string>();
     if (isUuidString(activeUserId)) {
       try {
@@ -1162,12 +1206,20 @@ export async function syncProgramsFromSupabase(
       } catch {}
     }
 
-    // 3. Authoritative Program Discussions & Comments from canonical tables
+    // 3. Authoritative Program Discussions & Comments from canonical tables + Local Backfill
+    let localStoredDiscs: ProgramDiscussionPost[] = [];
+    try {
+      const rawLocalDiscs = localStorage.getItem(STORAGE_KEY_DISCUSSIONS);
+      if (rawLocalDiscs) localStoredDiscs = JSON.parse(rawLocalDiscs);
+    } catch {}
+    const seedDiscIds = new Set(INITIAL_PROGRAM_DISCUSSIONS.map(d => d.id));
+
     const discById = new Map<string, ProgramDiscussionPost>();
     INITIAL_PROGRAM_DISCUSSIONS.forEach(d =>
       discById.set(d.id, { ...d, comments: [...(d.comments || [])] })
     );
 
+    const remoteDiscIds = new Set<string>();
     try {
       const { data: dbDiscs, error: discErr } = await sb
         .from('program_discussions')
@@ -1177,6 +1229,7 @@ export async function syncProgramsFromSupabase(
       if (!discErr && Array.isArray(dbDiscs)) {
         for (const row of dbDiscs) {
           if (row?.id && row.moderation_status !== 'rejected' && row.moderation_status !== 'archived') {
+            remoteDiscIds.add(row.id);
             const existing = discById.get(row.id);
             const rowTags: string[] = Array.isArray(row.tags) ? row.tags : [];
             const semTagFromTags = rowTags.find(t => t.startsWith('sem:'))?.slice(4);
@@ -1209,6 +1262,7 @@ export async function syncProgramsFromSupabase(
     } catch {}
 
     const allComments: ProgramDiscussionComment[] = [];
+    const remoteCommentIds = new Set<string>();
     try {
       const { data: dbComments } = await sb
         .from('program_discussion_comments')
@@ -1219,6 +1273,7 @@ export async function syncProgramsFromSupabase(
         for (const row of dbComments) {
           const parentDiscId = row?.discussion_id || row?.post_id;
           if (row?.id && parentDiscId && row.moderation_status !== 'rejected') {
+            remoteCommentIds.add(row.id);
             allComments.push({
               id: row.id,
               postId: parentDiscId,
@@ -1237,6 +1292,63 @@ export async function syncProgramsFromSupabase(
       }
     } catch {}
 
+    // Preserve and backfill any non-seed local discussions & comments missing from Supabase
+    for (const localDisc of localStoredDiscs) {
+      if (!localDisc?.id) continue;
+      if (!seedDiscIds.has(localDisc.id) && !remoteDiscIds.has(localDisc.id)) {
+        discById.set(localDisc.id, { ...localDisc, comments: [...(localDisc.comments || [])] });
+        if (isUuidString(activeUserId)) {
+          (async () => {
+            await ensureProgramExistsInSupabase(sb, localDisc.programId, activeUserId);
+            const tags = [
+              localDisc.semesterTag ? `sem:${localDisc.semesterTag}` : '',
+              localDisc.courseTag ? `course:${localDisc.courseTag}` : '',
+              localDisc.authorProgram ? `prog:${localDisc.authorProgram}` : '',
+              localDisc.authorDegreeTier ? `tier:${localDisc.authorDegreeTier}` : ''
+            ].filter(Boolean);
+            await sb.from('program_discussions').insert([
+              {
+                id: localDisc.id,
+                program_id: localDisc.programId,
+                title: localDisc.title,
+                content: localDisc.content,
+                category: localDisc.category || 'Course Advice',
+                tags,
+                author_id: isUuidString(localDisc.authorId) ? localDisc.authorId : activeUserId,
+                author_name: localDisc.authorName || 'Student Peer',
+                author_avatar: localDisc.authorAvatar || ''
+              }
+            ]);
+          })().catch(() => {});
+        }
+      }
+      if (Array.isArray(localDisc.comments)) {
+        for (const lc of localDisc.comments) {
+          if (!lc?.id || remoteCommentIds.has(lc.id)) continue;
+          const isSeedComment = INITIAL_PROGRAM_DISCUSSIONS.some(sd =>
+            (sd.comments || []).some(sc => sc.id === lc.id)
+          );
+          if (!isSeedComment) {
+            allComments.push({ ...lc, postId: lc.postId || localDisc.id });
+            if (isUuidString(activeUserId)) {
+              sb.from('program_discussion_comments')
+                .insert([
+                  {
+                    id: lc.id,
+                    discussion_id: lc.postId || localDisc.id,
+                    author_id: isUuidString(lc.authorId) ? lc.authorId : activeUserId,
+                    author_name: lc.authorName || 'Student Peer',
+                    author_avatar: lc.authorAvatar || '',
+                    content: lc.content
+                  }
+                ])
+                .then(() => {}, () => {});
+            }
+          }
+        }
+      }
+    }
+
     for (const c of allComments) {
       const parent = discById.get(c.postId);
       if (parent) {
@@ -1253,12 +1365,20 @@ export async function syncProgramsFromSupabase(
     );
     localStorage.setItem(STORAGE_KEY_DISCUSSIONS, JSON.stringify(mergedDiscs));
 
-    // 4. Authoritative Program Doubts & Answers from canonical tables
+    // 4. Authoritative Program Doubts & Answers from canonical tables + Local Backfill
+    let localStoredDoubts: ProgramDoubtQuestion[] = [];
+    try {
+      const rawLocalDoubts = localStorage.getItem(STORAGE_KEY_DOUBTS);
+      if (rawLocalDoubts) localStoredDoubts = JSON.parse(rawLocalDoubts);
+    } catch {}
+    const seedDoubtIds = new Set(INITIAL_PROGRAM_DOUBTS.map(q => q.id));
+
     const doubtById = new Map<string, ProgramDoubtQuestion>();
     INITIAL_PROGRAM_DOUBTS.forEach(q =>
       doubtById.set(q.id, { ...q, answers: [...(q.answers || [])] })
     );
 
+    const remoteDoubtIds = new Set<string>();
     try {
       const { data: dbDoubts, error: doubtErr } = await sb
         .from('program_doubts')
@@ -1268,6 +1388,7 @@ export async function syncProgramsFromSupabase(
       if (!doubtErr && Array.isArray(dbDoubts)) {
         for (const row of dbDoubts) {
           if (row?.id && row.moderation_status !== 'rejected' && row.moderation_status !== 'archived') {
+            remoteDoubtIds.add(row.id);
             const existing = doubtById.get(row.id);
             const isResolved = Boolean(row.is_resolved || row.status === 'answered' || row.accepted_answer_id);
             doubtById.set(row.id, {
@@ -1295,6 +1416,7 @@ export async function syncProgramsFromSupabase(
     } catch {}
 
     const allAnswers: ProgramDoubtAnswer[] = [];
+    const remoteAnswerIds = new Set<string>();
     try {
       const { data: dbAnswers } = await sb
         .from('program_doubt_answers')
@@ -1305,6 +1427,7 @@ export async function syncProgramsFromSupabase(
         for (const row of dbAnswers) {
           const parentDoubtId = row?.doubt_id || row?.question_id;
           if (row?.id && parentDoubtId && row.moderation_status !== 'rejected') {
+            remoteAnswerIds.add(row.id);
             allAnswers.push({
               id: row.id,
               questionId: parentDoubtId,
@@ -1323,6 +1446,59 @@ export async function syncProgramsFromSupabase(
         }
       }
     } catch {}
+
+    // Preserve and backfill any non-seed local doubts & answers missing from Supabase
+    for (const localDoubt of localStoredDoubts) {
+      if (!localDoubt?.id) continue;
+      if (!seedDoubtIds.has(localDoubt.id) && !remoteDoubtIds.has(localDoubt.id)) {
+        doubtById.set(localDoubt.id, { ...localDoubt, answers: [...(localDoubt.answers || [])] });
+        if (isUuidString(activeUserId)) {
+          (async () => {
+            await ensureProgramExistsInSupabase(sb, localDoubt.programId, activeUserId);
+            await sb.from('program_doubts').insert([
+              {
+                id: localDoubt.id,
+                program_id: localDoubt.programId,
+                title: localDoubt.title,
+                question: localDoubt.content,
+                content: localDoubt.content,
+                subject: localDoubt.courseCode || 'GEN',
+                tags: Array.isArray(localDoubt.tags) ? localDoubt.tags : [],
+                author_id: isUuidString(localDoubt.authorId) ? localDoubt.authorId : activeUserId,
+                author_name: localDoubt.authorName || 'Student Peer',
+                author_avatar: localDoubt.authorAvatar || '',
+                is_resolved: localDoubt.status === 'answered'
+              }
+            ]);
+          })().catch(() => {});
+        }
+      }
+      if (Array.isArray(localDoubt.answers)) {
+        for (const la of localDoubt.answers) {
+          if (!la?.id || remoteAnswerIds.has(la.id)) continue;
+          const isSeedAnswer = INITIAL_PROGRAM_DOUBTS.some(sq =>
+            (sq.answers || []).some(sa => sa.id === la.id)
+          );
+          if (!isSeedAnswer) {
+            allAnswers.push({ ...la, questionId: la.questionId || localDoubt.id });
+            if (isUuidString(activeUserId)) {
+              sb.from('program_doubt_answers')
+                .insert([
+                  {
+                    id: la.id,
+                    doubt_id: la.questionId || localDoubt.id,
+                    author_id: isUuidString(la.authorId) ? la.authorId : activeUserId,
+                    author_name: la.authorName || 'Student Peer',
+                    author_avatar: la.authorAvatar || '',
+                    content: la.content
+                  }
+                ])
+                .then(() => {}, () => {});
+            }
+          }
+        }
+      }
+    }
 
     for (const a of allAnswers) {
       const parent = doubtById.get(a.questionId);

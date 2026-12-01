@@ -82,15 +82,15 @@ export interface FilterState {
 
 export type EducationLevel = 'undergraduate' | 'bachelors' | 'masters' | 'phd';
 export type UndergraduateStage = 'high_school' | 'college';
-export type AcademicSemester = 'semester_1' | 'semester_2';
+export type AcademicSemester = string;
 
 export interface AcademicProfileInfo {
   educationLevel?: EducationLevel;
-  undergraduateStage?: UndergraduateStage; // 'high_school' | 'college' (Undergraduate only)
-  majorOrField?: string; // Major / Field of Study or Research Field
-  institution?: string; // Major University / Institution Name
-  academicYear?: string; // e.g. "Freshman (1st Year)", "Year 1", etc.
-  semester?: AcademicSemester; // 'semester_1' | 'semester_2'
+  undergraduateStage?: UndergraduateStage; // 'high_school' | 'college' (High School / College)
+  majorOrField?: string; // Major / Field of Study / Track or Stream
+  institution?: string; // School, College, or University Name
+  academicYear?: string; // e.g. "9th Grade", "Year 1", etc.
+  semester?: AcademicSemester; // e.g. "Semester 1".."Semester 8" or legacy "semester_1"
 }
 
 export interface UserSettingsData {

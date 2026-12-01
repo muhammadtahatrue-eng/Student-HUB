@@ -1934,7 +1934,13 @@ export default function App() {
           onUserUpdated={(updated) => setUser(updated)}
           onSetupCompleted={(completedUser) => {
             setUser(completedUser);
-            setCurrentTab('landing');
+            if (completedUser.programId) {
+              setSelectedProgramId(completedUser.programId);
+              setProgramSubTab('overview');
+              setCurrentTab('program');
+            } else {
+              setCurrentTab('landing');
+            }
             triggerToast('Profile setup completed! Welcome to Xeusar.');
           }}
           onSignOut={handleSignOut}
