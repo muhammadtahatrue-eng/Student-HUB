@@ -563,7 +563,26 @@ export async function syncNoteUpvoteToSupabase(
   }
 }
 
-export function incrementDownloadCountLocal(noteId: string): number {
+function getAnonymousDownloadSessionHash(): string {
+  const key = 'xeusar_anon_download_session_v1';
+  try {
+    const existing = localStorage.getItem(key);
+    if (existing && existing.length >= 8) return existing;
+    const generated =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(key, generated);
+    return generated;
+  } catch {
+    return 'xeusar-browser-session';
+  }
+}
+
+export function incrementDownloadCountLocal(
+  noteId: string,
+  skipRemoteSync: boolean = false
+): number {
   const notes = getLocalNotes();
   const noteIndex = notes.findIndex(n => n.id === noteId);
   let nextCount = 1;
@@ -573,9 +592,11 @@ export function incrementDownloadCountLocal(noteId: string): number {
     setLocalNotes(notes);
   }
 
-  const supabase = getSupabaseInstance();
-  if (supabase) {
-    syncNoteDownloadToSupabase(supabase, noteId, nextCount).catch(() => {});
+  if (!skipRemoteSync) {
+    const supabase = getSupabaseInstance();
+    if (supabase) {
+      syncNoteDownloadToSupabase(supabase, noteId, nextCount).catch(() => {});
+    }
   }
 
   return nextCount;
@@ -585,16 +606,137 @@ export async function syncNoteDownloadToSupabase(
   supabase: SupabaseClient | null,
   noteId: string,
   _nextCount: number
-): Promise<void> {
-  if (!supabase) return;
+): Promise<number | null> {
+  if (!supabase) return null;
+  const sessionHash = getAnonymousDownloadSessionHash();
   try {
-    const { error } = await supabase.rpc('increment_downloads', { p_note_id: noteId });
+    const { data, error } = await supabase.rpc('increment_downloads', {
+      p_note_id: noteId,
+      p_session_hash: sessionHash
+    });
+    if (!error && typeof data === 'number') {
+      return data;
+    }
     if (error) {
-      await supabase.rpc('increment_downloads', { note_id: noteId });
+      const retry = await supabase.rpc('increment_downloads', {
+        note_id: noteId,
+        p_session_hash: sessionHash
+      });
+      if (!retry.error && typeof retry.data === 'number') {
+        return retry.data;
+      }
     }
   } catch {
     // Ignore offline errors
   }
+  return null;
+}
+
+export interface GlobalPlatformMetrics {
+  registeredUsersCount: number;
+  uploadedMaterialsCount: number;
+  totalDownloadsCount: number;
+  isSynced: boolean;
+  updatedAt: number;
+}
+
+export async function fetchGlobalPlatformMetrics(
+  supabaseClient: SupabaseClient | null,
+  fallbackNotes: StudyNote[] = [],
+  currentUserId?: string
+): Promise<GlobalPlatformMetrics> {
+  const sharedFallbackNotes = fallbackNotes.filter(
+    n => !n.isUnsynced && !n.id.startsWith('seed-')
+  );
+  const fallbackMaterialsCount = sharedFallbackNotes.length;
+  const fallbackDownloadsCount = sharedFallbackNotes.reduce(
+    (sum, n) => sum + Math.max(0, Number(n.downloadsCount) || 0),
+    0
+  );
+  const fallbackUsersSet = new Set<string>();
+  sharedFallbackNotes.forEach(n => {
+    if (n.uploaderId) fallbackUsersSet.add(String(n.uploaderId));
+  });
+  if (currentUserId && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(currentUserId)) {
+    fallbackUsersSet.add(currentUserId);
+  }
+
+  if (!supabaseClient) {
+    return {
+      registeredUsersCount: fallbackUsersSet.size,
+      uploadedMaterialsCount: fallbackMaterialsCount,
+      totalDownloadsCount: fallbackDownloadsCount,
+      isSynced: false,
+      updatedAt: Date.now()
+    };
+  }
+
+  let registeredUsersCount: number | null = null;
+  let uploadedMaterialsCount: number | null = null;
+  let totalDownloadsCount: number | null = null;
+
+  await Promise.all([
+    (async () => {
+      try {
+        const { count, error } = await supabaseClient
+          .from('public_student_profiles')
+          .select('id', { count: 'exact', head: true });
+        if (!error && typeof count === 'number') {
+          registeredUsersCount = count;
+          return;
+        }
+        const { data: rpcRows, error: rpcErr } = await supabaseClient.rpc(
+          'get_public_student_profiles'
+        );
+        if (!rpcErr && Array.isArray(rpcRows)) {
+          registeredUsersCount = rpcRows.length;
+        }
+      } catch {
+        // Ignore transient failure and use fallback
+      }
+    })(),
+    (async () => {
+      try {
+        const { data: noteRows, error: notesErr } = await supabaseClient
+          .from('study_notes')
+          .select('id, downloads, moderation_status')
+          .limit(10000);
+        if (!notesErr && Array.isArray(noteRows)) {
+          const activeRows = noteRows.filter(
+            (r: any) =>
+              r &&
+              r.id &&
+              r.moderation_status !== 'removed' &&
+              r.moderation_status !== 'rejected'
+          );
+          uploadedMaterialsCount = activeRows.length;
+          totalDownloadsCount = activeRows.reduce(
+            (acc: number, r: any) => acc + Math.max(0, Number(r.downloads) || 0),
+            0
+          );
+        }
+      } catch {
+        // Ignore transient failure and use fallback
+      }
+    })()
+  ]);
+
+  const resolvedUsersCount =
+    registeredUsersCount !== null
+      ? currentUserId && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(currentUserId)
+        ? Math.max(1, registeredUsersCount)
+        : registeredUsersCount
+      : fallbackUsersSet.size;
+
+  return {
+    registeredUsersCount: resolvedUsersCount,
+    uploadedMaterialsCount:
+      uploadedMaterialsCount !== null ? uploadedMaterialsCount : fallbackMaterialsCount,
+    totalDownloadsCount:
+      totalDownloadsCount !== null ? totalDownloadsCount : fallbackDownloadsCount,
+    isSynced: registeredUsersCount !== null || uploadedMaterialsCount !== null,
+    updatedAt: Date.now()
+  };
 }
 
 export function addLocalNote(newNote: StudyNote): void {

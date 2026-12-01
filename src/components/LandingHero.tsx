@@ -17,10 +17,11 @@ import {
   CheckCircle2,
   Compass
 } from 'lucide-react';
-import { StudyNote, StudentUser, AcademicProgram } from '../types/index.ts';
+import { StudyNote, StudentUser } from '../types/index.ts';
 import { getAllPrograms, getAllProgramDiscussions } from '../lib/programStore.ts';
 import { MATERIAL_TYPE_LABELS } from '../data/seedData.ts';
 import { getNoteCourseCategory, getNoteCourseDisplay } from '../lib/resourceService.ts';
+import { GlobalPlatformMetrics } from '../lib/supabaseClient.ts';
 import { RaysOrigin } from './LightRays.tsx';
 
 import { InfoCenterSectionId } from '../data/legalAndInfoData.ts';
@@ -28,6 +29,7 @@ import { InfoCenterSectionId } from '../data/legalAndInfoData.ts';
 interface LandingHeroProps {
   notes?: StudyNote[];
   user?: StudentUser | null;
+  globalMetrics?: GlobalPlatformMetrics;
   onBrowseMaterials: () => void;
   onUploadNotes: () => void;
   onWatchDemo: () => void;
@@ -48,6 +50,7 @@ interface LandingHeroProps {
 export const LandingHero: React.FC<LandingHeroProps> = ({
   notes = [],
   user,
+  globalMetrics,
   onBrowseMaterials,
   onUploadNotes,
   onWatchDemo,
@@ -59,23 +62,35 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   onOpenInfoCenter,
 }) => {
   const showAdminSections = Boolean(onOpenExplorePrograms || onOpenProgram);
-  // Dynamically calculated platform metrics (zero hardcoded fallbacks)
+  // Real-time global platform metrics synced from Supabase across all devices
   const liveStats = useMemo(() => {
-    const allPrograms = getAllPrograms();
-    const totalStudents = allPrograms.reduce((acc, p) => acc + (p.activeStudents || 0), 0);
-    const totalDownloads = notes.reduce((acc, n) => acc + (n.downloadsCount || 0), 0);
-    const totalUpvotes = notes.reduce((acc, n) => acc + (n.upvotesCount || 0), 0);
-    const verifiedDocs = notes.length;
-    const activeProgramsCount = allPrograms.filter(p => (p.activeStudents || 0) > 0).length;
+    const sharedNotes = notes.filter(n => !n.isUnsynced && !n.id.startsWith('seed-'));
+    const fallbackUsers = new Set(sharedNotes.map(n => n.uploaderId).filter(Boolean));
+    if (user && !user.isGuest && user.emailConfirmed && user.id) {
+      fallbackUsers.add(user.id);
+    }
+
+    const totalRegisteredUsers = globalMetrics
+      ? globalMetrics.registeredUsersCount
+      : fallbackUsers.size;
+    const totalUploadedMaterials = globalMetrics
+      ? globalMetrics.uploadedMaterialsCount
+      : sharedNotes.length;
+    const totalDownloads = globalMetrics
+      ? globalMetrics.totalDownloadsCount
+      : sharedNotes.reduce((acc, n) => acc + (n.downloadsCount || 0), 0);
+
+    const activeProgramsCount = showAdminSections
+      ? getAllPrograms().filter(p => (p.activeStudents || 0) > 0).length
+      : 0;
 
     return {
-      activeStudents: totalStudents.toLocaleString(),
-      verifiedDocs: verifiedDocs.toLocaleString(),
+      registeredUsers: totalRegisteredUsers.toLocaleString(),
+      uploadedMaterials: totalUploadedMaterials.toLocaleString(),
       totalDownloads: totalDownloads.toLocaleString(),
-      academicPrograms: activeProgramsCount.toString(),
-      totalUpvotes: totalUpvotes.toLocaleString()
+      academicPrograms: activeProgramsCount.toLocaleString()
     };
-  }, [notes]);
+  }, [notes, user, globalMetrics, showAdminSections]);
 
   // Featured top trending study notes sorted by popularity
   const trendingNotes = useMemo(() => {
@@ -264,24 +279,50 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-10 text-center bg-white/[0.02]">
             <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs uppercase tracking-[0.2em] text-cyan-400 font-jetbrains mb-2">
               <BarChart3 className="w-3.5 h-3.5 shrink-0" />
-              <span>Platform Knowledge Activity</span>
+              <span>Real-Time Platform Metrics</span>
             </div>
             <p className="text-xs sm:text-sm text-white/60 max-w-lg mx-auto mb-8 sm:mb-10 leading-relaxed font-light">
-              Aggregated across accredited university institutions, active degree programs, and peer contributors.
+              Live global totals synced across all registered accounts, uploaded materials, and student downloads.
             </p>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
+            <div
+              className={`grid gap-3 sm:gap-6 ${
+                showAdminSections
+                  ? 'grid-cols-2 md:grid-cols-4'
+                  : 'grid-cols-1 sm:grid-cols-3'
+              }`}
+            >
               {[
-                { label: 'Active Students', value: liveStats.activeStudents, desc: 'Enrolled in programs' },
-                { label: 'Verified Documents', value: liveStats.verifiedDocs, desc: 'Notes, exams & slides' },
-                { label: 'Downloads Served', value: liveStats.totalDownloads, desc: 'Direct student downloads' },
-                { label: 'Academic Programs', value: liveStats.academicPrograms, desc: 'Unlocked degrees' },
+                {
+                  label: 'Registered Users',
+                  value: liveStats.registeredUsers,
+                  desc: 'Total registered accounts'
+                },
+                {
+                  label: 'Uploaded Materials',
+                  value: liveStats.uploadedMaterials,
+                  desc: 'Notes, exams & guides'
+                },
+                {
+                  label: 'Total Downloads',
+                  value: liveStats.totalDownloads,
+                  desc: 'Global student downloads'
+                },
+                ...(showAdminSections
+                  ? [
+                      {
+                        label: 'Academic Programs',
+                        value: liveStats.academicPrograms,
+                        desc: 'Unlocked degrees'
+                      }
+                    ]
+                  : [])
               ].map((metric) => (
                 <div
                   key={metric.label}
                   className="p-4 sm:p-6 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 transition-colors"
                 >
-                  <div className="text-2xl sm:text-4xl font-black font-jetbrains text-cyan-300 mb-1">
+                  <div className="text-2xl sm:text-4xl font-black font-jetbrains text-cyan-300 mb-1 tabular-nums">
                     {metric.value}
                   </div>
                   <div className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider font-jetbrains">

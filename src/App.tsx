@@ -17,6 +17,8 @@ import {
   getSavedSupabaseConfig,
   getSupabaseInstance,
   fetchAllNotes,
+  fetchGlobalPlatformMetrics,
+  GlobalPlatformMetrics,
   toggleUpvoteLocal,
   syncNoteUpvoteToSupabase,
   incrementDownloadCountLocal,
@@ -654,10 +656,21 @@ export default function App() {
     return () => window.removeEventListener('click', handleCursorClick);
   }, [isFlareLocked, rayColor, rayOrigin, rayBrightness, user]);
 
-  // Notes data state
+  // Notes & Global Platform Metrics state
   const [notes, setNotes] = useState<StudyNote[]>([]);
+  const [globalMetrics, setGlobalMetrics] = useState<GlobalPlatformMetrics>({
+    registeredUsersCount: 0,
+    uploadedMaterialsCount: 0,
+    totalDownloadsCount: 0,
+    isSynced: false,
+    updatedAt: 0
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const notesRef = useRef<StudyNote[]>(notes);
+  notesRef.current = notes;
+  const userRef = useRef<StudentUser | null>(user);
+  userRef.current = user;
 
   // Filters state
   const [filters, setFilters] = useState<FilterState>({
@@ -677,18 +690,76 @@ export default function App() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Refresh notes, programs, and universities whenever the authenticated user changes
+  const refreshGlobalMetrics = async (overrideNotes?: StudyNote[]) => {
+    const supabase = supabaseConfig.isConnected
+      ? getSupabaseInstance(supabaseConfig)
+      : null;
+    const latestMetrics = await fetchGlobalPlatformMetrics(
+      supabase,
+      overrideNotes ?? notesRef.current,
+      userRef.current?.id
+    );
+    setGlobalMetrics(latestMetrics);
+  };
+
+  // Refresh notes, global metrics, programs, and universities whenever the authenticated user changes
   useEffect(() => {
     const supabase = getSupabaseInstance(supabaseConfig);
-    if (!supabase || !supabaseConfig.isConnected) return;
+    if (!supabase || !supabaseConfig.isConnected) {
+      refreshGlobalMetrics().catch(() => {});
+      return;
+    }
     fetchAllNotes(supabase, user?.id)
       .then((res) => {
         setNotes(res.notes);
+        refreshGlobalMetrics(res.notes).catch(() => {});
         syncProgramsFromSupabase(supabase, res.notes).catch(() => {});
         syncUniversitiesFromSupabase(supabase, res.notes).catch(() => {});
       })
-      .catch(() => {});
+      .catch(() => {
+        refreshGlobalMetrics().catch(() => {});
+      });
   }, [user?.id, supabaseConfig.isConnected]);
+
+  // Keep Home page global metrics updating in real time across devices via focus + periodic polling
+  useEffect(() => {
+    const supabase = supabaseConfig.isConnected
+      ? getSupabaseInstance(supabaseConfig)
+      : null;
+    if (!supabase || !isValidHttpUrl(supabaseConfig.url)) return;
+
+    const handleVisibilityOrFocus = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      refreshGlobalMetrics().catch(() => {});
+      if (currentTab === 'landing') {
+        fetchAllNotes(supabase, userRef.current?.id)
+          .then((res) => {
+            setNotes(res.notes);
+            refreshGlobalMetrics(res.notes).catch(() => {});
+          })
+          .catch(() => {});
+      }
+    };
+
+    if (currentTab === 'landing') {
+      refreshGlobalMetrics().catch(() => {});
+    }
+
+    const intervalMs = currentTab === 'landing' ? 8000 : 20000;
+    const intervalId = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      refreshGlobalMetrics().catch(() => {});
+    }, intervalMs);
+
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, [currentTab, supabaseConfig.isConnected, supabaseConfig.url, supabaseConfig.anonKey]);
 
   // Safe data loader & Supabase Auth / Email Verification Callback Handler
   useEffect(() => {
@@ -716,9 +787,10 @@ export default function App() {
     async function loadData() {
       setIsLoading(true);
       const supabase = getSupabaseInstance(supabaseConfig);
-      const result = await fetchAllNotes(supabase, user?.id);
+      const result = await fetchAllNotes(supabase, userRef.current?.id);
       setNotes(result.notes);
       setIsLoading(false);
+      refreshGlobalMetrics(result.notes).catch(() => {});
       syncProgramsFromSupabase(supabase, result.notes).catch(() => {});
       syncUniversitiesFromSupabase(supabase, result.notes).catch(() => {});
     }
@@ -748,6 +820,20 @@ export default function App() {
             { event: '*', schema: 'public', table: 'study_note_upvotes' },
             () => {
               loadData();
+            }
+          )
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'profiles' },
+            () => {
+              refreshGlobalMetrics().catch(() => {});
+            }
+          )
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'academic_information' },
+            () => {
+              refreshGlobalMetrics().catch(() => {});
             }
           )
           .on(
@@ -1441,12 +1527,26 @@ export default function App() {
   };
 
   const handleDownloadNote = async (note: StudyNote) => {
-    const nextDownloads = incrementDownloadCountLocal(note.id);
+    const nextDownloads = incrementDownloadCountLocal(note.id, true);
     const supabase = getSupabaseInstance(supabaseConfig);
-    syncNoteDownloadToSupabase(supabase, note.id, nextDownloads).catch(() => {});
     setNotes(prev =>
       prev.map(n => (n.id === note.id ? { ...n, downloadsCount: n.downloadsCount + 1 } : n))
     );
+    setGlobalMetrics(prev => ({
+      ...prev,
+      totalDownloadsCount: prev.totalDownloadsCount + 1
+    }));
+
+    syncNoteDownloadToSupabase(supabase, note.id, nextDownloads)
+      .then((serverCount) => {
+        if (typeof serverCount === 'number') {
+          setNotes(prev =>
+            prev.map(n => (n.id === note.id ? { ...n, downloadsCount: serverCount } : n))
+          );
+        }
+        refreshGlobalMetrics().catch(() => {});
+      })
+      .catch(() => {});
 
     const { blobUrl } = await resolveViewablePdfForNote(note);
     const cleanDownloadName =
@@ -1487,10 +1587,12 @@ export default function App() {
   };
 
   const handleUploadSuccess = (newNote: StudyNote, options?: { openPreview?: boolean }) => {
-    setNotes(prev => [newNote, ...prev.filter(n => n.id !== newNote.id)]);
+    const nextNotes = [newNote, ...notes.filter(n => n.id !== newNote.id)];
+    setNotes(nextNotes);
     const supabase = getSupabaseInstance(supabaseConfig);
-    syncProgramsFromSupabase(supabase, [newNote, ...notes.filter(n => n.id !== newNote.id)]).catch(() => {});
-    syncUniversitiesFromSupabase(supabase, [newNote, ...notes.filter(n => n.id !== newNote.id)]).catch(() => {});
+    refreshGlobalMetrics(nextNotes).catch(() => {});
+    syncProgramsFromSupabase(supabase, nextNotes).catch(() => {});
+    syncUniversitiesFromSupabase(supabase, nextNotes).catch(() => {});
     if (newNote.isUnsynced) {
       triggerToast(
         newNote.syncError ||
@@ -1528,10 +1630,12 @@ export default function App() {
         return;
       }
       await deleteSharedResource(note.id, supabase, user, note);
-      setNotes(prev => prev.filter(n => n.id !== note.id));
+      const remainingNotes = notes.filter(n => n.id !== note.id);
+      setNotes(remainingNotes);
       if (previewNote?.id === note.id) {
         setPreviewNote(null);
       }
+      refreshGlobalMetrics(remainingNotes).catch(() => {});
       triggerToast(`Permanently deleted "${note.title}" from the site and database.`);
     } catch (err: any) {
       triggerToast(err?.message || 'Only the uploader can delete this document.');
@@ -2056,6 +2160,7 @@ export default function App() {
           <LandingHero
             notes={notes}
             user={user}
+            globalMetrics={globalMetrics}
             onBrowseMaterials={() => handleNavigateTab('browse')}
             onUploadNotes={() => handleNavigateTab('upload')}
             onWatchDemo={() => setIsDemoModalOpen(true)}
