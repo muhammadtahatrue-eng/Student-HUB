@@ -995,15 +995,6 @@ export const ProgramDirectoryView: React.FC<ProgramDirectoryViewProps> = ({
                       <p className="text-xs text-white/65 line-clamp-2 leading-relaxed">
                         {note.description}
                       </p>
-
-                      {/* Tags */}
-                      <div className="flex items-center gap-1.5 flex-wrap mt-2.5">
-                        {note.tags.slice(0, 4).map(tag => (
-                          <span key={tag} className="text-[10px] text-white/45 bg-zinc-900 px-2 py-0.5 rounded-md">
-                            #{tag}
-                          </span>
-                        ))}
-                      </div>
                     </div>
 
                     {/* Note Footer Actions */}

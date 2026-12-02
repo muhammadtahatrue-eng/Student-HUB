@@ -401,8 +401,8 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
 
           {/* Header */}
           <div className="mb-6">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-400/10 border border-cyan-400/25 text-cyan-300 text-[10px] font-mono uppercase tracking-wider mb-3">
-              <ShieldCheck className="w-3 h-3" />
+            <div className="inline-flex items-center gap-1.5 text-cyan-300 text-[10px] font-mono uppercase tracking-[0.18em] mb-2">
+              <ShieldCheck className="w-3.5 h-3.5" />
               <span>
                 {mode === 'login'
                   ? 'Xeusar Account Access'

@@ -33,7 +33,6 @@ import { LandingHero } from './components/LandingHero.tsx';
 import { SearchHeader } from './components/SearchHeader.tsx';
 import { NoteCard } from './components/NoteCard.tsx';
 import { PDFPreviewModal } from './components/PDFPreviewModal.tsx';
-import { UploadView } from './components/UploadView.tsx';
 import { QuickUploadModal } from './components/QuickUploadModal.tsx';
 import { SupabaseModal } from './components/SupabaseModal.tsx';
 import { CodeExportModal } from './components/CodeExportModal.tsx';
@@ -109,7 +108,6 @@ const HOLOGRAPHIC_NEON_COLORS = [
 export type AppTab =
   | 'landing'
   | 'browse'
-  | 'upload'
   | 'explore'
   | 'program'
   | 'university'
@@ -178,9 +176,8 @@ export default function App() {
       ) {
         return 'forum';
       }
-      if (hash === 'browse' || pathname === '/browse' || pathname === '/library') return 'browse';
+      if (hash === 'browse' || pathname === '/browse' || pathname === '/library' || hash === 'upload' || pathname === '/upload') return 'browse';
       if (hash === 'explore' || pathname === '/explore') return 'explore';
-      if (hash === 'upload' || pathname === '/upload') return 'upload';
       if (hash === 'program' || pathname === '/program') return 'program';
       if (hash === 'university' || pathname === '/university') return 'university';
     }
@@ -279,12 +276,6 @@ export default function App() {
   });
   const [universitySubTab, setUniversitySubTab] = useState<UniversityTabKey>('overview');
   const [isUniversitySetupOpen, setIsUniversitySetupOpen] = useState(false);
-  const [uploadPrefill, setUploadPrefill] = useState<{
-    university?: string;
-    courseCode?: string;
-    programId?: string;
-    semesterNumber?: number;
-  }>({});
   const [editingNote, setEditingNote] = useState<StudyNote | null>(null);
 
   // Supabase & Authenticated User state
@@ -1224,7 +1215,6 @@ export default function App() {
     const isRegisteredOnlyTab =
       currentTab === 'profile-setup' ||
       currentTab === 'profile-management' ||
-      currentTab === 'upload' ||
       currentTab === 'explore' ||
       currentTab === 'program' ||
       currentTab === 'university' ||
@@ -1600,14 +1590,7 @@ export default function App() {
       );
       return;
     }
-    if (uploadPrefill.programId && isAdminAccount(user)) {
-      setSelectedProgramId(uploadPrefill.programId);
-      setProgramSubTab('materials');
-      setCurrentTab('program');
-    } else {
-      setCurrentTab('browse');
-    }
-    setUploadPrefill({});
+    setCurrentTab('browse');
     if (options?.openPreview !== false) {
       setPreviewNote(newNote);
     }
@@ -1898,15 +1881,19 @@ export default function App() {
     }
   };
 
-  const handleOpenUploadWithPrefill = (prefillUni?: string, prefillCourse?: string) => {
+  const handleOpenQuickUploadInLibrary = () => {
     if (!isRegisteredUser) {
-      setPostLoginDestination('upload');
+      setPostLoginDestination('browse');
       setCurrentTab('login');
       triggerToast('Please sign in or register an account to upload study materials.');
       return;
     }
-    setUploadPrefill({ university: prefillUni, courseCode: prefillCourse });
-    setCurrentTab('upload');
+    if (user?.setupCompleted === false) {
+      setCurrentTab('profile-setup');
+      return;
+    }
+    setCurrentTab('browse');
+    setIsQuickUploadOpen(true);
   };
 
   const handleSignOut = async () => {
@@ -2162,7 +2149,7 @@ export default function App() {
             user={user}
             globalMetrics={globalMetrics}
             onBrowseMaterials={() => handleNavigateTab('browse')}
-            onUploadNotes={() => handleNavigateTab('upload')}
+            onUploadNotes={handleOpenQuickUploadInLibrary}
             onWatchDemo={() => setIsDemoModalOpen(true)}
             onPreviewNote={handlePreviewNote}
             onDownloadNote={handleDownloadNote}
@@ -2253,9 +2240,8 @@ export default function App() {
             onUpvoteNote={(n) => handleUpvoteNote(typeof n === 'string' ? n : n.id)}
             onEditNote={(note) => setEditingNote({ ...note })}
             onDeleteNote={handleDeleteSharedNote}
-            onOpenUpload={(progId: string, cCode?: string, semNum?: number) => {
-              setUploadPrefill({ programId: progId, courseCode: cCode, semesterNumber: semNum });
-              setCurrentTab('upload');
+            onOpenUpload={() => {
+              handleOpenQuickUploadInLibrary();
             }}
             onOpenSetupModal={() => setIsProgramSetupOpen(true)}
           />
@@ -2273,13 +2259,7 @@ export default function App() {
             availableSubjects={availableSubjects}
             user={user}
             canUpload={isRegisteredUser}
-            onUploadMaterial={() => {
-              if (isRegisteredUser) {
-                setIsQuickUploadOpen(true);
-              } else {
-                handleNavigateTab('upload');
-              }
-            }}
+            onUploadMaterial={handleOpenQuickUploadInLibrary}
           />
 
           {isLoading ? (
@@ -2321,13 +2301,7 @@ export default function App() {
                   Clear Filters
                 </button>
                 <button
-                  onClick={() => {
-                    if (isRegisteredUser) {
-                      setIsQuickUploadOpen(true);
-                    } else {
-                      handleNavigateTab('upload');
-                    }
-                  }}
+                  onClick={handleOpenQuickUploadInLibrary}
                   className="px-5 py-2.5 text-xs font-black uppercase text-black bg-white hover:bg-white/90 rounded-full transition-colors cursor-pointer"
                 >
                   {isRegisteredUser ? 'Upload Material' : 'Sign in to Upload'}
@@ -2354,22 +2328,6 @@ export default function App() {
               })}
             </div>
           )}
-        </main>
-      )}
-
-      {currentTab === 'upload' && isRegisteredUser && (
-        <main className="relative z-10 flex-1 px-4 sm:px-6 pl-14 sm:pl-20 md:pl-24 lg:px-8 pt-6 sm:pt-8 pb-24 md:pb-8">
-          <UploadView
-            onBack={() => setCurrentTab(uploadPrefill.programId && isAdmin ? 'program' : 'browse')}
-            onSuccess={handleUploadSuccess}
-            supabaseConfig={supabaseConfig}
-            user={user}
-            onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
-            initialUniversity={uploadPrefill.university}
-            initialCourseCode={uploadPrefill.courseCode}
-            initialProgramId={uploadPrefill.programId}
-            initialSemesterNumber={uploadPrefill.semesterNumber}
-          />
         </main>
       )}
 
@@ -2506,7 +2464,7 @@ export default function App() {
       {/* StudyHub Universal Footer */}
       <Footer
         onOpenLibrary={() => setCurrentTab('browse')}
-        onOpenUpload={() => handleNavigateTab('upload')}
+        onOpenUpload={handleOpenQuickUploadInLibrary}
         onOpenCodeDrawer={() => setIsCodeExportOpen(true)}
         onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
         onOpenInfoCenter={handleOpenInfoCenter}
@@ -2531,7 +2489,7 @@ export default function App() {
         }}
         onLaunchUpload={() => {
           setIsDemoModalOpen(false);
-          handleNavigateTab('upload');
+          handleOpenQuickUploadInLibrary();
         }}
       />
 
@@ -2539,7 +2497,6 @@ export default function App() {
         isOpen={isQuickUploadOpen && isRegisteredUser}
         onClose={() => setIsQuickUploadOpen(false)}
         onSuccess={(newNote) => handleUploadSuccess(newNote, { openPreview: false })}
-        onOpenDetailedUpload={() => handleNavigateTab('upload')}
         supabaseConfig={supabaseConfig}
         user={user}
       />

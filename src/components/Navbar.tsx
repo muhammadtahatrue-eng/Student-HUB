@@ -17,7 +17,6 @@ interface NavbarProps {
   currentTab:
     | 'landing'
     | 'browse'
-    | 'upload'
     | 'explore'
     | 'university'
     | 'program'

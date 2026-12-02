@@ -725,19 +725,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Column: Core Store Copy & Primary Action */}
             <div className="lg:col-span-7 space-y-6 text-left">
-              {/* Eyebrow & Status Badge Row */}
+              {/* Eyebrow Row */}
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-2 text-xs font-jetbrains font-semibold tracking-[0.2em] uppercase text-cyan-300">
                   <Package className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                   <span>THE XEUSAR STORE</span>
-                </span>
-
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-400/35 text-[11px] font-jetbrains font-bold tracking-widest uppercase text-cyan-300">
-                  <span
-                    aria-hidden="true"
-                    className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"
-                  />
-                  <span>COMING SOON</span>
                 </span>
               </div>
 

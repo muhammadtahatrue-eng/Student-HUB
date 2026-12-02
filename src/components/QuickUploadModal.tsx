@@ -4,8 +4,7 @@ import {
   Upload,
   FileText,
   AlertCircle,
-  Loader2,
-  ArrowUpRight
+  Loader2
 } from 'lucide-react';
 import {
   StudyNote,
@@ -36,7 +35,6 @@ interface QuickUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (newNote: StudyNote) => void;
-  onOpenDetailedUpload?: () => void;
   supabaseConfig: SupabaseConfig;
   user: StudentUser | null;
 }
@@ -45,7 +43,6 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
-  onOpenDetailedUpload,
   supabaseConfig,
   user
 }) => {
@@ -283,10 +280,7 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
-            <span className="text-[10px] uppercase tracking-widest text-[#00f0ff] font-jetbrains font-semibold">
-              Study Library
-            </span>
-            <h2 id="quick-upload-title" className="text-lg sm:text-xl font-bold text-white tracking-tight mt-0.5">
+            <h2 id="quick-upload-title" className="text-lg sm:text-xl font-bold text-white tracking-tight">
               Quick Upload Material
             </h2>
             <p className="text-xs text-white/55 mt-0.5">
@@ -489,25 +483,7 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
           </label>
 
           {/* Footer Actions */}
-          <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 border-t border-white/10">
-            {onOpenDetailedUpload ? (
-              <button
-                type="button"
-                disabled={isUploading}
-                onClick={() => {
-                  onClose();
-                  onOpenDetailedUpload();
-                }}
-                className="inline-flex items-center justify-center sm:justify-start gap-1 text-[11px] font-medium text-white/50 hover:text-[#00f0ff] transition-colors cursor-pointer disabled:opacity-40"
-              >
-                <span>Need more options? Full upload form</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            ) : (
-              <span />
-            )}
-
-            <div className="flex items-center justify-end gap-2">
+          <div className="pt-2 flex items-center justify-end gap-2 border-t border-white/10">
               <button
                 type="button"
                 onClick={onClose}
@@ -533,7 +509,6 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
                   </>
                 )}
               </button>
-            </div>
           </div>
         </form>
       </div>

@@ -359,11 +359,6 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
                 <span className="hidden sm:inline font-mono text-white/50 truncate">
                   {note.fileName}
                 </span>
-                {pdfResource?.isUploadedFile && (
-                  <span className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[9px] text-emerald-300 font-bold uppercase">
-                    Posted PDF
-                  </span>
-                )}
               </div>
               <h2 className="text-xs sm:text-sm md:text-base font-bold text-white truncate max-w-[180px] xs:max-w-xs sm:max-w-md lg:max-w-xl">
                 {note.title}
@@ -763,7 +758,7 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
                             Prof. {note.professor} · {note.programName || note.subject} · {note.academicYear} {note.semester}
                           </div>
                         </div>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-cyan-400/10 border border-cyan-400/30 text-[10px] text-cyan-300 font-bold font-mono">
+                        <span className="text-[10px] text-cyan-300 font-bold font-mono tracking-wider">
                           PAGE {currentPage} OF {totalPages}
                         </span>
                       </div>

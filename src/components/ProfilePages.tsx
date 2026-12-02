@@ -832,8 +832,8 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
             {pageMode === 'setup' ? 'A. Basic Profile' : 'My Profile'}
           </h2>
         </div>
-        <span className="text-[10px] font-mono text-cyan-300 bg-cyan-400/10 px-2.5 py-0.5 rounded-full border border-cyan-400/25">
-          Display Name & Username Required
+        <span className="text-[10px] font-mono text-cyan-300/80 uppercase tracking-wider">
+          Display Name &amp; Username Required
         </span>
       </div>
 
@@ -992,7 +992,7 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
             <Mail className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
             <span className="font-mono text-white/85 truncate">{user.email}</span>
           </div>
-          <span className="text-[10px] font-mono text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/25 shrink-0">
+          <span className="text-[10px] font-mono text-emerald-400 shrink-0">
             Verified Account
           </span>
         </div>
@@ -1030,7 +1030,7 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
           </h2>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono text-white/60 bg-white/5 px-2.5 py-0.5 rounded-full border border-white/10">
+          <span className="text-[10px] font-mono text-white/45 uppercase tracking-wider">
             Optional
           </span>
           {educationLevel && (
@@ -1626,8 +1626,8 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
             <Bell className="w-4 h-4 text-amber-400" />
             <span>4. Notifications</span>
           </h3>
-          <span className="text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/30">
-            Planned / Not Yet Implemented
+          <span className="text-[10px] font-mono text-amber-300/85 uppercase tracking-wider">
+            Planned
           </span>
         </div>
         <p className="text-xs text-white/55 leading-relaxed">
@@ -1700,7 +1700,7 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
               <Sliders className="w-3.5 h-3.5 text-cyan-400" />
               <span>Brightness Intensity</span>
             </span>
-            <span className="text-[11px] font-mono font-bold text-cyan-300 bg-cyan-400/10 px-2.5 py-0.5 rounded-full border border-cyan-400/30">
+            <span className="text-[11px] font-mono font-bold text-cyan-300">
               {Math.round(rayBrightness * 100)}%
             </span>
           </div>

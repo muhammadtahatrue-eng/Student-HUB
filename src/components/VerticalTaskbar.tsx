@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Home,
   BookOpen,
-  PlusCircle,
   User as UserIcon,
   Compass,
   GraduationCap,
@@ -16,7 +15,7 @@ import { isAdminAccount } from '../lib/profileService.ts';
 import { useScreenLayout } from '../lib/useScreenLayout.ts';
 
 interface VerticalTaskbarProps {
-  currentTab: 'landing' | 'browse' | 'upload' | 'explore' | 'program' | 'university' | 'forum';
+  currentTab: 'landing' | 'browse' | 'explore' | 'program' | 'university' | 'forum';
   setCurrentTab: (tab: any) => void;
   filters?: FilterState;
   setFilters?: React.Dispatch<React.SetStateAction<FilterState>>;
@@ -205,23 +204,6 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
           <BookOpen className={iconSizeClass} />
           <span className={tooltipClass}>Study Library</span>
         </button>
-
-        {/* Upload Material (Registered & Verified Users Only) */}
-        {Boolean(user && !user.isGuest && (user.emailConfirmed || user.emailConfirmedAt)) && (
-          <button
-            type="button"
-            onClick={() => setCurrentTab('upload')}
-            aria-label="Upload Material"
-            className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 shrink-0 ${
-              currentTab === 'upload'
-                ? 'bg-cyan-400 text-black shadow-[0_0_15px_rgba(0,240,255,0.4)] font-bold'
-                : 'text-white/60 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <PlusCircle className={iconSizeClass} />
-            <span className={tooltipClass}>Upload Material</span>
-          </button>
-        )}
 
         {isAdmin && (
           <>

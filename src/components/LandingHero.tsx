@@ -157,7 +157,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <div>
               <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs uppercase tracking-widest text-cyan-400 font-jetbrains mb-1">
                 <FileText className="w-3.5 h-3.5 shrink-0" />
-                <span>Verified Course Repository</span>
+                <span>Study Repository</span>
               </div>
               <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-white mt-1 neon-text">
                 Featured & Trending Study Notes
@@ -191,16 +191,17 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   className="p-5 sm:p-6 rounded-2xl border border-white/10 bg-white/[0.03] hover:border-cyan-400/50 hover:bg-white/[0.05] transition-all flex flex-col justify-between group shadow-xl"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-3 gap-2">
-                      <span className="text-[10px] font-jetbrains px-2.5 py-0.5 rounded-full bg-cyan-400/10 text-cyan-300 border border-cyan-400/20 font-semibold uppercase truncate">
+                    <div className="flex items-center flex-wrap gap-1.5 text-xs font-jetbrains text-white/50 mb-2">
+                      <span className="font-bold text-cyan-300 truncate">
                         {getNoteCourseCategory(note)}
                       </span>
-                      <span className="text-[10px] text-white/50 uppercase tracking-wider font-jetbrains shrink-0">
+                      <span aria-hidden="true" className="text-white/25">·</span>
+                      <span className="text-[11px] text-white/60 shrink-0">
                         {MATERIAL_TYPE_LABELS[note.materialType]?.label || note.materialType}
                       </span>
                     </div>
 
-                    <div className="text-[11px] font-medium text-cyan-200/80 mb-1 truncate font-jetbrains">
+                    <div className="text-[11px] font-medium text-white/75 mb-1 truncate font-jetbrains">
                       {getNoteCourseDisplay(note)}
                     </div>
 
@@ -581,7 +582,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         <div className="max-w-5xl mx-auto border border-white/20 rounded-2xl sm:rounded-3xl p-6 sm:p-10 md:p-14 text-center bg-white/[0.03] relative overflow-hidden backdrop-blur-md shadow-2xl">
           <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-widest text-cyan-400 font-jetbrains mb-3">
             <Database className="w-3.5 h-3.5 shrink-0" />
-            <span>Free Study Resource Directory</span>
+            <span>Study Resource Directory</span>
           </div>
           <h2 className="text-2xl sm:text-3xl md:text-5xl font-black uppercase tracking-tight text-white mb-4 neon-text">
             Ready To Share Knowledge?
