@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 
 export type ScreenOrientation = 'portrait' | 'square' | 'landscape';
 export type TaskbarDensity = 'compact' | 'balanced' | 'spacious';
+export type DeviceCategory = 'mobile' | 'tablet' | 'desktop';
 
 export interface ScreenLayoutInfo {
   width: number;
@@ -9,8 +10,14 @@ export interface ScreenLayoutInfo {
   aspectRatio: number;
   orientation: ScreenOrientation;
   density: TaskbarDensity;
+  deviceCategory: DeviceCategory;
+  isMobile: boolean;
+  isSmallPhone: boolean;
+  isTablet: boolean;
+  isDesktop: boolean;
   isUltraNarrow: boolean;
   isShortLandscape: boolean;
+  isTouchDevice: boolean;
 }
 
 function computeScreenLayout(): ScreenLayoutInfo {
@@ -21,8 +28,14 @@ function computeScreenLayout(): ScreenLayoutInfo {
       aspectRatio: 1.6,
       orientation: 'landscape',
       density: 'spacious',
+      deviceCategory: 'desktop',
+      isMobile: false,
+      isSmallPhone: false,
+      isTablet: false,
+      isDesktop: true,
       isUltraNarrow: false,
-      isShortLandscape: false
+      isShortLandscape: false,
+      isTouchDevice: false
     };
   }
 
@@ -34,7 +47,21 @@ function computeScreenLayout(): ScreenLayoutInfo {
     aspectRatio < 0.85 ? 'portrait' : aspectRatio > 1.2 ? 'landscape' : 'square';
 
   const isUltraNarrow = width < 390;
+  const isSmallPhone = width < 400;
   const isShortLandscape = aspectRatio > 1.3 && height < 520;
+  const isMobile = width < 768 || isShortLandscape;
+  const isTablet = !isMobile && width < 1024;
+  const isDesktop = width >= 1024 && !isShortLandscape;
+  const deviceCategory: DeviceCategory = isMobile
+    ? 'mobile'
+    : isTablet
+    ? 'tablet'
+    : 'desktop';
+
+  const isTouchDevice =
+    typeof window.matchMedia === 'function'
+      ? window.matchMedia('(pointer: coarse)').matches
+      : false;
 
   let density: TaskbarDensity = 'spacious';
   if (width < 480 || height < 540 || isUltraNarrow || isShortLandscape) {
@@ -49,8 +76,14 @@ function computeScreenLayout(): ScreenLayoutInfo {
     aspectRatio,
     orientation,
     density,
+    deviceCategory,
+    isMobile,
+    isSmallPhone,
+    isTablet,
+    isDesktop,
     isUltraNarrow,
-    isShortLandscape
+    isShortLandscape,
+    isTouchDevice
   };
 }
 

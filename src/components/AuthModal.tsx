@@ -36,12 +36,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 font-outfit"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 font-outfit"
       onClick={onClose}
     >
       {/* Blank Black Login / Sign Up Window (Ready for future updates) */}
       <div
-        className="relative w-full max-w-md min-h-[500px] bg-black border border-white/15 rounded-3xl shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden flex flex-col"
+        className="relative w-full max-w-md min-h-[420px] sm:min-h-[500px] max-h-[90dvh] bg-black border-t sm:border border-white/15 rounded-t-3xl sm:rounded-3xl shadow-[0_25px_80px_rgba(0,0,0,0.98)] overflow-hidden flex flex-col pb-[env(safe-area-inset-bottom)]"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -53,7 +53,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="button"
               onClick={() => setMode('signin')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 mode === 'signin'
                   ? 'bg-white text-black'
                   : 'text-white/50 hover:text-white'
@@ -64,7 +64,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="button"
               onClick={() => setMode('signup')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 mode === 'signup'
                   ? 'bg-white text-black'
                   : 'text-white/50 hover:text-white'
@@ -78,7 +78,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close window"
-            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

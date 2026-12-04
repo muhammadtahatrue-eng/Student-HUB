@@ -353,14 +353,14 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
   }
 
   return (
-    <div className="relative z-10 flex-1 flex flex-col justify-center items-center px-4 py-10 sm:py-16 font-outfit">
+    <div className="relative z-10 flex-1 flex flex-col justify-center items-center px-4 py-6 sm:py-16 pb-24 md:pb-16 font-outfit">
       <div className="w-full max-w-md">
         {/* Top Back to Xeusar Navigation */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-5 sm:mb-6">
           <button
             type="button"
             onClick={onBackToHome}
-            className="inline-flex items-center gap-2 text-xs font-medium text-white/60 hover:text-white transition-colors cursor-pointer"
+            className="min-h-[40px] inline-flex items-center gap-2 text-xs font-medium text-white/60 hover:text-white transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Xeusar</span>
@@ -377,7 +377,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
         </div>
 
         {/* Main Card */}
-        <div className="bg-[#080a0f]/95 border border-white/15 rounded-3xl p-6 sm:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
+        <div className="bg-[#080a0f]/95 border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
           {/* External Callback Feedback Banner (e.g. Expired / Invalid Verification Link or Confirmation Success) */}
           {externalBannerMessage && (
             <div
@@ -485,7 +485,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@gmail.com"
-                        className="w-full pl-10 pr-3.5 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
+                        className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-sm sm:text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
                       />
                     </div>
                   </div>
@@ -502,7 +502,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
                       <button
                         type="button"
                         onClick={() => onChangeMode('forgot-password')}
-                        className="text-[11px] font-medium text-cyan-300 hover:text-cyan-200 transition-colors cursor-pointer"
+                        className="text-[11px] font-medium text-cyan-300 hover:text-cyan-200 transition-colors cursor-pointer py-1"
                       >
                         Forgot Password?
                       </button>
@@ -517,13 +517,13 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Enter your password"
-                        className="w-full pl-10 pr-10 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-xs font-mono focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
+                        className="w-full min-h-[44px] pl-10 pr-11 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-sm sm:text-xs font-mono focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-white/45 hover:text-white cursor-pointer"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-white/45 hover:text-white cursor-pointer"
                       >
                         {showPassword ? (
                           <EyeOff className="w-4 h-4" />
@@ -538,7 +538,7 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full mt-2 py-3 px-5 rounded-xl bg-white hover:bg-white/90 disabled:opacity-50 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_24px_rgba(255,255,255,0.2)] flex items-center justify-center gap-2"
+                    className="w-full min-h-[44px] mt-2 py-3 px-5 rounded-xl bg-white hover:bg-white/90 disabled:opacity-50 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_24px_rgba(255,255,255,0.2)] flex items-center justify-center gap-2"
                   >
                     {isSubmitting ? (
                       <>

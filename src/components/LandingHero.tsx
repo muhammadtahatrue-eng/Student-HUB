@@ -114,7 +114,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   return (
     <div className="relative z-10 font-outfit text-white">
       {/* 1. HERO SHOWCASE SECTION */}
-      <section className="relative min-h-[75vh] sm:min-h-[85vh] flex flex-col items-center justify-center text-center px-4 overflow-hidden pt-8 sm:pt-12 pb-12 sm:pb-16">
+      <section className="relative min-h-[calc(100dvh-8.5rem)] sm:min-h-[85vh] flex flex-col items-center justify-center text-center px-4 overflow-hidden pt-6 sm:pt-12 pb-10 sm:pb-16">
         {/* Radial dark contrast scrim so hero typography and controls stay crisp under any light ray color */}
         <div
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(5,7,10,0.62)_0%,rgba(5,7,10,0.32)_52%,transparent_82%)]"
@@ -122,12 +122,12 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         />
         <div className="relative z-10 max-w-5xl mx-auto w-full">
           {/* Headline */}
-          <h1 className="text-4xl xs:text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black uppercase tracking-tighter mb-4 sm:mb-6 text-white drop-shadow-[0_4px_28px_rgba(0,0,0,0.95)] [text-wrap:balance] break-words">
+          <h1 className="text-[clamp(2.25rem,10.5vw,3.5rem)] sm:text-7xl md:text-8xl lg:text-9xl font-black uppercase tracking-tighter leading-[0.98] mb-3.5 sm:mb-6 text-white drop-shadow-[0_4px_28px_rgba(0,0,0,0.95)] [text-wrap:balance] break-words">
             Connect. Learn. Share.
           </h1>
 
           {/* Subtitle */}
-          <p className="text-sm sm:text-base md:text-xl text-white/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] mb-8 sm:mb-10 max-w-2xl mx-auto leading-relaxed [text-wrap:balance] px-2 font-normal">
+          <p className="text-sm sm:text-base md:text-xl text-white/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] mb-7 sm:mb-10 max-w-2xl mx-auto leading-relaxed [text-wrap:balance] px-1 sm:px-2 font-normal">
             The ultimate interactive platform for students to exchange materials, engage in high-level discussions, and build a global knowledge network.
           </p>
 
@@ -135,13 +135,13 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-xs sm:max-w-none mx-auto w-full">
             <button
               onClick={onBrowseMaterials}
-              className="w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 bg-white text-black font-black uppercase text-xs sm:text-sm tracking-widest rounded-full hover:bg-white/90 hover:shadow-[0_0_35px_rgba(255,255,255,0.45)] transition-all cursor-pointer text-center active:scale-95 shadow-xl"
+              className="w-full sm:w-auto min-h-[46px] px-7 sm:px-10 py-3 sm:py-4 bg-white text-black font-black uppercase text-xs sm:text-sm tracking-widest rounded-full hover:bg-white/90 hover:shadow-[0_0_35px_rgba(255,255,255,0.45)] transition-all cursor-pointer text-center active:scale-95 shadow-xl flex items-center justify-center"
             >
               Explore Materials
             </button>
             <button
               onClick={onWatchDemo}
-              className="w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 bg-black/65 border border-white/30 text-white font-black uppercase text-xs sm:text-sm tracking-widest rounded-full hover:bg-white/15 transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95 backdrop-blur-md shadow-xl"
+              className="w-full sm:w-auto min-h-[46px] px-7 sm:px-10 py-3 sm:py-4 bg-black/65 border border-white/30 text-white font-black uppercase text-xs sm:text-sm tracking-widest rounded-full hover:bg-white/15 transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95 backdrop-blur-md shadow-xl"
             >
               <Play className="w-3.5 h-3.5 fill-white" />
               <span>Watch Demo</span>
@@ -151,9 +151,9 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       </section>
 
       {/* 2. DYNAMIC LIVE STUDY MATERIALS MODULE */}
-      <section id="materials-featured" className="py-12 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/10">
-        <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-10 bg-white/[0.02] relative overflow-hidden backdrop-blur-md">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <section id="materials-featured" className="py-8 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/10">
+        <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-10 bg-white/[0.02] relative overflow-hidden backdrop-blur-md">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
             <div>
               <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs uppercase tracking-widest text-cyan-400 font-jetbrains mb-1">
                 <FileText className="w-3.5 h-3.5 shrink-0" />
@@ -167,14 +167,14 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
               <button
                 onClick={onBrowseMaterials}
-                className="flex-1 sm:flex-initial justify-center px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-jetbrains uppercase tracking-wider rounded-full transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                className="flex-1 sm:flex-initial justify-center min-h-[42px] px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-jetbrains uppercase tracking-wider rounded-full transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap"
               >
                 <span>Browse All ({notes.length})</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={onUploadNotes}
-                className="flex-1 sm:flex-initial justify-center px-4 py-2 bg-cyan-400/20 hover:bg-cyan-400/30 text-cyan-300 border border-cyan-400/30 text-xs font-jetbrains uppercase tracking-wider rounded-full transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                className="flex-1 sm:flex-initial justify-center min-h-[42px] px-4 py-2 bg-cyan-400/20 hover:bg-cyan-400/30 text-cyan-300 border border-cyan-400/30 text-xs font-jetbrains uppercase tracking-wider rounded-full transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
                 <span>Upload Note</span>
@@ -184,11 +184,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
           {/* Dynamic Real Cards */}
           {trendingNotes.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6">
               {trendingNotes.map((note) => (
                 <div
                   key={note.id}
-                  className="p-5 sm:p-6 rounded-2xl border border-white/10 bg-white/[0.03] hover:border-cyan-400/50 hover:bg-white/[0.05] transition-all flex flex-col justify-between group shadow-xl"
+                  className="p-4 sm:p-6 rounded-2xl border border-white/10 bg-white/[0.03] hover:border-cyan-400/50 hover:bg-white/[0.05] transition-all flex flex-col justify-between group shadow-xl min-w-0"
                 >
                   <div>
                     <div className="flex items-center flex-wrap gap-1.5 text-xs font-jetbrains text-white/50 mb-2">
@@ -235,7 +235,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                           type="button"
                           onClick={() => onPreviewNote(note)}
                           title="Preview PDF"
-                          className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+                          className="min-h-[38px] sm:min-h-[32px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
                         >
                           <Eye className="w-3.5 h-3.5 text-cyan-400" />
                           <span>Preview PDF</span>
@@ -246,7 +246,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                           type="button"
                           onClick={() => onDownloadNote(note)}
                           title="Download PDF"
-                          className="p-1.5 rounded-lg bg-cyan-400/20 hover:bg-cyan-400/30 text-cyan-300 transition-colors cursor-pointer"
+                          aria-label={`Download ${note.title}`}
+                          className="min-h-[38px] min-w-[38px] sm:min-h-[32px] sm:min-w-[32px] p-2 sm:p-1.5 rounded-lg bg-cyan-400/20 hover:bg-cyan-400/30 text-cyan-300 transition-colors cursor-pointer flex items-center justify-center"
                         >
                           <Download className="w-3.5 h-3.5" />
                         </button>
@@ -275,14 +276,14 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       </section>
 
       {/* 3. REAL-TIME PLATFORM METRICS */}
-      <section id="metrics-real" className="py-12 sm:py-16 border-y border-white/10 bg-black/40 backdrop-blur-md">
+      <section id="metrics-real" className="py-8 sm:py-16 border-y border-white/10 bg-black/40 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-10 text-center bg-white/[0.02]">
+          <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-10 text-center bg-white/[0.02]">
             <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs uppercase tracking-[0.2em] text-cyan-400 font-jetbrains mb-2">
               <BarChart3 className="w-3.5 h-3.5 shrink-0" />
               <span>Real-Time Platform Metrics</span>
             </div>
-            <p className="text-xs sm:text-sm text-white/60 max-w-lg mx-auto mb-8 sm:mb-10 leading-relaxed font-light">
+            <p className="text-xs sm:text-sm text-white/60 max-w-lg mx-auto mb-6 sm:mb-10 leading-relaxed font-light">
               Live global totals synced across all registered accounts, uploaded materials, and student downloads.
             </p>
 
@@ -321,7 +322,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               ].map((metric) => (
                 <div
                   key={metric.label}
-                  className="p-4 sm:p-6 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 transition-colors"
+                  className="p-3.5 sm:p-6 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 transition-colors"
                 >
                   <div className="text-2xl sm:text-4xl font-black font-jetbrains text-cyan-300 mb-1 tabular-nums">
                     {metric.value}
@@ -494,21 +495,21 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       )}
 
       {/* 5C. ABOUT US SECTION */}
-      <section id="about-us" className="py-12 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/10 scroll-mt-24">
-        <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-10 bg-white/[0.02] backdrop-blur-md">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <section id="about-us" className="py-8 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/10 scroll-mt-24">
+        <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-10 bg-white/[0.02] backdrop-blur-md">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-widest text-cyan-400 font-jetbrains mb-2">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>About Xeusar</span>
               </div>
-              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mb-4 neon-text">
+              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mb-3.5 sm:mb-4 neon-text">
                 Your Learning. Your Community. Your Future.
               </h2>
               <p className="text-xs sm:text-sm text-white/75 leading-relaxed font-light mb-3">
                 Xeusar is a free educational platform designed to help students discover, access, and share academic resources in one place.
               </p>
-              <p className="text-xs sm:text-sm text-white/65 leading-relaxed font-light mb-6">
+              <p className="text-xs sm:text-sm text-white/65 leading-relaxed font-light mb-5 sm:mb-6">
                 Our mission is to make learning resources more accessible, encourage academic collaboration, and help students connect with useful study materials and educational communities.
               </p>
 
@@ -517,7 +518,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenInfoCenter('about')}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-cyan-400 hover:bg-cyan-300 text-black text-xs font-bold transition-all cursor-pointer"
+                    className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-cyan-400 hover:bg-cyan-300 text-black text-xs font-bold transition-all cursor-pointer"
                   >
                     <span>Read Full About Us &amp; FAQs</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -525,14 +526,14 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenInfoCenter('terms')}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-all cursor-pointer"
+                    className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-all cursor-pointer"
                   >
                     <span>Terms &amp; Conditions</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onOpenInfoCenter('copyright')}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-white/80 hover:text-white text-xs font-semibold transition-all cursor-pointer"
+                    className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-white/80 hover:text-white text-xs font-semibold transition-all cursor-pointer"
                   >
                     <span>Copyright Policy</span>
                   </button>
@@ -578,30 +579,30 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       </section>
 
       {/* 6. CALL TO ACTION STRIP */}
-      <section id="cta-contribute" className="py-12 sm:py-20 px-4 sm:px-6">
-        <div className="max-w-5xl mx-auto border border-white/20 rounded-2xl sm:rounded-3xl p-6 sm:p-10 md:p-14 text-center bg-white/[0.03] relative overflow-hidden backdrop-blur-md shadow-2xl">
+      <section id="cta-contribute" className="py-8 sm:py-20 px-4 sm:px-6">
+        <div className="max-w-5xl mx-auto border border-white/20 rounded-2xl sm:rounded-3xl p-5 sm:p-10 md:p-14 text-center bg-white/[0.03] relative overflow-hidden backdrop-blur-md shadow-2xl">
           <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-widest text-cyan-400 font-jetbrains mb-3">
             <Database className="w-3.5 h-3.5 shrink-0" />
             <span>Study Resource Directory</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-5xl font-black uppercase tracking-tight text-white mb-4 neon-text">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-black uppercase tracking-tight text-white mb-3.5 sm:mb-4 neon-text">
             Ready To Share Knowledge?
           </h2>
-          <p className="text-white/70 text-xs sm:text-base max-w-xl mx-auto mb-8 sm:mb-10 leading-relaxed font-light">
+          <p className="text-white/70 text-xs sm:text-base max-w-xl mx-auto mb-6 sm:mb-10 leading-relaxed font-light">
             Empower fellow students in your degree program. Upload lecture notes, exam reviews, or formula sheets to the global repository.
           </p>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-sm sm:max-w-none mx-auto w-full">
             <button
               onClick={onUploadNotes}
-              className="w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 bg-white text-black font-black uppercase text-xs sm:text-sm tracking-widest rounded-full hover:bg-white/90 hover:scale-105 transition-all cursor-pointer shadow-[0_0_25px_rgba(255,255,255,0.3)] flex items-center justify-center gap-2 active:scale-95"
+              className="w-full sm:w-auto min-h-[46px] px-7 sm:px-10 py-3.5 sm:py-4 bg-white text-black font-black uppercase text-xs sm:text-sm tracking-widest rounded-full hover:bg-white/90 hover:scale-105 transition-all cursor-pointer shadow-[0_0_25px_rgba(255,255,255,0.3)] flex items-center justify-center gap-2 active:scale-95"
             >
               <Upload className="w-4 h-4" />
               <span>Upload Your Notes</span>
             </button>
             <button
               onClick={onBrowseMaterials}
-              className="w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 bg-white/10 border border-white/20 text-white font-black uppercase text-xs sm:text-sm tracking-widest rounded-full hover:bg-white/20 transition-all cursor-pointer text-center active:scale-95"
+              className="w-full sm:w-auto min-h-[46px] px-7 sm:px-10 py-3.5 sm:py-4 bg-white/10 border border-white/20 text-white font-black uppercase text-xs sm:text-sm tracking-widest rounded-full hover:bg-white/20 transition-all cursor-pointer flex items-center justify-center active:scale-95"
             >
               Browse Library
             </button>

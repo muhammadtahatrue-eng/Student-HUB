@@ -27,6 +27,7 @@ import {
   getNormalizedNotePages
 } from '../lib/pdfViewerService.ts';
 import { getNoteCourseCategory, getNoteCourseDisplay } from '../lib/resourceService.ts';
+import { useScreenLayout } from '../lib/useScreenLayout.ts';
 
 interface PDFPreviewModalProps {
   note: StudyNote | null;
@@ -43,8 +44,9 @@ const PdfPageCanvas: React.FC<{
   pdfDoc: any;
   pageNumber: number;
   scale: number;
+  fitToContainer?: boolean;
   className?: string;
-}> = ({ pdfDoc, pageNumber, scale, className }) => {
+}> = ({ pdfDoc, pageNumber, scale, fitToContainer = false, className }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -67,8 +69,15 @@ const PdfPageCanvas: React.FC<{
 
         canvas.width = Math.floor(viewport.width * outputScale);
         canvas.height = Math.floor(viewport.height * outputScale);
-        canvas.style.width = `${Math.floor(viewport.width)}px`;
-        canvas.style.height = `${Math.floor(viewport.height)}px`;
+        if (fitToContainer) {
+          canvas.style.width = '100%';
+          canvas.style.maxWidth = `${Math.floor(viewport.width)}px`;
+          canvas.style.height = 'auto';
+        } else {
+          canvas.style.width = `${Math.floor(viewport.width)}px`;
+          canvas.style.maxWidth = 'none';
+          canvas.style.height = `${Math.floor(viewport.height)}px`;
+        }
 
         const transform =
           outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : undefined;
@@ -95,7 +104,7 @@ const PdfPageCanvas: React.FC<{
         } catch {}
       }
     };
-  }, [pdfDoc, pageNumber, scale]);
+  }, [pdfDoc, pageNumber, scale, fitToContainer]);
 
   return (
     <canvas
@@ -115,10 +124,15 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
   onUpvote,
   canUpvote = true
 }) => {
+  const screenLayout = useScreenLayout();
+  const defaultZoom = screenLayout.isMobile ? 100 : 110;
+
   const [currentPage, setCurrentPage] = useState(1);
-  const [zoomLevel, setZoomLevel] = useState(110);
+  const [zoomLevel, setZoomLevel] = useState(defaultZoom);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [showSidebar, setShowSidebar] = useState(true);
+  const [showSidebar, setShowSidebar] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [displayMode, setDisplayMode] = useState<'pdf-scroll' | 'pdf-single' | 'reader'>('pdf-scroll');
   const [searchQuery, setSearchQuery] = useState('');
@@ -148,7 +162,8 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
     }
 
     setCurrentPage(1);
-    setZoomLevel(110);
+    setZoomLevel(screenLayout.isMobile ? 100 : 110);
+    setShowSidebar(!screenLayout.isMobile);
     setSearchQuery('');
     setDisplayMode('pdf-scroll');
     setIsLoadingPdf(true);
@@ -215,6 +230,9 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
   const jumpToPage = (targetPage: number) => {
     const clamped = Math.max(1, Math.min(totalPages, targetPage));
     setCurrentPage(clamped);
+    if (screenLayout.isMobile && showSidebar) {
+      setShowSidebar(false);
+    }
     if (displayMode === 'pdf-scroll') {
       const el = pageScrollRefs.current[clamped];
       if (el) {
@@ -313,6 +331,8 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
   const pageNumbersList = Array.from({ length: totalPages }, (_, i) => i + 1);
   const canvasScale = (zoomLevel / 100) * 1.15;
 
+  const fitCanvasToViewport = zoomLevel <= 110;
+
   return (
     <div
       role="dialog"
@@ -321,13 +341,13 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
       onClick={e => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-1.5 sm:p-3 bg-black/85 backdrop-blur-md animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-3 bg-black/85 backdrop-blur-md animate-in fade-in duration-150"
     >
       <div
-        className={`bg-[#0b0d13] rounded-2xl shadow-[0_0_60px_rgba(0,0,0,0.95)] border border-white/15 flex flex-col overflow-hidden text-white font-outfit transition-all ${
+        className={`bg-[#0b0d13] shadow-[0_0_60px_rgba(0,0,0,0.95)] border-0 sm:border border-white/15 flex flex-col overflow-hidden text-white font-outfit transition-all ${
           isFullscreen
-            ? 'w-screen h-screen rounded-none'
-            : 'w-full max-w-6xl h-[95vh] sm:h-[92vh]'
+            ? 'w-screen h-[100dvh] rounded-none'
+            : 'w-full h-[100dvh] sm:max-w-6xl sm:h-[92dvh] rounded-none sm:rounded-2xl'
         }`}
       >
         {/* Top PDF Viewer Title Bar */}
@@ -424,7 +444,7 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
             <button
               type="button"
               onClick={handleShare}
-              className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+              className="min-w-[38px] min-h-[38px] p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer flex items-center justify-center"
               title="Copy document link"
             >
               {copiedLink ? (
@@ -439,7 +459,7 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
               <button
                 type="button"
                 onClick={() => onUpvote(note.id)}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl border transition-colors cursor-pointer ${
+                className={`min-h-[38px] flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl border transition-colors cursor-pointer ${
                   note.hasUpvoted
                     ? 'border-cyan-400 bg-cyan-400/10 text-cyan-300 font-bold'
                     : 'border-white/10 bg-white/5 text-white/70 hover:text-white hover:bg-white/10'
@@ -455,7 +475,7 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
             ) : (
               <span
                 title="Sign in to upvote materials"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl border border-white/10 bg-white/5 text-white/50"
+                className="min-h-[38px] flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl border border-white/10 bg-white/5 text-white/50"
               >
                 <ThumbsUp className="w-3.5 h-3.5" />
                 <span className="tabular-nums">{note.upvotesCount}</span>
@@ -466,7 +486,7 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
             <button
               type="button"
               onClick={() => onDownload(note)}
-              className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 text-xs font-bold text-black bg-[#00f0ff] hover:bg-[#00f0ff]/90 rounded-xl transition-all cursor-pointer shadow-[0_0_15px_rgba(0,240,255,0.25)] active:scale-95"
+              className="min-h-[38px] flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 text-xs font-bold text-black bg-[#00f0ff] hover:bg-[#00f0ff]/90 rounded-xl transition-all cursor-pointer shadow-[0_0_15px_rgba(0,240,255,0.25)] active:scale-95"
             >
               <Download className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Download PDF ({formattedSize})</span>
@@ -477,7 +497,7 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
             <button
               type="button"
               onClick={() => setIsFullscreen(prev => !prev)}
-              className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer hidden sm:flex"
+              className="min-w-[38px] min-h-[38px] p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer hidden sm:flex items-center justify-center"
               title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen PDF Viewer'}
             >
               {isFullscreen ? (
@@ -491,7 +511,7 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+              className="min-w-[38px] min-h-[38px] p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer flex items-center justify-center"
               aria-label="Close PDF viewer"
             >
               <X className="w-5 h-5" />
@@ -593,11 +613,11 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
-              {zoomLevel !== 110 && (
+              {zoomLevel !== defaultZoom && (
                 <button
                   type="button"
-                  onClick={() => setZoomLevel(110)}
-                  className="p-1 text-cyan-400 hover:text-cyan-300 cursor-pointer"
+                  onClick={() => setZoomLevel(defaultZoom)}
+                  className="p-1.5 text-cyan-400 hover:text-cyan-300 cursor-pointer"
                   title="Reset Zoom"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -608,13 +628,32 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
         </div>
 
         {/* Main PDF Viewer Workspace */}
-        <div className="flex-1 flex min-h-0 overflow-hidden bg-[#07080d]">
-          {/* Left Page Thumbnails Sidebar (Renders actual PDF thumbnails via PDF.js!) */}
+        <div className="relative flex-1 flex min-h-0 overflow-hidden bg-[#07080d]">
+          {/* Mobile Thumbnail Drawer Backdrop */}
           {showSidebar && (
-            <aside className="w-44 sm:w-52 border-r border-white/10 bg-zinc-950/85 overflow-y-auto p-3 space-y-2.5 shrink-0 hidden sm:block">
+            <div
+              onClick={() => setShowSidebar(false)}
+              className="sm:hidden fixed inset-0 z-20 bg-black/60 backdrop-blur-xs"
+              aria-hidden="true"
+            />
+          )}
+
+          {/* Left Page Thumbnails Sidebar / Mobile Drawer */}
+          {showSidebar && (
+            <aside className="fixed sm:static inset-y-0 left-0 z-30 w-56 sm:w-52 border-r border-white/10 bg-zinc-950/95 sm:bg-zinc-950/85 overflow-y-auto p-3 space-y-2.5 shrink-0 shadow-2xl sm:shadow-none">
               <div className="text-[10px] font-mono uppercase tracking-wider text-white/45 px-1 flex items-center justify-between">
                 <span>PDF Pages ({totalPages})</span>
-                <span>{formattedSize}</span>
+                <div className="flex items-center gap-2">
+                  <span>{formattedSize}</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowSidebar(false)}
+                    className="sm:hidden p-1 text-white/60 hover:text-white"
+                    aria-label="Close thumbnails"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
 
               {pageNumbersList.map(pageNum => {
@@ -721,6 +760,7 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
                         pdfDoc={pdfDoc}
                         pageNumber={pageNum}
                         scale={canvasScale}
+                        fitToContainer={fitCanvasToViewport}
                       />
                     </div>
                   ))}
@@ -734,6 +774,7 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
                     pdfDoc={pdfDoc}
                     pageNumber={currentPage}
                     scale={canvasScale}
+                    fitToContainer={fitCanvasToViewport}
                   />
                 </div>
               )

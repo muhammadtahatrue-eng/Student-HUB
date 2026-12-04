@@ -1963,7 +1963,7 @@ export default function App() {
 
       {/* Toast Notification Banner */}
       {toastMessage && (
-        <div className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 left-4 sm:left-auto z-50 bg-black/90 text-white px-5 py-3 rounded-2xl text-xs font-medium shadow-2xl border border-white/20 flex items-center justify-center sm:justify-start gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-3 duration-200">
+        <div className="fixed bottom-24 md:bottom-6 right-4 md:right-6 left-4 md:left-auto z-50 bg-black/90 text-white px-5 py-3 rounded-2xl text-xs font-medium shadow-2xl border border-white/20 flex items-center justify-center md:justify-start gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-3 duration-200">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span className="truncate">{toastMessage}</span>
         </div>
@@ -2199,7 +2199,7 @@ export default function App() {
       )}
 
       {currentTab === 'explore' && isAdmin && (
-        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto pl-16 sm:pl-20 md:pl-24 pr-4 sm:pr-6 lg:pr-8 pt-5 sm:pt-7 pb-20 md:pb-10">
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
           <ExploreProgramsView
             user={user}
             notes={notes}
@@ -2211,7 +2211,7 @@ export default function App() {
       )}
 
       {currentTab === 'forum' && isAdmin && (
-        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto pl-16 sm:pl-20 md:pl-24 pr-4 sm:pr-6 lg:pr-8 pt-5 sm:pt-7 pb-20 md:pb-10">
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
           <PublicForumView
             user={user}
             supabaseConfig={supabaseConfig}
@@ -2226,7 +2226,7 @@ export default function App() {
       )}
 
       {(currentTab === 'program' || currentTab === 'university') && isAdmin && (
-        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto pl-16 sm:pl-20 md:pl-24 pr-4 sm:pr-6 lg:pr-8 pt-5 sm:pt-7 pb-20 md:pb-10">
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
           <ProgramDirectoryView
             programId={selectedProgramId}
             user={user}
@@ -2249,7 +2249,7 @@ export default function App() {
       )}
 
       {currentTab === 'browse' && (
-        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto pl-16 sm:pl-20 md:pl-24 pr-4 sm:pr-6 lg:pr-8 pt-5 sm:pt-7 pb-20 md:pb-10">
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
           <SearchHeader
             filters={filters}
             setFilters={setFilters}
@@ -2336,9 +2336,9 @@ export default function App() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md"
         >
-          <div className="bg-zinc-950 border border-white/15 rounded-3xl w-full max-w-lg p-6 shadow-2xl text-white font-outfit">
+          <div className="bg-zinc-950 border border-white/15 rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl text-white font-outfit">
             <h3 className="text-lg font-bold text-white mb-1">
               Edit Shared Resource Metadata
             </h3>
@@ -2355,10 +2355,10 @@ export default function App() {
                   required
                   value={editingNote.title}
                   onChange={e => setEditingNote({ ...editingNote, title: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-white/5 border border-white/15 rounded-xl text-white"
+                  className="w-full min-h-[42px] px-3 py-2 text-xs bg-white/5 border border-white/15 rounded-xl text-white"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-white/70 mb-1 font-jetbrains">
                     Course Category (Discipline)
@@ -2366,7 +2366,7 @@ export default function App() {
                   <select
                     value={editingNote.subject || getNoteCourseCategory(editingNote)}
                     onChange={e => setEditingNote({ ...editingNote, subject: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-stone-900 border border-white/15 rounded-xl text-white"
+                    className="w-full min-h-[42px] px-3 py-2 text-xs bg-stone-900 border border-white/15 rounded-xl text-white"
                   >
                     {SUBJECT_OPTIONS.filter(s => s !== 'All Subjects').map(s => (
                       <option key={s} value={s}>{s}</option>
@@ -2382,11 +2382,11 @@ export default function App() {
                     required
                     value={editingNote.courseName}
                     onChange={e => setEditingNote({ ...editingNote, courseName: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-white/5 border border-white/15 rounded-xl text-white"
+                    className="w-full min-h-[42px] px-3 py-2 text-xs bg-white/5 border border-white/15 rounded-xl text-white"
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-white/70 mb-1 font-jetbrains">
                     Degree Program

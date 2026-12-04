@@ -274,9 +274,9 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md font-outfit"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md font-outfit"
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#0d1016] border border-white/15 rounded-2xl p-5 sm:p-6 shadow-[0_24px_80px_rgba(0,0,0,0.85)] text-white animate-in fade-in zoom-in-95 duration-200">
+      <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto bg-[#0d1016] border-t sm:border border-white/15 rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_24px_80px_rgba(0,0,0,0.85)] text-white animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
@@ -292,7 +292,7 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
             onClick={onClose}
             disabled={isUploading}
             aria-label="Close Quick Upload"
-            className="p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-40"
+            className="min-w-[40px] min-h-[40px] p-2 rounded-xl text-white/50 hover:text-white hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-40 flex items-center justify-center shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -387,7 +387,7 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
               placeholder="e.g. Week 4 Lecture Notes — Binary Trees"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder:text-white/30 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]/40"
+              className="w-full min-h-[42px] px-3.5 py-2.5 text-sm bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder:text-white/30 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]/40"
             />
           </div>
 
@@ -402,7 +402,7 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
               placeholder="e.g. Data Structures & Algorithms"
               value={courseName}
               onChange={(e) => setCourseName(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder:text-white/30 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]/40"
+              className="w-full min-h-[42px] px-3.5 py-2.5 text-sm bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder:text-white/30 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]/40"
             />
           </div>
 
@@ -415,7 +415,7 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
               <select
                 value={materialType}
                 onChange={(e) => setMaterialType(e.target.value as MaterialType)}
-                className="w-full px-3 py-2.5 text-xs bg-stone-900 border border-white/15 rounded-xl text-white focus:outline-none focus:border-[#00f0ff] cursor-pointer"
+                className="w-full min-h-[42px] px-3 py-2.5 text-xs bg-stone-900 border border-white/15 rounded-xl text-white focus:outline-none focus:border-[#00f0ff] cursor-pointer"
               >
                 {Object.entries(MATERIAL_TYPE_LABELS)
                   .filter(([k]) => k !== 'all')
@@ -434,7 +434,7 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
               <select
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full px-3 py-2.5 text-xs bg-stone-900 border border-white/15 rounded-xl text-white focus:outline-none focus:border-[#00f0ff] cursor-pointer"
+                className="w-full min-h-[42px] px-3 py-2.5 text-xs bg-stone-900 border border-white/15 rounded-xl text-white focus:outline-none focus:border-[#00f0ff] cursor-pointer"
               >
                 {SUBJECT_OPTIONS.filter((s) => s !== 'All Subjects').map((s) => (
                   <option key={s} value={s}>
@@ -483,19 +483,19 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
           </label>
 
           {/* Footer Actions */}
-          <div className="pt-2 flex items-center justify-end gap-2 border-t border-white/10">
+          <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-white/10">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={isUploading}
-                className="px-4 py-2 text-xs font-semibold text-white/65 hover:text-white rounded-xl transition-colors cursor-pointer disabled:opacity-40"
+                className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 text-xs font-semibold text-white/65 hover:text-white bg-white/5 sm:bg-transparent rounded-xl transition-colors cursor-pointer disabled:opacity-40"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isUploading || isCompressingFile || !file || !hasConfirmedCopyrightRights}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-45 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.2)]"
+                className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-45 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.2)]"
               >
                 {isUploading ? (
                   <>

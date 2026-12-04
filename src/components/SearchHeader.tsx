@@ -1,5 +1,5 @@
-import React, { useRef, useEffect, useMemo } from 'react';
-import { Search, X, BookOpen, Upload, Lock } from 'lucide-react';
+import React, { useRef, useEffect, useMemo, useState } from 'react';
+import { Search, X, BookOpen, Upload, Lock, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { FilterState, StudentUser } from '../types/index.ts';
 import { MATERIAL_TYPE_LABELS } from '../data/seedData.ts';
 import { getAvailableProgramsForFilter } from '../lib/resourceService.ts';
@@ -28,6 +28,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
 }) => {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const availablePrograms = useMemo(() => getAvailableProgramsForFilter(), []);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   // Keyboard shortcut '/' to focus search
   useEffect(() => {
@@ -58,26 +59,31 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
     });
   };
 
-  const hasActiveFilters =
-    Boolean(filters.searchQuery) ||
-    filters.materialType !== 'all' ||
-    filters.subject !== 'all' ||
-    filters.courseCode !== 'all' ||
-    filters.academicYear !== 'all' ||
-    (Boolean(filters.programId) && filters.programId !== 'all') ||
-    (Boolean(filters.semesterNumber) && filters.semesterNumber !== 'all');
+  const activeDropdownFilterCount = [
+    filters.materialType !== 'all',
+    filters.subject !== 'all',
+    filters.courseCode !== 'all',
+    filters.academicYear !== 'all',
+    Boolean(filters.programId) && filters.programId !== 'all',
+    Boolean(filters.semesterNumber) && filters.semesterNumber !== 'all'
+  ].filter(Boolean).length;
+
+  const hasActiveFilters = Boolean(filters.searchQuery) || activeDropdownFilterCount > 0;
 
   return (
-    <section className="mb-6 font-outfit">
+    <section className="mb-5 sm:mb-6 font-outfit">
       {/* Study Library Header & Upload Material Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div>
-          <div className="flex items-center gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center justify-between gap-2">
             <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
               Study Library
             </h1>
+            <span className="sm:hidden text-[11px] font-mono text-cyan-300/85 tabular-nums">
+              {totalCount} {totalCount === 1 ? 'doc' : 'docs'}
+            </span>
           </div>
-          <p className="text-xs text-white/55 mt-0.5">
+          <p className="text-xs text-white/55 mt-0.5 leading-relaxed">
             {canUpload
               ? 'Browse, preview, download, and upload peer-shared study materials.'
               : 'Browse, preview, and download study materials. Sign in to upload your own notes.'}
@@ -89,7 +95,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
             <button
               type="button"
               onClick={onUploadMaterial}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.25)] active:scale-95 shrink-0 self-start sm:self-auto"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.25)] active:scale-95 shrink-0"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Upload Material</span>
@@ -99,7 +105,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
               type="button"
               onClick={onUploadMaterial}
               title="Only registered users can upload materials"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 text-white/75 hover:text-white font-semibold text-xs transition-all cursor-pointer shrink-0 self-start sm:self-auto"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-white/80 hover:text-white font-semibold text-xs transition-all cursor-pointer shrink-0"
             >
               <Lock className="w-3.5 h-3.5 text-cyan-400" />
               <span>Sign in to Upload</span>
@@ -117,15 +123,15 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
             type="text"
             value={filters.searchQuery}
             onChange={(e) => setFilters(prev => ({ ...prev, searchQuery: e.target.value }))}
-            placeholder="Search by course (e.g. Engineering, Thermodynamics), title, degree program, or uploader..."
-            className="w-full pl-9 sm:pl-11 pr-14 sm:pr-24 py-3 sm:py-3.5 text-xs sm:text-sm bg-white/5 border border-white/15 rounded-2xl shadow-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#00f0ff]/50 focus:border-[#00f0ff] transition-all backdrop-blur-md"
+            placeholder="Search courses, titles, programs, or uploaders..."
+            className="w-full min-h-[44px] pl-10 sm:pl-11 pr-11 sm:pr-24 py-2.5 sm:py-3.5 text-xs sm:text-sm bg-white/5 border border-white/15 rounded-2xl shadow-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#00f0ff]/50 focus:border-[#00f0ff] transition-all backdrop-blur-md"
           />
           {filters.searchQuery ? (
             <button
               type="button"
               onClick={() => setFilters(prev => ({ ...prev, searchQuery: '' }))}
-              className="absolute right-3.5 p-1 text-white/50 hover:text-white cursor-pointer"
-              title="Clear search"
+              aria-label="Clear search"
+              className="absolute right-2.5 w-8 h-8 flex items-center justify-center text-white/50 hover:text-white cursor-pointer rounded-lg"
             >
               <X className="w-4 h-4" />
             </button>
@@ -137,17 +143,58 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
         </div>
       </div>
 
-      {/* Dynamic Filter Controls Bar */}
+      {/* Adaptive Filter Controls Bar (Collapsible drawer on mobile <640px, inline row on sm+) */}
       <div className="glass-card p-3 sm:p-4 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-          {/* Dynamic Select Dropdowns & Sort */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        {/* Mobile Filter Toggle & Quick Sort Row */}
+        <div className="flex sm:hidden items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen(prev => !prev)}
+            aria-expanded={mobileFiltersOpen}
+            className={`min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+              mobileFiltersOpen || activeDropdownFilterCount > 0
+                ? 'bg-cyan-400/15 border-cyan-400/45 text-cyan-200'
+                : 'bg-white/5 border-white/15 text-white/85'
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+            <span>
+              Filters{activeDropdownFilterCount > 0 ? ` (${activeDropdownFilterCount})` : ''}
+            </span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform ${
+                mobileFiltersOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          <div className="flex items-center gap-2 min-w-0 flex-1 justify-end">
+            <select
+              value={filters.sortBy}
+              onChange={(e) => setFilters(prev => ({ ...prev, sortBy: e.target.value as any }))}
+              aria-label="Sort Materials"
+              className="min-h-[42px] max-w-[165px] w-full text-xs font-medium text-white/85 bg-white/5 border border-white/15 rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
+            >
+              <option value="latest" className="bg-stone-900 text-white">Newest First</option>
+              <option value="popular" className="bg-stone-900 text-white">Most Downloaded</option>
+              <option value="pages" className="bg-stone-900 text-white">Page Count</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Desktop always-visible flex row; Mobile collapsible 2-column grid */}
+        <div
+          className={`${
+            mobileFiltersOpen ? 'mt-3 pt-3 border-t border-white/10 block' : 'hidden'
+          } sm:mt-0 sm:pt-0 sm:border-t-0 sm:flex sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4`}
+        >
+          <div className="grid grid-cols-1 xs:grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 min-w-0">
             {/* Degree Program & Major Selector */}
             <select
               value={filters.programId || 'all'}
               onChange={(e) => setFilters(prev => ({ ...prev, programId: e.target.value }))}
               aria-label="Filter by Degree Program"
-              className="text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer"
+              className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
             >
               <option value="all" className="bg-stone-900 text-white">All Degree Programs</option>
               {availablePrograms.map(prog => (
@@ -162,7 +209,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
               value={filters.semesterNumber || 'all'}
               onChange={(e) => setFilters(prev => ({ ...prev, semesterNumber: e.target.value }))}
               aria-label="Filter by Semester"
-              className="text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer"
+              className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
             >
               <option value="all" className="bg-stone-900 text-white">All Semesters</option>
               {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
@@ -172,29 +219,29 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
               ))}
             </select>
 
-            {/* Course Category / Discipline Selector (e.g. Engineering, Computer Science, etc.) */}
+            {/* Course Category / Discipline Selector */}
             {availableSubjects.length > 0 && (
               <select
                 value={filters.subject === 'all' ? 'All Subjects' : filters.subject}
                 onChange={(e) => handleSubjectSelect(e.target.value)}
                 aria-label="Filter by Course Category"
-                className="text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer"
+                className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
               >
                 {availableSubjects.map(subj => (
                   <option key={subj} value={subj} className="bg-stone-900 text-white">
-                    {subj === 'All Subjects' ? 'All Course Categories' : subj}
+                    {subj === 'All Subjects' ? 'All Categories' : subj}
                   </option>
                 ))}
               </select>
             )}
 
-            {/* Course Name Selector (Categorized by Uploader's Course) */}
+            {/* Course Name Selector */}
             {availableCourses.length > 0 && (
               <select
                 value={filters.courseCode}
                 onChange={(e) => setFilters(prev => ({ ...prev, courseCode: e.target.value }))}
                 aria-label="Filter by Course"
-                className="text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer"
+                className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
               >
                 <option value="all" className="bg-stone-900 text-white">All Courses</option>
                 {availableCourses.map(course => (
@@ -210,7 +257,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
               value={filters.materialType}
               onChange={(e) => setFilters(prev => ({ ...prev, materialType: e.target.value }))}
               aria-label="Filter by Resource Type"
-              className="text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer"
+              className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
             >
               <option value="all" className="bg-stone-900 text-white">All Types</option>
               {Object.entries(MATERIAL_TYPE_LABELS)
@@ -228,7 +275,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
                 value={filters.academicYear}
                 onChange={(e) => setFilters(prev => ({ ...prev, academicYear: e.target.value }))}
                 aria-label="Filter by Academic Year"
-                className="text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer"
+                className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
               >
                 <option value="all" className="bg-stone-900 text-white">All Years</option>
                 {availableYears.map(yr => (
@@ -239,12 +286,12 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
               </select>
             )}
 
-            {/* Sort Order */}
+            {/* Desktop Sort Order (Mobile already shows Sort in top row) */}
             <select
               value={filters.sortBy}
               onChange={(e) => setFilters(prev => ({ ...prev, sortBy: e.target.value as any }))}
               aria-label="Sort Materials"
-              className="text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer"
+              className="hidden sm:block text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer"
             >
               <option value="latest" className="bg-stone-900 text-white">Newest First</option>
               <option value="popular" className="bg-stone-900 text-white">Most Downloaded</option>
@@ -255,15 +302,15 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="text-xs font-medium text-cyan-400 hover:text-white underline ml-1 cursor-pointer py-1"
+                className="text-xs font-semibold text-cyan-400 hover:text-white underline sm:ml-1 cursor-pointer py-2 sm:py-1 text-left xs:col-span-2 sm:col-span-1"
               >
-                Clear all
+                Clear all filters
               </button>
             )}
           </div>
 
-          {/* Dynamic Status / Active Count */}
-          <div className="flex items-center gap-2 text-xs text-white/50 shrink-0">
+          {/* Dynamic Status / Active Count (Desktop & Tablet) */}
+          <div className="hidden sm:flex items-center gap-2 text-xs text-white/50 shrink-0">
             <BookOpen className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
             <span className="tabular-nums font-mono text-white/80 text-[11px] sm:text-xs">
               {totalCount} {totalCount === 1 ? 'document' : 'documents'} found

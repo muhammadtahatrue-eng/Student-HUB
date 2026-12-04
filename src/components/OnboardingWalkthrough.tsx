@@ -1150,7 +1150,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
   // RENDER
   // --------------------------------------------------------------------------
   return (
-    <div className="relative z-10 flex-1 flex flex-col justify-center items-center px-4 py-8 sm:py-12 font-outfit">
+    <div className="relative z-10 flex-1 flex flex-col justify-center items-center px-4 py-6 sm:py-12 pb-24 md:pb-14 font-outfit">
       <div className="w-full max-w-xl">
         {/* Top Bar */}
         <div className="flex items-center justify-between mb-5">
@@ -1158,7 +1158,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
             <button
               type="button"
               onClick={onBackToHome}
-              className="inline-flex items-center gap-2 text-xs font-medium text-white/60 hover:text-white transition-colors cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-2 text-xs font-medium text-white/60 hover:text-white transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Xeusar</span>
@@ -1167,7 +1167,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
             <button
               type="button"
               onClick={onSignOut}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-rose-500/15 border border-white/10 hover:border-rose-500/30 text-xs font-medium text-white/70 hover:text-rose-200 transition-colors cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-rose-500/15 border border-white/10 hover:border-rose-500/30 text-xs font-medium text-white/70 hover:text-rose-200 transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
@@ -1185,11 +1185,11 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
         </div>
 
         {/* Main Centered Charcoal Walkthrough Card */}
-        <div className="bg-[#0c0e14]/95 border border-white/15 rounded-3xl p-6 sm:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
+        <div className="bg-[#0c0e14]/95 border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
           {/* Progress Indicator Header */}
           <div className="mb-6 pb-5 border-b border-white/10">
             <div className="flex items-center justify-between gap-3 mb-3">
-              <span className="text-[11px] font-mono font-semibold text-[#00f0ff] uppercase tracking-wider tabular-nums">
+              <span className="text-[11px] font-mono font-semibold text-[#00f0ff] uppercase tracking-wider tabular-nums shrink-0">
                 Step {activeStep} of 4
               </span>
               <span className="text-[11px] text-white/50 truncate">
@@ -1198,12 +1198,12 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
             </div>
 
             {/* 4-Segment Cyan Progress Bar */}
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
               {stepsMeta.map((step) => {
                 const isCompleted = step.num < activeStep;
                 const isCurrent = step.num === activeStep;
                 return (
-                  <div key={step.num} className="space-y-1.5">
+                  <div key={step.num} className="space-y-1.5 min-w-0">
                     <div
                       className={`h-1.5 rounded-full transition-all duration-300 ${
                         isCompleted
@@ -1213,9 +1213,9 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                           : 'bg-white/10'
                       }`}
                     />
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 min-w-0">
                       <span
-                        className={`text-[10px] font-mono tabular-nums ${
+                        className={`text-[10px] font-mono tabular-nums truncate ${
                           isCurrent
                             ? 'text-white font-semibold'
                             : isCompleted
@@ -1802,7 +1802,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                   type="button"
                   disabled
                   title="Email verification is already complete"
-                  className="px-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white/30 text-xs font-semibold inline-flex items-center gap-1.5 cursor-not-allowed"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white/30 text-xs font-semibold inline-flex items-center gap-1.5 cursor-not-allowed"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Previous</span>
@@ -1812,7 +1812,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                   type="button"
                   disabled={!isStep2Valid}
                   onClick={handleStep2Next}
-                  className="px-6 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.28)] inline-flex items-center gap-2"
+                  className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.28)] inline-flex items-center gap-2"
                 >
                   <span>Next</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1892,7 +1892,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                     setErrorMsg(null);
                     setActiveStep(2);
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/15 text-white/85 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/15 text-white/85 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Previous</span>
@@ -1902,7 +1902,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                   type="button"
                   disabled={!selectedTierKey}
                   onClick={handleStep3Next}
-                  className="px-6 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.28)] inline-flex items-center gap-2"
+                  className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.28)] inline-flex items-center gap-2"
                 >
                   <span>Next</span>
                   <ArrowRight className="w-4 h-4" />
@@ -2247,7 +2247,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
               )}
 
               {/* Step 4 Navigation & Final Completion Controls */}
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+              <div className="pt-4 border-t border-white/10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   disabled={isSavingFinal}
@@ -2255,7 +2255,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                     setErrorMsg(null);
                     setActiveStep(3);
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/10 disabled:opacity-40 border border-white/15 text-white/85 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/10 disabled:opacity-40 border border-white/15 text-white/85 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Previous</span>
@@ -2264,7 +2264,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                 <button
                   type="submit"
                   disabled={!isStep4Valid || isSavingFinal}
-                  className="px-6 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_24px_rgba(0,240,255,0.3)] inline-flex items-center gap-2"
+                  className="flex-1 sm:flex-initial min-h-[44px] justify-center px-5 sm:px-6 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_24px_rgba(0,240,255,0.3)] inline-flex items-center gap-2"
                 >
                   {isSavingFinal ? (
                     <>

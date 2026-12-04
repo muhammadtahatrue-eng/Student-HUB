@@ -12,7 +12,8 @@ import {
   Scale,
   Info,
   BookOpen,
-  ListFilter
+  ListFilter,
+  ChevronDown
 } from 'lucide-react';
 import {
   PRIVACY_POLICY_META,
@@ -38,6 +39,7 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
   const [activeSectionId, setActiveSectionId] = useState<string>(
     PRIVACY_POLICY_SECTIONS[0]?.id || 'privacy-3-1'
   );
+  const [tocOpen, setTocOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -45,6 +47,7 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
 
   const handleJumpToSection = (sectionId: string) => {
     setActiveSectionId(sectionId);
+    setTocOpen(false);
     const el = document.getElementById(sectionId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -81,42 +84,42 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
   return (
     <div className="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-24 md:pb-16 font-outfit text-white">
       {/* Top Return & Legal Context Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-8">
         <button
           type="button"
           onClick={onBackToHome}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs sm:text-sm font-semibold text-white/85 hover:text-white transition-all cursor-pointer self-start focus:outline-none focus:ring-2 focus:ring-cyan-400"
+          className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs sm:text-sm font-semibold text-white/85 hover:text-white transition-all cursor-pointer self-start focus:outline-none focus:ring-2 focus:ring-cyan-400"
         >
           <ArrowLeft className="w-4 h-4 text-cyan-400" />
           <span>Back to Homepage</span>
         </button>
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-white/60 font-jetbrains">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-white/60 font-jetbrains">
           {onOpenInfoCenter && (
             <>
               <button
                 type="button"
                 onClick={() => onOpenInfoCenter('about')}
-                className="hover:text-white transition-colors cursor-pointer inline-flex items-center gap-1"
+                className="hover:text-white transition-colors cursor-pointer inline-flex items-center gap-1 py-1"
               >
                 <Info className="w-3.5 h-3.5 text-cyan-400" />
                 <span>About Us</span>
               </button>
-              <span className="text-white/25">•</span>
+              <span className="text-white/25">·</span>
               <button
                 type="button"
                 onClick={() => onOpenInfoCenter('terms')}
-                className="hover:text-white transition-colors cursor-pointer inline-flex items-center gap-1"
+                className="hover:text-white transition-colors cursor-pointer inline-flex items-center gap-1 py-1"
               >
                 <Scale className="w-3.5 h-3.5 text-cyan-400" />
                 <span>Terms &amp; Conditions</span>
               </button>
-              <span className="text-white/25">•</span>
+              <span className="text-white/25">·</span>
             </>
           )}
           <a
             href={GENERAL_CONTACT_MAILTO}
-            className="text-cyan-300 hover:text-cyan-200 underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-cyan-400 rounded px-1"
+            className="text-cyan-300 hover:text-cyan-200 underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-cyan-400 rounded px-1 break-all"
           >
             {XEUSAR_CONTACT_EMAIL}
           </a>
@@ -124,7 +127,7 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
       </div>
 
       {/* Hero Banner Card */}
-      <header className="rounded-2xl sm:rounded-3xl border border-white/15 bg-black/60 backdrop-blur-xl p-6 sm:p-10 shadow-2xl mb-8">
+      <header className="rounded-2xl sm:rounded-3xl border border-white/15 bg-black/60 backdrop-blur-xl p-4 sm:p-10 shadow-2xl mb-6 sm:mb-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-6">
           <div className="space-y-3 max-w-3xl">
             <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-cyan-400 font-jetbrains">
@@ -184,20 +187,39 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
       </header>
 
       {/* Main Content Layout: Interactive Table of Contents + Full Policy Sections */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Table of Contents Navigation (Sticky on Desktop, Collapsible/Grid on Mobile) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+        {/* Table of Contents Navigation (Sticky on Desktop, Collapsible on Mobile/Tablet) */}
         <aside
           aria-label="Privacy Policy Table of Contents"
-          className="lg:col-span-4 lg:sticky lg:top-20 rounded-2xl sm:rounded-3xl border border-white/15 bg-[#0a0c12]/90 backdrop-blur-xl p-5 shadow-2xl"
+          className="lg:col-span-4 lg:sticky lg:top-20 rounded-2xl sm:rounded-3xl border border-white/15 bg-[#0a0c12]/90 backdrop-blur-xl p-4 sm:p-5 shadow-2xl"
         >
-          <div className="flex items-center gap-2 pb-3 mb-3 border-b border-white/10">
+          <button
+            type="button"
+            onClick={() => setTocOpen((prev) => !prev)}
+            aria-expanded={tocOpen}
+            className="lg:hidden w-full flex items-center justify-between gap-2 min-h-[42px] text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-2">
+              <ListFilter className="w-4 h-4 text-cyan-400 shrink-0" />
+              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider font-jetbrains text-white">
+                Table of Contents ({PRIVACY_POLICY_SECTIONS.length})
+              </span>
+            </div>
+            <ChevronDown
+              className={`w-4 h-4 text-white/60 transition-transform ${tocOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+
+          <div className="hidden lg:flex items-center gap-2 pb-3 mb-3 border-b border-white/10">
             <ListFilter className="w-4 h-4 text-cyan-400 shrink-0" />
             <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider font-jetbrains text-white">
               Table of Contents
             </h2>
           </div>
 
-          <nav className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1">
+          <nav
+            className={`${tocOpen ? 'grid mt-3 pt-3 border-t border-white/10' : 'hidden'} lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1`}
+          >
             {PRIVACY_POLICY_SECTIONS.map((sec) => {
               const isActive = activeSectionId === sec.id;
               return (
@@ -205,7 +227,7 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
                   key={sec.id}
                   type="button"
                   onClick={() => handleJumpToSection(sec.id)}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center gap-2.5 focus:outline-none focus:ring-2 focus:ring-cyan-400 ${
+                  className={`w-full min-h-[40px] text-left px-3 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center gap-2.5 focus:outline-none focus:ring-2 focus:ring-cyan-400 ${
                     isActive
                       ? 'bg-cyan-400/15 text-cyan-300 border border-cyan-400/35 font-semibold'
                       : 'text-white/70 hover:text-white hover:bg-white/5 border border-transparent'
@@ -221,13 +243,13 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
           </nav>
 
           {/* Direct Privacy Support Mini Card */}
-          <div className="mt-5 pt-4 border-t border-white/10 space-y-2">
+          <div className="mt-4 pt-3.5 border-t border-white/10 space-y-2">
             <div className="text-[11px] font-jetbrains uppercase tracking-wider text-white/50">
               Privacy &amp; Data Requests
             </div>
             <a
               href={PRIVACY_INQUIRY_MAILTO}
-              className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-black text-xs font-bold font-jetbrains transition-colors focus:outline-none focus:ring-2 focus:ring-white"
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-black text-xs font-bold font-jetbrains transition-colors focus:outline-none focus:ring-2 focus:ring-white"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>{XEUSAR_CONTACT_EMAIL}</span>
@@ -236,13 +258,13 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
         </aside>
 
         {/* Policy Sections Column */}
-        <div className="lg:col-span-8 rounded-2xl sm:rounded-3xl border border-white/15 bg-black/55 backdrop-blur-xl p-6 sm:p-10 shadow-2xl space-y-10">
+        <div className="lg:col-span-8 rounded-2xl sm:rounded-3xl border border-white/15 bg-black/55 backdrop-blur-xl p-4 sm:p-10 shadow-2xl space-y-8 sm:space-y-10">
           {PRIVACY_POLICY_SECTIONS.map((sec) => (
             <section
               key={sec.id}
               id={sec.id}
               aria-labelledby={`heading-${sec.id}`}
-              className="scroll-mt-28 space-y-4 pb-8 border-b border-white/10 last:border-b-0 last:pb-0"
+              className="scroll-mt-24 space-y-4 pb-6 sm:pb-8 border-b border-white/10 last:border-b-0 last:pb-0"
             >
               <h2
                 id={`heading-${sec.id}`}

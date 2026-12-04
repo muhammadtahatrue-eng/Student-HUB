@@ -409,8 +409,8 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
 
       {/* Custom Institution Modal Flow */}
       {isCustomFormOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md font-outfit animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md bg-[#0c0d12] border border-white/15 rounded-2xl shadow-2xl p-5 sm:p-6 text-white overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md font-outfit animate-in fade-in duration-200">
+          <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto bg-[#0c0d12] border-t sm:border border-white/15 rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-white">
             <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-cyan-500 via-amber-400 to-cyan-500" />
 
             <div className="flex items-start justify-between mb-4">
@@ -429,7 +429,8 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
                   setIsCustomFormOpen(false);
                   setCustomError(null);
                 }}
-                className="p-1 text-white/40 hover:text-white rounded-lg"
+                aria-label="Close modal"
+                className="min-w-[40px] min-h-[40px] p-2 text-white/40 hover:text-white rounded-xl flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -463,11 +464,11 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
                   value={customName}
                   onChange={e => setCustomName(e.target.value)}
                   placeholder="e.g. Government Postgraduate College Sialkot"
-                  className="w-full px-3 py-2 bg-white/[0.04] border border-white/15 rounded-xl text-xs text-white placeholder-white/30 focus:outline-none focus:border-cyan-400 transition-colors"
+                  className="w-full min-h-[42px] px-3 py-2 bg-white/[0.04] border border-white/15 rounded-xl text-xs text-white placeholder-white/30 focus:outline-none focus:border-cyan-400 transition-colors"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-white/80 mb-1">
                     City / District
@@ -477,7 +478,7 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
                     value={customCity}
                     onChange={e => setCustomCity(e.target.value)}
                     placeholder="e.g. Sialkot, Rawalpindi"
-                    className="w-full px-3 py-2 bg-white/[0.04] border border-white/15 rounded-xl text-xs text-white placeholder-white/30 focus:outline-none focus:border-cyan-400 transition-colors"
+                    className="w-full min-h-[42px] px-3 py-2 bg-white/[0.04] border border-white/15 rounded-xl text-xs text-white placeholder-white/30 focus:outline-none focus:border-cyan-400 transition-colors"
                   />
                 </div>
 
@@ -488,7 +489,7 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
                   <select
                     value={customProvince}
                     onChange={e => setCustomProvince(e.target.value)}
-                    className="w-full px-2.5 py-2 bg-[#12141a] border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:border-cyan-400 transition-colors"
+                    className="w-full min-h-[42px] px-2.5 py-2 bg-[#12141a] border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:border-cyan-400 transition-colors"
                   >
                     <option value="Punjab">Punjab</option>
                     <option value="Sindh">Sindh</option>
@@ -511,7 +512,7 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
                       key={sec}
                       type="button"
                       onClick={() => setCustomSector(sec)}
-                      className={`py-2 px-3 rounded-xl border text-xs font-semibold transition-all ${
+                      className={`min-h-[42px] py-2 px-3 rounded-xl border text-xs font-semibold transition-all ${
                         customSector === sec
                           ? 'bg-cyan-400 text-black border-cyan-400 font-bold shadow-sm'
                           : 'bg-white/[0.04] text-white/60 border-white/10 hover:text-white'
@@ -527,16 +528,16 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsCustomFormOpen(false)}
-                  className="flex-1 py-2 px-3 bg-white/5 hover:bg-white/10 text-white/70 rounded-xl text-xs transition-colors"
+                  className="flex-1 min-h-[44px] py-2 px-3 bg-white/5 hover:bg-white/10 text-white/70 rounded-xl text-xs transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 px-3 bg-cyan-400 hover:bg-cyan-300 text-black font-bold rounded-xl text-xs transition-all shadow-[0_0_15px_rgba(0,240,255,0.3)] flex items-center justify-center gap-1.5 active:scale-98"
+                  className="flex-1 min-h-[44px] py-2 px-3 bg-cyan-400 hover:bg-cyan-300 text-black font-bold rounded-xl text-xs transition-all shadow-[0_0_15px_rgba(0,240,255,0.3)] flex items-center justify-center gap-1.5 active:scale-98"
                 >
                   <Check className="w-3.5 h-3.5" />
-                  <span>Link & Unlock Campus</span>
+                  <span>Link &amp; Unlock Campus</span>
                 </button>
               </div>
             </form>

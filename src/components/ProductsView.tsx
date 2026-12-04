@@ -712,19 +712,19 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   return (
     <section
       aria-labelledby="xeusar-products-heading"
-      className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-14 pb-28 md:pb-20 font-outfit text-white flex flex-col justify-center min-h-[75vh]"
+      className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-14 pb-24 md:pb-20 font-outfit text-white flex flex-col justify-center min-h-[calc(100dvh-9rem)] md:min-h-[75vh]"
     >
       {isComingSoon && (
-        <div className="relative rounded-3xl border border-white/15 bg-black/60 backdrop-blur-2xl p-6 sm:p-12 md:p-16 shadow-[0_24px_80px_rgba(0,0,0,0.85)] overflow-hidden">
+        <div className="relative rounded-2xl sm:rounded-3xl border border-white/15 bg-black/60 backdrop-blur-2xl p-5 sm:p-12 md:p-16 shadow-[0_24px_80px_rgba(0,0,0,0.85)] overflow-hidden">
           {/* Subtle Ambient Radial Glow */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[28rem] h-[16rem] rounded-full bg-cyan-500/10 blur-3xl"
           />
 
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-center">
             {/* Left Column: Core Store Copy & Primary Action */}
-            <div className="lg:col-span-7 space-y-6 text-left">
+            <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-left">
               {/* Eyebrow Row */}
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-2 text-xs font-jetbrains font-semibold tracking-[0.2em] uppercase text-cyan-300">
@@ -736,7 +736,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
               {/* Main Heading */}
               <h1
                 id="xeusar-products-heading"
-                className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.08]"
+                className="text-[clamp(1.85rem,8vw,2.75rem)] sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.08]"
               >
                 Something Useful Is Coming.
               </h1>
@@ -760,11 +760,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
               </div>
 
               {/* Primary Action */}
-              <div className="pt-2">
+              <div className="pt-1 sm:pt-2">
                 <button
                   type="button"
                   onClick={onBackToHome}
-                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-black hover:bg-white/90 text-xs sm:text-sm font-black uppercase tracking-widest transition-all cursor-pointer shadow-[0_0_25px_rgba(255,255,255,0.25)] active:scale-95 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black"
+                  className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-black hover:bg-white/90 text-xs sm:text-sm font-black uppercase tracking-widest transition-all cursor-pointer shadow-[0_0_25px_rgba(255,255,255,0.25)] active:scale-95 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>Back to Home</span>
@@ -774,7 +774,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
             {/* Right Column: Animated 3D Holographic Scanner Product Box */}
             <div className="lg:col-span-5 flex items-center justify-center">
-              <div className="relative w-full max-w-[300px] aspect-square rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-transparent p-6 flex flex-col items-center justify-center shadow-inner overflow-hidden">
+              <div className="relative w-full max-w-[230px] sm:max-w-[300px] aspect-square rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-transparent p-5 sm:p-6 flex flex-col items-center justify-center shadow-inner overflow-hidden">
                 {/* Corner geometric accents (Stationary) */}
                 <div
                   aria-hidden="true"

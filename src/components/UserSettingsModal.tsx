@@ -658,12 +658,12 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="User Settings Window"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 overflow-hidden"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative bg-[#0b0d13]/95 border border-white/15 rounded-2xl sm:rounded-3xl shadow-[0_0_60px_rgba(0,240,255,0.14)] w-full max-w-4xl flex flex-col overflow-hidden backdrop-blur-2xl my-auto max-h-[92vh]">
+      <div className="relative bg-[#0b0d13]/95 border-t sm:border border-white/15 rounded-t-3xl sm:rounded-3xl shadow-[0_0_60px_rgba(0,240,255,0.14)] w-full max-w-4xl flex flex-col overflow-hidden backdrop-blur-2xl sm:my-auto max-h-[92dvh] sm:max-h-[92vh]">
         {/* Top Accent Glow */}
         <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-[#00f0ff] to-transparent" />
 
@@ -688,7 +688,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-white/40 hover:text-white rounded-xl transition-colors cursor-pointer hover:bg-white/10 shrink-0"
+            className="min-w-[40px] min-h-[40px] p-2 text-white/40 hover:text-white rounded-xl transition-colors cursor-pointer hover:bg-white/10 shrink-0 flex items-center justify-center"
             aria-label="Close User Settings"
           >
             <X className="w-5 h-5" />
@@ -735,7 +735,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                       setErrorMsg(null);
                       setSuccessMsg(null);
                     }}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer shrink-0 md:w-full ${
+                    className={`min-h-[42px] flex items-center gap-2.5 sm:gap-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer shrink-0 md:w-full ${
                       isActive
                         ? 'bg-cyan-400 text-black font-bold shadow-[0_0_20px_rgba(0,240,255,0.3)]'
                         : 'text-white/65 hover:text-white hover:bg-white/[0.05]'
@@ -777,7 +777,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
           </aside>
 
           {/* Right Content Pane */}
-          <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 text-xs text-white no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex-1 p-4 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] overflow-y-auto space-y-4 text-xs text-white no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {errorMsg && (
               <div className="p-3 bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl flex items-center gap-2.5 animate-in fade-in">
                 <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
@@ -1594,7 +1594,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                         onChange={(e) => onChangeRayBrightness?.(parseFloat(e.target.value))}
                         className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-white/15 accent-[#00f0ff] focus:outline-none"
                       />
-                      <div className="flex items-center justify-between gap-1.5 pt-0.5">
+                      <div className="grid grid-cols-2 sm:flex items-center justify-between gap-1.5 pt-0.5">
                         {[
                           { label: 'Subtle (25%)', value: 0.25 },
                           { label: 'Default (50%)', value: 0.5 },
@@ -1607,7 +1607,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                               key={preset.label}
                               type="button"
                               onClick={() => onChangeRayBrightness?.(preset.value)}
-                              className={`flex-1 py-1 px-1.5 rounded-lg text-[10px] font-mono transition-all cursor-pointer border text-center truncate ${
+                              className={`flex-1 min-h-[36px] py-1.5 px-2 rounded-lg text-[10px] font-mono transition-all cursor-pointer border text-center truncate ${
                                 isSelected
                                   ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-300 font-bold'
                                   : 'bg-white/[0.03] border-white/10 text-white/50 hover:text-white hover:bg-white/10'
@@ -1831,11 +1831,11 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                   </div>
 
                   {/* Mobile Sign Out Button */}
-                  <div className="md:hidden pt-1">
+                  <div className="md:hidden pt-1 pb-2">
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="w-full py-3 px-4 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full min-h-[44px] py-3 px-4 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <LogOut className="w-4 h-4" />
                       <span>Sign Out of Session</span>

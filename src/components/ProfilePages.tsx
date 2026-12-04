@@ -1713,7 +1713,7 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
             onChange={(e) => onChangeRayBrightness(parseFloat(e.target.value))}
             className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-white/15 accent-[#00f0ff]"
           />
-          <div className="flex items-center justify-between gap-1.5 pt-0.5">
+          <div className="grid grid-cols-2 sm:flex items-center justify-between gap-1.5 pt-0.5">
             {[
               { label: 'Subtle (25%)', value: 0.25 },
               { label: 'Default (50%)', value: 0.5 },
@@ -1726,7 +1726,7 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
                   key={preset.label}
                   type="button"
                   onClick={() => onChangeRayBrightness(preset.value)}
-                  className={`flex-1 py-1 px-1.5 rounded-lg text-[10px] font-mono transition-all cursor-pointer border text-center truncate ${
+                  className={`flex-1 min-h-[36px] py-1.5 px-2 rounded-lg text-[10px] font-mono transition-all cursor-pointer border text-center truncate ${
                     isSelected
                       ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-300 font-bold'
                       : 'bg-white/[0.03] border-white/10 text-white/50 hover:text-white hover:bg-white/10'
@@ -2063,21 +2063,21 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
   // PAGE MODE 2: DEDICATED PROFILE MANAGEMENT PAGE
   // ============================================================================
   return (
-    <div className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pl-14 sm:pl-20 md:pl-24 lg:px-8 py-6 sm:py-10 pb-24 md:pb-12 font-outfit">
+    <div className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-24 md:pr-8 lg:px-8 pt-5 sm:py-10 pb-24 md:pb-12 font-outfit">
       {/* Top Bar */}
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between mb-5 sm:mb-6 flex-wrap gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <button
             type="button"
             onClick={onBackToDashboard}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-white/80 hover:text-white transition-colors cursor-pointer"
+            className="min-h-[42px] self-start inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-white/80 hover:text-white transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Dashboard</span>
           </button>
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-              Account & Profile Management
+              Account &amp; Profile Management
             </h1>
             <p className="text-xs text-white/55">
               Manage your personal profile, academic information, settings, and learning preferences
@@ -2086,11 +2086,11 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-5 sm:gap-6 items-start">
         {/* Left Navigation Sidebar */}
-        <aside className="lg:sticky lg:top-6 self-start lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto bg-[#080a0f]/95 border border-white/15 rounded-2xl p-4 space-y-4 backdrop-blur-2xl">
+        <aside className="lg:sticky lg:top-6 self-start lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto bg-[#080a0f]/95 border border-white/15 rounded-2xl p-3.5 sm:p-4 space-y-3.5 sm:space-y-4 backdrop-blur-2xl">
           {/* User Summary Card */}
-          <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
+          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
             {avatarUrl ? (
               <img
                 src={avatarUrl}
@@ -2111,43 +2111,45 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
             </div>
           </div>
 
-          {/* Section Navigation */}
-          <nav className="space-y-1" aria-label="Profile Management Sections">
-            {[
-              { id: 'profile', label: 'My Profile', icon: UserIcon },
-              { id: 'academic', label: 'Academic Information', icon: GraduationCap },
-              { id: 'settings', label: 'Settings', icon: Settings },
-              { id: 'preferences', label: 'Preferences', icon: Sliders }
-            ].map((item) => {
-              const Icon = item.icon;
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setErrorMsg(null);
-                    setSuccessMsg(null);
-                    setActiveSection(item.id as ProfileManagementSection);
-                  }}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left ${
-                    isActive
-                      ? 'bg-cyan-400 text-black shadow-[0_0_18px_rgba(0,240,255,0.3)]'
-                      : 'text-white/70 hover:text-white hover:bg-white/5'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
+          {/* Section Navigation (2x2 compact grid on mobile/tablet, vertical rail on lg+) */}
+          <nav className="space-y-2 lg:space-y-1" aria-label="Profile Management Sections">
+            <div className="grid grid-cols-2 lg:grid-cols-1 gap-1.5 lg:gap-1">
+              {[
+                { id: 'profile', label: 'My Profile', icon: UserIcon },
+                { id: 'academic', label: 'Academic Info', icon: GraduationCap },
+                { id: 'settings', label: 'Settings', icon: Settings },
+                { id: 'preferences', label: 'Preferences', icon: Sliders }
+              ].map((item) => {
+                const Icon = item.icon;
+                const isActive = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setErrorMsg(null);
+                      setSuccessMsg(null);
+                      setActiveSection(item.id as ProfileManagementSection);
+                    }}
+                    className={`w-full min-h-[42px] flex items-center gap-2.5 lg:gap-3 px-3 lg:px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left ${
+                      isActive
+                        ? 'bg-cyan-400 text-black shadow-[0_0_18px_rgba(0,240,255,0.3)]'
+                        : 'text-white/70 hover:text-white bg-white/[0.02] lg:bg-transparent hover:bg-white/5 border border-white/5 lg:border-0'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
 
             {/* Logout Action */}
-            <div className="pt-3 mt-3 border-t border-white/10">
+            <div className="pt-2.5 lg:pt-3 lg:mt-3 border-t border-white/10">
               <button
                 type="button"
                 onClick={onSignOut}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-300 hover:text-rose-200 hover:bg-rose-500/15 border border-transparent hover:border-rose-500/30 transition-all cursor-pointer text-left"
+                className="w-full min-h-[42px] flex items-center justify-center lg:justify-start gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-300 hover:text-rose-200 hover:bg-rose-500/15 border border-rose-500/15 lg:border-transparent hover:border-rose-500/30 transition-all cursor-pointer text-left"
               >
                 <LogOut className="w-4 h-4 shrink-0" />
                 <span>Logout</span>
@@ -2157,7 +2159,7 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
         </aside>
 
         {/* Right Content Area */}
-        <div className="bg-[#080a0f]/95 border border-white/15 rounded-3xl p-5 sm:p-7 space-y-5 backdrop-blur-2xl min-w-0 w-full">
+        <div className="bg-[#080a0f]/95 border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-7 space-y-5 backdrop-blur-2xl min-w-0 w-full">
           {errorMsg && (
             <div
               role="alert"
@@ -2189,7 +2191,7 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
               type="button"
               disabled={isSaving}
               onClick={() => handleSaveProfile(true)}
-              className="px-6 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-50 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.3)] flex items-center gap-2"
+              className="w-full sm:w-auto min-h-[44px] justify-center px-6 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-50 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.3)] flex items-center gap-2"
             >
               {isSaving ? (
                 <>

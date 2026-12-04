@@ -7,7 +7,6 @@ import {
   GraduationCap,
   PanelLeftClose,
   ChevronRight,
-  ChevronUp,
   MessageSquare
 } from 'lucide-react';
 import { StudentUser, FilterState, SupabaseConfig } from '../types/index.ts';
@@ -59,68 +58,164 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
     });
   };
 
-  const isHorizontalDock = screenLayout.isShortLandscape;
+  // Switch to a full bottom dock on ALL mobile viewports (portrait phones + short landscape)
+  // so main views get 100% full width on mobile with zero left-gutter cramping.
+  const isBottomDock = screenLayout.isMobile;
   const density = screenLayout.density;
 
-  // Dynamic sizing classes scaled to the current device screen ratio & viewport density
-  const asidePositionClass = isHorizontalDock
-    ? 'fixed bottom-2.5 left-1/2 -translate-x-1/2 z-40 font-outfit select-none max-w-[calc(100vw-1rem)]'
-    : `fixed top-1/2 -translate-y-1/2 z-40 font-outfit select-none transition-transform duration-200 ${
-        density === 'compact'
-          ? 'left-2'
-          : density === 'balanced'
-          ? 'left-3.5'
-          : 'left-5 md:left-6'
-      }`;
+  if (isBottomDock) {
+    const mobileItems: {
+      id: string;
+      label: string;
+      icon: React.FC<{ className?: string }>;
+      isActive: boolean;
+      onClick: () => void;
+    }[] = [
+      {
+        id: 'overview',
+        label: 'Overview',
+        icon: Home,
+        isActive: currentTab === 'landing',
+        onClick: () => setCurrentTab('landing')
+      },
+      {
+        id: 'browse',
+        label: 'Library',
+        icon: BookOpen,
+        isActive: currentTab === 'browse' && (!filters || filters.materialType === 'all'),
+        onClick: () => {
+          setCurrentTab('browse');
+          if (setFilters) {
+            setFilters(prev => ({ ...prev, materialType: 'all' }));
+          }
+        }
+      }
+    ];
 
-  const containerLayoutClass = isHorizontalDock
-    ? 'flex-row items-center gap-1.5 p-1.5 rounded-2xl overflow-x-auto no-scrollbar'
-    : density === 'compact'
-    ? 'flex-col items-center gap-1 p-1.5 rounded-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto no-scrollbar'
-    : density === 'balanced'
-    ? 'flex-col items-center gap-1.5 p-2 rounded-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto no-scrollbar'
-    : 'flex-col items-center gap-2 p-2.5 rounded-3xl max-h-[calc(100dvh-2rem)] overflow-y-auto no-scrollbar';
+    if (isAdmin) {
+      mobileItems.push(
+        {
+          id: 'program',
+          label: 'Program',
+          icon: GraduationCap,
+          isActive: currentTab === 'program' || currentTab === 'university',
+          onClick: onOpenMyProgram
+        },
+        {
+          id: 'explore',
+          label: 'Explore',
+          icon: Compass,
+          isActive: currentTab === 'explore',
+          onClick: onOpenExplore
+        },
+        {
+          id: 'forum',
+          label: 'Forum',
+          icon: MessageSquare,
+          isActive: currentTab === 'forum',
+          onClick: () => setCurrentTab('forum')
+        }
+      );
+    }
+
+    const accountLabel =
+      user && !user.isGuest ? 'Profile' : 'Log In';
+
+    return (
+      <nav
+        aria-label="Mobile Taskbar"
+        className={`fixed z-40 left-2.5 right-2.5 mx-auto max-w-md bg-[#0b0d14]/94 border border-white/15 shadow-[0_10px_35px_rgba(0,0,0,0.88)] backdrop-blur-2xl flex items-center justify-around gap-1 font-outfit select-none ${
+          screenLayout.isShortLandscape
+            ? 'bottom-2 rounded-xl p-1'
+            : 'bottom-[max(0.5rem,env(safe-area-inset-bottom))] rounded-2xl p-1.5'
+        }`}
+      >
+        {mobileItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={item.onClick}
+              className={`min-w-0 flex-1 min-h-[44px] flex items-center justify-center rounded-xl transition-all cursor-pointer active:scale-95 ${
+                screenLayout.isShortLandscape
+                  ? 'flex-row gap-1.5 px-2 py-1.5'
+                  : 'flex-col py-1.5 px-1'
+              } ${
+                item.isActive
+                  ? 'bg-cyan-400/15 text-[#00f0ff] font-bold'
+                  : 'text-white/65 hover:text-white'
+              }`}
+            >
+              <Icon
+                className={`shrink-0 ${
+                  screenLayout.isShortLandscape ? 'w-3.5 h-3.5' : 'w-4 h-4 mb-0.5'
+                }`}
+              />
+              <span className="truncate max-w-full text-[11px] leading-tight tracking-tight whitespace-nowrap">
+                {item.label}
+              </span>
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={() => onOpenAuthModal(user && !user.isGuest ? 'profile' : 'signin')}
+          className={`min-w-0 flex-1 min-h-[44px] flex items-center justify-center rounded-xl transition-all cursor-pointer active:scale-95 text-white/75 hover:text-white ${
+            screenLayout.isShortLandscape
+              ? 'flex-row gap-1.5 px-2 py-1.5'
+              : 'flex-col py-1.5 px-1'
+          }`}
+        >
+          {user?.avatarUrl ? (
+            <img
+              src={user.avatarUrl}
+              alt={user.name || 'Student'}
+              className={`rounded-full object-cover border border-cyan-400/70 shrink-0 ${
+                screenLayout.isShortLandscape ? 'w-4 h-4' : 'w-4 h-4 mb-0.5'
+              }`}
+            />
+          ) : (
+            <UserIcon
+              className={`shrink-0 ${
+                screenLayout.isShortLandscape ? 'w-3.5 h-3.5' : 'w-4 h-4 mb-0.5'
+              }`}
+            />
+          )}
+          <span className="truncate max-w-full text-[11px] leading-tight tracking-tight whitespace-nowrap">
+            {accountLabel}
+          </span>
+        </button>
+      </nav>
+    );
+  }
+
+  // Tablet & Desktop floating left vertical taskbar
+  const asidePositionClass = `fixed top-1/2 -translate-y-1/2 z-40 font-outfit select-none transition-transform duration-200 ${
+    density === 'balanced' ? 'left-3.5' : 'left-5 md:left-6'
+  }`;
+
+  const containerLayoutClass =
+    density === 'balanced'
+      ? 'flex-col items-center gap-1.5 p-2 rounded-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto no-scrollbar'
+      : 'flex-col items-center gap-2 p-2.5 rounded-3xl max-h-[calc(100dvh-2rem)] overflow-y-auto no-scrollbar';
 
   const buttonSizeClass =
-    isHorizontalDock || density === 'compact'
-      ? 'w-8 h-8 rounded-xl'
-      : density === 'balanced'
-      ? 'w-9 h-9 rounded-xl'
-      : 'w-10 h-10 rounded-full';
+    density === 'balanced' ? 'w-9 h-9 rounded-xl' : 'w-10 h-10 rounded-full';
 
-  const iconSizeClass =
-    isHorizontalDock || density === 'compact'
-      ? 'w-4 h-4'
-      : density === 'balanced'
-      ? 'w-4 h-4'
-      : 'w-[18px] h-[18px]';
+  const iconSizeClass = density === 'balanced' ? 'w-4 h-4' : 'w-[18px] h-[18px]';
+  const dividerClass = 'w-5 h-px bg-white/15 my-0.5 shrink-0';
+  const tooltipClass =
+    'pointer-events-none absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-black/90 backdrop-blur-md text-white text-[11px] font-medium font-outfit rounded-lg border border-white/15 shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-50';
 
-  const dividerClass = isHorizontalDock
-    ? 'h-5 w-px bg-white/15 mx-0.5 shrink-0'
-    : 'w-5 h-px bg-white/15 my-0.5 shrink-0';
-
-  const tooltipPositionClass = isHorizontalDock
-    ? 'bottom-full mb-2.5 left-1/2 -translate-x-1/2'
-    : 'left-full ml-3 top-1/2 -translate-y-1/2';
-
-  const tooltipClass = `pointer-events-none absolute ${tooltipPositionClass} px-2.5 py-1 bg-black/90 backdrop-blur-md text-white text-[11px] font-medium font-outfit rounded-lg border border-white/15 shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-50`;
-
-  // Minimized collapsed state: Sleek mini handle with maximize button
   if (isMinimized) {
     return (
       <aside
         aria-label="Vertical Taskbar (Minimized)"
-        className={
-          isHorizontalDock
-            ? 'fixed bottom-2.5 left-1/2 -translate-x-1/2 z-40 font-outfit select-none'
-            : 'fixed left-2 sm:left-3 top-1/2 -translate-y-1/2 z-40 font-outfit select-none'
-        }
+        className="fixed left-3 top-1/2 -translate-y-1/2 z-40 font-outfit select-none"
       >
-        <div
-          className={`bg-black/80 backdrop-blur-2xl border border-white/20 hover:border-cyan-400/50 rounded-2xl shadow-2xl p-1.5 flex ${
-            isHorizontalDock ? 'flex-row' : 'flex-col'
-          } items-center gap-1.5 transition-all group`}
-        >
+        <div className="bg-black/80 backdrop-blur-2xl border border-white/20 hover:border-cyan-400/50 rounded-2xl shadow-2xl p-1.5 flex flex-col items-center gap-1.5 transition-all group">
           <button
             type="button"
             onClick={toggleMinimized}
@@ -128,11 +223,7 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
             title="Maximize taskbar"
             className="w-8 h-8 rounded-xl flex items-center justify-center bg-cyan-400/10 hover:bg-cyan-400 text-cyan-300 hover:text-black transition-all cursor-pointer shadow-[0_0_15px_rgba(0,240,255,0.25)] active:scale-95 relative"
           >
-            {isHorizontalDock ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
-              <ChevronRight className="w-4 h-4" />
-            )}
+            <ChevronRight className="w-4 h-4" />
             <span className={tooltipClass}>Maximize Taskbar</span>
           </button>
 
@@ -150,13 +241,11 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
     );
   }
 
-  // Maximized adaptive taskbar
   return (
     <aside aria-label="Taskbar" className={asidePositionClass}>
       <div
         className={`bg-black/75 backdrop-blur-2xl border border-white/15 shadow-2xl shadow-black/90 flex ${containerLayoutClass}`}
       >
-        {/* Minimize Button */}
         <button
           type="button"
           onClick={toggleMinimized}
@@ -170,7 +259,6 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
 
         <div className={dividerClass} />
 
-        {/* Task 1: Overview (Landing page) */}
         <button
           type="button"
           onClick={() => setCurrentTab('landing')}
@@ -185,7 +273,6 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
           <span className={tooltipClass}>Overview</span>
         </button>
 
-        {/* Task 2: Study Library */}
         <button
           type="button"
           onClick={() => {
@@ -207,7 +294,6 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
 
         {isAdmin && (
           <>
-            {/* Task 3: My Program (Admin Only) */}
             <button
               type="button"
               onClick={onOpenMyProgram}
@@ -224,7 +310,6 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
               </span>
             </button>
 
-            {/* Task 4: Explore Programs (Admin Only) */}
             <button
               type="button"
               onClick={onOpenExplore}
@@ -239,7 +324,6 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
               <span className={tooltipClass}>Explore Programs</span>
             </button>
 
-            {/* Task 5: Public Forum / Threads (Admin Only) */}
             <button
               type="button"
               onClick={() => setCurrentTab('forum')}
@@ -256,10 +340,8 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
           </>
         )}
 
-        {/* Gutter separator */}
         <div className={dividerClass} />
 
-        {/* Student Profile & Settings */}
         <button
           type="button"
           onClick={() => onOpenAuthModal(user && !user.isGuest ? 'profile' : 'signin')}
