@@ -88,13 +88,13 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
         <button
           type="button"
           onClick={onBackToHome}
-          className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs sm:text-sm font-semibold text-white/85 hover:text-white transition-all cursor-pointer self-start focus:outline-none focus:ring-2 focus:ring-cyan-400"
+          className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0c1017] hover:bg-white/[0.06] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors cursor-pointer self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
         >
-          <ArrowLeft className="w-4 h-4 text-cyan-400" />
-          <span>Back to Homepage</span>
+          <ArrowLeft className="w-4 h-4 text-cyan-300" />
+          <span>Back to Overview</span>
         </button>
 
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-white/60 font-jetbrains">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-[#8b95a5] font-jetbrains">
           {onOpenInfoCenter && (
             <>
               <button
@@ -102,7 +102,7 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
                 onClick={() => onOpenInfoCenter('about')}
                 className="hover:text-white transition-colors cursor-pointer inline-flex items-center gap-1 py-1"
               >
-                <Info className="w-3.5 h-3.5 text-cyan-400" />
+                <Info className="w-3.5 h-3.5 text-cyan-300" />
                 <span>About Us</span>
               </button>
               <span className="text-white/25">·</span>
@@ -111,7 +111,7 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
                 onClick={() => onOpenInfoCenter('terms')}
                 className="hover:text-white transition-colors cursor-pointer inline-flex items-center gap-1 py-1"
               >
-                <Scale className="w-3.5 h-3.5 text-cyan-400" />
+                <Scale className="w-3.5 h-3.5 text-cyan-300" />
                 <span>Terms &amp; Conditions</span>
               </button>
               <span className="text-white/25">·</span>
@@ -119,36 +119,34 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
           )}
           <a
             href={GENERAL_CONTACT_MAILTO}
-            className="text-cyan-300 hover:text-cyan-200 underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-cyan-400 rounded px-1 break-all"
+            className="text-cyan-300 hover:text-cyan-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded px-1 break-all"
           >
             {XEUSAR_CONTACT_EMAIL}
           </a>
         </div>
       </div>
 
-      {/* Hero Banner Card */}
-      <header className="rounded-2xl sm:rounded-3xl border border-white/15 bg-black/60 backdrop-blur-xl p-4 sm:p-10 shadow-2xl mb-6 sm:mb-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-6">
+      {/* Hero Banner Header */}
+      <header className="rounded-xl border border-white/[0.09] bg-[#0c1017]/85 backdrop-blur-md p-5 sm:p-10 mb-6 sm:mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/[0.08] pb-6">
           <div className="space-y-3 max-w-3xl">
-            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-cyan-400 font-jetbrains">
-              <Shield className="w-3.5 h-3.5 shrink-0" />
-              <span>{PRIVACY_POLICY_META.eyebrow}</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white">
+            <p className="text-xs font-medium text-cyan-300">
+              {PRIVACY_POLICY_META.eyebrow}
+            </p>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
               {PRIVACY_POLICY_META.pageTitle}
             </h1>
-            <p className="text-xs sm:text-base text-white/80 leading-relaxed">
+            <p className="text-xs sm:text-base text-[#b3bccb] leading-relaxed">
               {PRIVACY_POLICY_META.summary}
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-2 shrink-0">
-            <div className="text-xs font-jetbrains text-white/80 bg-white/5 border border-white/10 px-3.5 py-1.5 rounded-full">
-              Effective Date: <span className="text-cyan-300 font-semibold">{PRIVACY_POLICY_META.effectiveDate}</span>
-            </div>
-            <div className="text-xs font-jetbrains text-white/60 bg-white/[0.03] border border-white/10 px-3.5 py-1.5 rounded-full">
-              Last Updated: {PRIVACY_POLICY_META.lastUpdated}
-            </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-jetbrains text-[#8b95a5] shrink-0">
+            <span>
+              Effective <span className="text-white">{PRIVACY_POLICY_META.effectiveDate}</span>
+            </span>
+            <span aria-hidden="true" className="text-white/25">·</span>
+            <span>Updated {PRIVACY_POLICY_META.lastUpdated}</span>
           </div>
         </div>
 
@@ -334,17 +332,18 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
                     {sec.providers.map((provider) => (
                       <div
                         key={provider.name}
-                        className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5"
+                        className="p-4 sm:p-5 rounded-xl bg-white/[0.025] border border-white/[0.08] space-y-1.5"
                       >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm sm:text-base font-bold text-white">
                             {provider.name}
                           </span>
-                          <span className="text-[11px] font-jetbrains text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 px-2.5 py-0.5 rounded-full self-start sm:self-auto">
+                          <span aria-hidden="true" className="text-white/25">·</span>
+                          <span className="text-xs font-jetbrains text-cyan-300">
                             {provider.role}
                           </span>
                         </div>
-                        <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
+                        <p className="text-xs sm:text-sm text-[#b3bccb] leading-relaxed">
                           {renderFormattedText(provider.description)}
                         </p>
                       </div>
@@ -387,31 +386,31 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
 
                 {/* Contact Section Card (Section 3.14) */}
                 {sec.isContactSection && (
-                  <div className="mt-4 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-cyan-950/30 via-black/70 to-black/80 border border-cyan-400/35 space-y-4">
+                  <div className="mt-4 p-5 sm:p-6 rounded-xl bg-[#0a0e14] border border-white/12 space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="p-4 rounded-xl bg-black/50 border border-white/10">
-                        <div className="text-[11px] uppercase tracking-wider text-white/50 font-jetbrains mb-1">
+                      <div className="p-4 rounded-lg bg-white/[0.03] border border-white/[0.08]">
+                        <div className="text-[11px] font-jetbrains text-[#8b95a5] mb-1">
                           Privacy &amp; Support Email
                         </div>
                         <a
                           href={GENERAL_CONTACT_MAILTO}
-                          className="text-sm sm:text-base font-bold font-jetbrains text-cyan-300 hover:text-cyan-200 underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-cyan-400 rounded"
+                          className="text-sm sm:text-base font-bold font-jetbrains text-cyan-300 hover:text-cyan-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded break-all"
                         >
                           {XEUSAR_CONTACT_EMAIL}
                         </a>
                       </div>
 
-                      <div className="p-4 rounded-xl bg-black/50 border border-white/10">
-                        <div className="text-[11px] uppercase tracking-wider text-white/50 font-jetbrains mb-1">
+                      <div className="p-4 rounded-lg bg-white/[0.03] border border-white/[0.08]">
+                        <div className="text-[11px] font-jetbrains text-[#8b95a5] mb-1">
                           Platform
                         </div>
                         <button
                           type="button"
                           onClick={onBackToHome}
-                          className="text-sm sm:text-base font-bold font-jetbrains text-white hover:text-cyan-300 underline underline-offset-4 inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400 rounded"
+                          className="text-sm sm:text-base font-bold font-jetbrains text-white hover:text-cyan-300 underline underline-offset-4 inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded"
                         >
                           <span>Xeusar — Free Educational Platform</span>
-                          <ExternalLink className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                          <ExternalLink className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
                         </button>
                       </div>
                     </div>
@@ -419,14 +418,14 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
                     <div className="flex flex-wrap items-center gap-3 pt-1">
                       <a
                         href={PRIVACY_INQUIRY_MAILTO}
-                        className="px-4 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-black text-xs font-bold transition-colors inline-flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-white"
+                        className="min-h-[40px] px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-[#07090d] text-xs font-semibold transition-colors inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         <Mail className="w-3.5 h-3.5" />
                         <span>Send Privacy Inquiry</span>
                       </a>
                       <a
                         href={ACCOUNT_DELETION_MAILTO}
-                        className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold transition-colors inline-flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                        className="min-h-[40px] px-4 py-2 rounded-lg bg-white/[0.07] hover:bg-white/[0.12] border border-white/15 text-white text-xs font-semibold transition-colors inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                       >
                         <Mail className="w-3.5 h-3.5 text-cyan-300" />
                         <span>Request Account Deletion</span>
@@ -439,33 +438,33 @@ export const PrivacyPolicyView: React.FC<PrivacyPolicyViewProps> = ({
           ))}
 
           {/* Bottom Navigation Bar inside Policy Document */}
-          <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <button
               type="button"
               onClick={onBackToHome}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-black hover:bg-white/90 text-xs sm:text-sm font-bold transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400"
+              className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white text-[#07090d] hover:bg-[#e5e9f0] text-xs sm:text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Back to Homepage</span>
+              <span>Back to Overview</span>
             </button>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               {onOpenInfoCenter && (
                 <button
                   type="button"
                   onClick={() => onOpenInfoCenter('terms')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white/80 hover:text-white transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-xs font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                 >
-                  <Scale className="w-3.5 h-3.5 text-cyan-400" />
+                  <Scale className="w-3.5 h-3.5 text-cyan-300" />
                   <span>Terms &amp; Conditions</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={onOpenLibrary}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white/80 hover:text-white transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-xs font-semibold text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
               >
-                <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
+                <BookOpen className="w-3.5 h-3.5 text-cyan-300" />
                 <span>Study Library</span>
               </button>
             </div>

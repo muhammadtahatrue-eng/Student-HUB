@@ -36,20 +36,20 @@ export const NoteCard: React.FC<NoteCardProps> = ({
   const courseDisplay = getNoteCourseDisplay(note);
 
   return (
-    <article className="glass-card p-4 sm:p-6 flex flex-col justify-between font-outfit text-white group min-w-0">
+    <article className="glass-card p-4 sm:p-5 flex flex-col justify-between font-outfit text-white group min-w-0">
       <div className="min-w-0">
         {/* Unboxed Metadata Line with typographic separators (Zero-Pill Discipline) */}
         <div className="flex items-start justify-between gap-2 mb-2">
-          <div className="flex items-center flex-wrap gap-1.5 text-xs text-white/50 font-jetbrains min-w-0">
-            <span className="font-bold text-white tracking-wide break-words">{courseCategory}</span>
+          <div className="flex items-center flex-wrap gap-1.5 text-xs text-[#8b95a5] font-jetbrains min-w-0">
+            <span className="font-semibold text-cyan-300 tracking-wide break-words">{courseCategory}</span>
             {courseDisplay && courseDisplay.toLowerCase() !== courseCategory.toLowerCase() && (
               <>
                 <span aria-hidden="true" className="text-white/20">·</span>
-                <span className="break-words">{courseDisplay}</span>
+                <span className="break-words text-[#b3bccb]">{courseDisplay}</span>
               </>
             )}
             <span aria-hidden="true" className="text-white/20">·</span>
-            <span className="text-white/60">{typeInfo.label}</span>
+            <span className="text-[#8b95a5]">{typeInfo.label}</span>
           </div>
 
           {canManage && (onEdit || onDelete) && (
@@ -58,7 +58,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                 <button
                   type="button"
                   onClick={() => onEdit(note)}
-                  className="p-2 -mr-1 text-white/45 hover:text-cyan-400 transition-colors cursor-pointer rounded-lg"
+                  className="p-2 -mr-1 text-white/45 hover:text-cyan-300 transition-colors cursor-pointer rounded-lg"
                   title="Edit resource metadata"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
@@ -68,7 +68,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                 <button
                   type="button"
                   onClick={() => onDelete(note)}
-                  className="p-2 -mr-1 text-white/45 hover:text-red-400 transition-colors cursor-pointer rounded-lg"
+                  className="p-2 -mr-1 text-white/45 hover:text-rose-400 transition-colors cursor-pointer rounded-lg"
                   title="Delete shared resource"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -80,7 +80,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
 
         {/* Shared Program & Semester Association Line */}
         {(note.programName || note.semesterNumber) && (
-          <div className="flex items-center flex-wrap gap-1.5 text-[11px] text-cyan-300/80 mb-1.5 font-jetbrains">
+          <div className="flex items-center flex-wrap gap-1.5 text-[11px] text-[#9aa3b2] mb-1.5 font-jetbrains">
             {note.programName && <span className="truncate max-w-full">{note.programName}</span>}
             {note.programName && note.semesterNumber && (
               <span aria-hidden="true" className="text-white/20">·</span>
@@ -92,18 +92,18 @@ export const NoteCard: React.FC<NoteCardProps> = ({
         {/* Note Title */}
         <h3
           onClick={() => onPreview(note)}
-          className="text-base sm:text-lg font-bold text-white leading-snug mb-2 hover:text-white/80 cursor-pointer line-clamp-2 transition-colors break-words"
+          className="text-base sm:text-lg font-bold text-white leading-snug mb-2 hover:text-cyan-200 cursor-pointer line-clamp-2 transition-colors break-words"
         >
           {note.title}
         </h3>
 
         {/* Note Description */}
-        <p className="text-xs text-white/60 leading-relaxed line-clamp-3 mb-4">
+        <p className="text-xs text-[#8b95a5] leading-relaxed line-clamp-3 mb-4">
           {note.description}
         </p>
 
         {/* Academic Details Metadata: Clean unboxed text */}
-        <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-xs text-white/45 mb-4 pb-3 border-t border-white/10 pt-3">
+        <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-xs text-[#7e8899] mb-4 pb-3 border-t border-white/[0.08] pt-3">
           <span className="truncate max-w-[160px] sm:max-w-none">{note.professor}</span>
           <span aria-hidden="true" className="text-white/20">·</span>
           <span className="tabular-nums font-mono">{note.academicYear}</span>
@@ -118,7 +118,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
 
       <div>
         {/* Document Stats: Tabular figures & Clean layout */}
-        <div className="flex items-center justify-between text-xs text-white/55 mb-3.5 font-jetbrains">
+        <div className="flex items-center justify-between text-xs text-[#8b95a5] mb-3.5 font-jetbrains">
           <div className="flex items-center gap-3 tabular-nums">
             <span className="flex items-center gap-1">
               <FileText className="w-3.5 h-3.5 text-white/40" />
@@ -136,19 +136,19 @@ export const NoteCard: React.FC<NoteCardProps> = ({
               <button
                 type="button"
                 onClick={() => onUpvote(note.id)}
-                className={`flex items-center gap-1 py-1 px-1.5 -mr-1.5 rounded-lg transition-colors cursor-pointer ${
+                className={`flex items-center gap-1 py-1 px-1.5 -mr-1.5 rounded-md transition-colors cursor-pointer ${
                   note.hasUpvoted
-                    ? 'text-white font-bold'
-                    : 'text-white/55 hover:text-white'
+                    ? 'text-cyan-300 font-semibold'
+                    : 'text-[#8b95a5] hover:text-white'
                 }`}
                 title="Helpful study resource"
               >
-                <ThumbsUp className={`w-3.5 h-3.5 ${note.hasUpvoted ? 'fill-white text-white' : ''}`} />
+                <ThumbsUp className={`w-3.5 h-3.5 ${note.hasUpvoted ? 'fill-cyan-300 text-cyan-300' : ''}`} />
                 {note.upvotesCount}
               </button>
             ) : (
               <span
-                className="flex items-center gap-1 text-white/45"
+                className="flex items-center gap-1 text-[#7e8899]"
                 title="Sign in to upvote materials"
               >
                 <ThumbsUp className="w-3.5 h-3.5" />
@@ -163,15 +163,15 @@ export const NoteCard: React.FC<NoteCardProps> = ({
           <button
             type="button"
             onClick={() => onPreview(note)}
-            className="flex-1 min-h-[42px] sm:min-h-[36px] flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold text-white/90 bg-white/10 hover:bg-white/20 rounded-full transition-colors cursor-pointer active:scale-95"
+            className="flex-1 min-h-[40px] sm:min-h-[36px] flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold text-white bg-white/[0.08] hover:bg-white/[0.14] rounded-lg transition-colors cursor-pointer active:scale-[0.99]"
           >
-            <Eye className="w-3.5 h-3.5" />
-            Preview PDF
+            <Eye className="w-3.5 h-3.5 text-cyan-300" />
+            <span>Preview PDF</span>
           </button>
           <button
             type="button"
             onClick={() => onDownload(note)}
-            className="min-h-[42px] sm:min-h-[36px] flex items-center justify-center gap-1.5 py-2 px-4 text-xs font-bold text-black bg-white hover:bg-white/90 rounded-full transition-all cursor-pointer shadow-md active:scale-95"
+            className="min-h-[40px] sm:min-h-[36px] flex items-center justify-center gap-1.5 py-2 px-4 text-xs font-semibold text-[#07090d] bg-white hover:bg-[#e5e9f0] rounded-lg transition-colors cursor-pointer active:scale-[0.99]"
             title="Download PDF"
           >
             <Download className="w-3.5 h-3.5" />
