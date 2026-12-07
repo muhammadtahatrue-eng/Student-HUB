@@ -5,8 +5,6 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "start": "node server.ts",
-    "mcp": "node mcp-server.ts",
     "build": "vite build && node scripts/postbuild.js",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist --dotfiles",

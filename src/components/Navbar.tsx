@@ -11,8 +11,7 @@ import {
   Shield,
   MoreHorizontal,
   X,
-  ChevronRight,
-  KeyRound
+  ChevronRight
 } from 'lucide-react';
 import { SupabaseConfig, StudentUser } from '../types/index.ts';
 import { useScreenLayout } from '../lib/useScreenLayout.ts';
@@ -33,7 +32,6 @@ interface NavbarProps {
   onOpenSupabaseModal?: () => void;
   user: StudentUser | null;
   onOpenAuthModal: (mode?: 'signin' | 'signup' | 'settings' | 'profile') => void;
-  onOpenAiConnector?: () => void;
   onOpenCodeDrawer?: () => void;
   onSignOut?: () => void;
 }
@@ -43,7 +41,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   setCurrentTab,
   user,
   onOpenAuthModal,
-  onOpenAiConnector,
   onSignOut,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -140,97 +137,125 @@ export const Navbar: React.FC<NavbarProps> = ({
     : user?.name || 'student';
 
   const isExpanded = isHovered || isMenuOpen;
+  const isDockedAtTop = currentTab === 'landing' && !isScrolled;
   const isMoreRouteActive = currentTab === 'about' || currentTab === 'privacy';
 
   return (
     <>
-      {/* Top Architectural Navigation Header */}
-      <header className="sticky top-0 z-40 w-full font-outfit border-b border-white/[0.08] bg-[#07090d]/85 backdrop-blur-xl transition-colors duration-200">
-        <nav className="mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
-          {/* Zone 1: Clean Brand Lockup */}
-          <button
-            type="button"
-            onClick={() => handleNavigateSection('overview')}
-            className="flex items-center gap-2.5 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-md group shrink-0 whitespace-nowrap"
-          >
-            <div className="w-7 h-7 rounded-md bg-white/10 border border-white/15 flex items-center justify-center transition-colors group-hover:border-white/30 shrink-0">
-              <GraduationCap className="w-4 h-4 text-white" />
-            </div>
-            <span className="font-display text-lg font-bold tracking-tight text-white">
-              Xeusar
-            </span>
-          </button>
-
-          {/* Zone 2: Clean Typography Nav Links (Subtle bottom underline, never filled pills) */}
-          <div className="hidden md:flex flex-1 items-center justify-center gap-6 lg:gap-8 text-sm font-medium whitespace-nowrap">
-            {[
-              {
-                label: 'Overview',
-                isActive: currentTab === 'landing',
-                onClick: () => handleNavigateSection('overview')
-              },
-              {
-                label: 'Study Library',
-                isActive: currentTab === 'browse',
-                onClick: () => setCurrentTab('browse')
-              },
-              {
-                label: 'Products',
-                isActive: currentTab === 'products',
-                onClick: () => handleNavigateSection('products')
-              },
-              {
-                label: 'About Us',
-                isActive: currentTab === 'about',
-                onClick: () => handleNavigateSection('about')
-              },
-              {
-                label: 'Privacy Policy',
-                isActive: currentTab === 'privacy',
-                onClick: () => handleNavigateSection('privacy')
-              }
-            ].map((navItem) => (
+      {/* Top Glass Navigation Header (Compact on phones, floating/docked on desktop) */}
+      <header
+        className={`sticky z-40 w-full font-outfit transition-all duration-300 ease-out ${
+          isDockedAtTop
+            ? 'top-0 px-0'
+            : screenLayout.isMobile
+            ? 'top-2 px-2.5'
+            : 'top-2 sm:top-4 px-3 sm:px-6'
+        }`}
+      >
+        <nav
+          className={`mx-auto w-full backdrop-blur-xl transition-all duration-300 ease-out ${
+            isDockedAtTop
+              ? 'max-w-full bg-black/80 rounded-none px-4 sm:px-8 lg:px-12 xl:px-16 py-2.5 sm:py-3.5 border-b border-white/10 shadow-lg'
+              : 'max-w-[min(94vw,1520px)] bg-black/75 rounded-2xl md:rounded-full px-3.5 sm:px-7 py-2 sm:py-3 border border-white/12 shadow-2xl'
+          }`}
+        >
+          <div className="w-full flex items-center justify-between gap-2 sm:gap-6">
+            {/* Left Side: Brand Lockup */}
+            <div className="flex items-center shrink-0">
               <button
-                key={navItem.label}
                 type="button"
-                onClick={navItem.onClick}
-                className={`relative py-1.5 transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-sm ${
-                  navItem.isActive
-                    ? 'text-white font-semibold'
-                    : 'text-[#9aa3b2] hover:text-white'
-                }`}
+                onClick={() => handleNavigateSection('overview')}
+                className="flex items-center gap-2 sm:gap-2.5 cursor-pointer text-left focus:outline-none group shrink-0 min-h-[36px]"
               >
-                {navItem.label}
-                <span
-                  aria-hidden="true"
-                  className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] transition-opacity duration-150 ${
-                    navItem.isActive ? 'bg-cyan-400 opacity-100' : 'bg-white/40 opacity-0'
-                  }`}
-                />
+                <div className="w-7 h-7 sm:w-8 sm:h-8 bg-white rounded-lg flex items-center justify-center transition-transform group-hover:scale-105 shrink-0">
+                  <GraduationCap className="w-4 h-4 text-black" />
+                </div>
+                <span className="text-base sm:text-xl font-bold tracking-tighter uppercase text-white group-hover:text-white/90">
+                  Xeusar
+                </span>
               </button>
-            ))}
-          </div>
+            </div>
 
-          {/* Zone 3: Single Primary Action / Auth Actions */}
-          <div className="flex items-center gap-2 shrink-0">
-            {!user || user.isGuest ? (
-              <>
+            {/* Center: Desktop Navigation Buttons */}
+            <div
+              className={`hidden md:flex flex-1 items-center justify-center font-medium text-white/70 whitespace-nowrap ${
+                screenLayout.width >= 1680
+                  ? 'gap-8 text-[15px]'
+                  : screenLayout.width >= 1320
+                  ? 'gap-5 text-sm'
+                  : screenLayout.width >= 960
+                  ? 'gap-3 text-sm'
+                  : 'gap-1.5 text-xs'
+              }`}
+            >
+              {[
+                {
+                  label: 'Overview',
+                  isActive: currentTab === 'landing',
+                  onClick: () => handleNavigateSection('overview')
+                },
+                {
+                  label: 'Study Library',
+                  isActive: currentTab === 'browse',
+                  onClick: () => setCurrentTab('browse')
+                },
+                {
+                  label: 'Products',
+                  isActive: currentTab === 'products',
+                  onClick: () => handleNavigateSection('products')
+                },
+                {
+                  label: 'About Us',
+                  isActive: currentTab === 'about',
+                  onClick: () => handleNavigateSection('about')
+                },
+                {
+                  label: 'Privacy Policy',
+                  isActive: currentTab === 'privacy',
+                  onClick: () => handleNavigateSection('privacy')
+                }
+              ].map((navItem) => (
                 <button
+                  key={navItem.label}
                   type="button"
-                  onClick={() => onOpenAuthModal('signin')}
-                  className="font-medium text-[#cbd2de] hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer whitespace-nowrap text-xs sm:text-sm px-3 min-h-[38px] flex items-center justify-center"
+                  onClick={navItem.onClick}
+                  className={`rounded-full transition-colors cursor-pointer ${
+                    screenLayout.width >= 1680
+                      ? 'px-4 py-1.5'
+                      : screenLayout.width >= 960
+                      ? 'px-3 py-1.5'
+                      : 'px-2.5 py-1'
+                  } ${
+                    navItem.isActive
+                      ? 'text-white font-semibold bg-white/10'
+                      : 'hover:text-white hover:bg-white/[0.06]'
+                  }`}
                 >
-                  Log In
+                  {navItem.label}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenAuthModal('signup')}
-                  className="bg-white text-[#07090d] font-semibold rounded-lg hover:bg-[#e5e9f0] transition-colors cursor-pointer whitespace-nowrap text-xs sm:text-sm px-4 min-h-[38px] flex items-center justify-center"
-                >
-                  Sign Up
-                </button>
-              </>
-            ) : (
+              ))}
+            </div>
+
+            {/* Right Side: Auth Actions or Profile Pill */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+              {!user || user.isGuest ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuthModal('signin')}
+                    className="font-medium text-white/80 hover:text-white rounded-full hover:bg-white/5 transition-colors cursor-pointer whitespace-nowrap text-xs px-3 sm:px-3.5 min-h-[38px] sm:min-h-[36px] flex items-center justify-center"
+                  >
+                    Log In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuthModal('signup')}
+                    className="bg-white text-black font-semibold rounded-full hover:bg-white/90 transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)] cursor-pointer whitespace-nowrap text-xs px-3.5 sm:px-4 min-h-[38px] sm:min-h-[36px] flex items-center justify-center"
+                  >
+                    Sign Up
+                  </button>
+                </>
+              ) : (
                 <div
                   ref={profileContainerRef}
                   className="relative flex items-center justify-end"
@@ -349,23 +374,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <span className="font-medium">Settings</span>
                       </button>
 
-                      {onOpenAiConnector && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsMenuOpen(false);
-                            setIsHovered(false);
-                            onOpenAiConnector();
-                          }}
-                          className="w-full flex items-center gap-2.5 px-3 min-h-[42px] text-xs text-white/85 hover:text-white hover:bg-white/10 rounded-xl transition-all cursor-pointer text-left group"
-                          role="menuitem"
-                        >
-                          <KeyRound className="w-3.5 h-3.5 text-white/60 group-hover:text-cyan-400 transition-colors shrink-0" />
-                          <span className="font-medium">AI Connector &amp; API</span>
-                        </button>
-                      )}
-
                       {onSignOut && (
                         <button
                           type="button"
@@ -387,6 +395,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </div>
               )}
             </div>
+          </div>
         </nav>
       </header>
 
@@ -460,23 +469,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </span>
               <ChevronRight className="w-4 h-4 text-white/40" />
             </button>
-
-            {user && !user.isGuest && onOpenAiConnector && (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMobileMoreOpen(false);
-                  onOpenAiConnector();
-                }}
-                className="w-full min-h-[46px] px-3.5 rounded-xl flex items-center justify-between text-xs font-semibold text-white/85 hover:bg-white/5 border border-transparent transition-colors cursor-pointer"
-              >
-                <span className="flex items-center gap-3">
-                  <KeyRound className="w-4 h-4 text-cyan-400 shrink-0" />
-                  <span>AI Connector &amp; API</span>
-                </span>
-                <ChevronRight className="w-4 h-4 text-white/40" />
-              </button>
-            )}
           </div>
         </div>
       )}

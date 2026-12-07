@@ -22,19 +22,19 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenPrivacyPolicy,
 }) => {
   return (
-    <footer className="py-8 sm:py-10 px-4 sm:px-6 lg:px-8 pb-24 md:pb-10 border-t border-white/[0.08] bg-[#07090d] font-outfit text-white relative z-10">
-      <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6">
+    <footer className="py-8 sm:py-12 px-4 sm:px-6 pb-24 md:pb-12 border-t border-white/10 bg-black font-outfit text-white relative z-10">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6">
         <div className="flex flex-col sm:flex-row items-center gap-2 text-center sm:text-left">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-white/10 border border-white/15 flex items-center justify-center">
-              <GraduationCap className="w-3.5 h-3.5 text-white" />
+            <div className="w-6 h-6 bg-white rounded flex items-center justify-center">
+              <GraduationCap className="w-3.5 h-3.5 text-black" />
             </div>
-            <span className="font-display font-bold tracking-tight text-sm text-white">
+            <span className="font-black tracking-tighter uppercase text-sm text-white">
               Xeusar
             </span>
           </div>
-          <span className="text-[#7e8899] text-xs sm:ml-2">
-            Academic Learning &amp; Study Archive
+          <span className="text-white/40 text-xs sm:ml-2">
+            Academic Learning &amp; Collaboration Platform
           </span>
         </div>
 

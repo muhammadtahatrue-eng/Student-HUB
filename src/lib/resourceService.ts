@@ -21,7 +21,6 @@ import {
   blobToDataUrl,
   getUploadedPdfPageCount
 } from './pdfViewerService.ts';
-import { extractCleanTextFromBlob } from './textExtractor.ts';
 
 // ============================================================================
 // CONSTANTS: 5 MB PER-FILE LIMIT & 1 GB TOTAL PHYSICAL STORAGE QUOTA
@@ -1257,9 +1256,6 @@ endobj
     const detectedPdfPages =
       params.file && finalFile ? await getUploadedPdfPageCount(finalFile) : null;
 
-    const extractedFilePlainText =
-      finalFile ? await extractCleanTextFromBlob(finalFile, finalFile.name) : '';
-
     const calculatedPages =
       detectedPdfPages ||
       Math.max(4, Math.round(finalSizeBytes / (160 * 1024)));
@@ -1397,25 +1393,6 @@ endobj
         }
       }
 
-      const resolvedVisibility: 'public' | 'private' =
-        params.isPublic !== false && !params.isRestricted ? 'public' : 'private';
-
-      const docTypeMap: Record<MaterialType, string> = {
-        lecture_notes: 'Lecture Notes',
-        past_exam: 'Past Paper',
-        cheat_sheet: 'Cheat Sheet',
-        lab_manual: 'Lab Manual',
-        summary: 'Summary'
-      };
-      const resolvedDocType = docTypeMap[params.materialType] || 'Lecture Notes';
-
-      const fallbackTextParts = [
-        params.description.trim(),
-        ...notePages.map(p => `${p.sectionTitle}\n${p.content}`)
-      ].filter(Boolean);
-      const resolvedExtractedText =
-        extractedFilePlainText || fallbackTextParts.join('\n\n');
-
       const fullPayload: Record<string, any> = {
         id: noteId,
         title: params.title.trim(),
@@ -1425,10 +1402,6 @@ endobj
         course_code: normalizedCode,
         course_id: null,
         subject: resolvedSubject,
-        degree_program: params.programName || '',
-        document_type: resolvedDocType,
-        extracted_text: resolvedExtractedText,
-        visibility: resolvedVisibility,
         note_type: params.materialType,
         resource_type: params.materialType,
         academic_year: String(params.academicYear),
@@ -1453,7 +1426,7 @@ endobj
         program_id: params.programId || null,
         content_hash: storedFileRegistered ? contentHash || null : null,
         file_sha256: contentHash || null,
-        is_public: resolvedVisibility === 'public',
+        is_public: params.isPublic !== false && !params.isRestricted,
         is_published: params.isPublished !== false,
         is_restricted: Boolean(params.isRestricted),
         tags:
@@ -1597,9 +1570,6 @@ endobj
           ? params.tags
           : [resolvedSubject, normalizedCourseName],
       pages: notePages,
-      extractedText: extractedFilePlainText || undefined,
-      visibility: params.isPublic !== false && !params.isRestricted ? 'public' : 'private',
-      degreeProgram: params.programName,
       isUnsynced: !syncedToSupabase,
       syncError: syncedToSupabase ? undefined : dbSyncWarning
     };

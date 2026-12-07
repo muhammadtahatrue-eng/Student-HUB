@@ -38,7 +38,6 @@ import { SupabaseModal } from './components/SupabaseModal.tsx';
 import { CodeExportModal } from './components/CodeExportModal.tsx';
 import { AuthModal, AuthModalMode } from './components/AuthModal.tsx';
 import { UserSettingsModal, UserSettingsTab } from './components/UserSettingsModal.tsx';
-import { AiConnectorModal } from './components/AiConnectorModal.tsx';
 import { AuthPages, AuthPageMode, AuthCallbackBanner } from './components/AuthPages.tsx';
 import { VerificationBanner } from './components/VerificationBanner.tsx';
 import { ProfilePages, ProfileManagementSection } from './components/ProfilePages.tsx';
@@ -352,7 +351,6 @@ export default function App() {
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('signin');
   const [isUserSettingsOpen, setIsUserSettingsOpen] = useState(false);
   const [userSettingsTab, setUserSettingsTab] = useState<UserSettingsTab>('profile');
-  const [isAiConnectorOpen, setIsAiConnectorOpen] = useState(false);
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const [isQuickUploadOpen, setIsQuickUploadOpen] = useState(false);
   const [previewNote, setPreviewNote] = useState<StudyNote | null>(null);
@@ -1936,7 +1934,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07090d] text-[#f4f6f9] flex flex-col font-outfit relative overflow-x-clip selection:bg-cyan-400 selection:text-[#07090d]">
+    <div className="min-h-screen bg-[#050505] text-white flex flex-col font-outfit relative overflow-x-clip selection:bg-white selection:text-black">
       {/* Top Verification Notification Banner for Unverified Users */}
       {pendingVerificationEmail && (
         <VerificationBanner
@@ -1965,7 +1963,7 @@ export default function App() {
 
       {/* Toast Notification Banner */}
       {toastMessage && (
-        <div className="fixed bottom-24 md:bottom-6 right-4 md:right-6 left-4 md:left-auto z-50 bg-[#0d1117]/95 text-white px-4 py-3 rounded-xl text-xs font-medium shadow-2xl border border-white/15 flex items-center justify-center md:justify-start gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-3 duration-200">
+        <div className="fixed bottom-24 md:bottom-6 right-4 md:right-6 left-4 md:left-auto z-50 bg-black/90 text-white px-5 py-3 rounded-2xl text-xs font-medium shadow-2xl border border-white/20 flex items-center justify-center md:justify-start gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-3 duration-200">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span className="truncate">{toastMessage}</span>
         </div>
@@ -1991,7 +1989,6 @@ export default function App() {
           onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
           user={user}
           onOpenAuthModal={handleOpenAuthOrProfileRoute}
-          onOpenAiConnector={() => setIsAiConnectorOpen(true)}
           onOpenCodeDrawer={() => setIsCodeExportOpen(true)}
           onSignOut={handleSignOut}
         />
@@ -2019,7 +2016,6 @@ export default function App() {
             onOpenMyUniversity={handleOpenMyProgram}
             onOpenExplore={handleOpenExplore}
             onOpenAuthModal={handleOpenAuthOrProfileRoute}
-            onOpenAiConnector={() => setIsAiConnectorOpen(true)}
             onOpenCodeDrawer={() => setIsCodeExportOpen(true)}
             supabaseConfig={supabaseConfig}
             onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
@@ -2300,13 +2296,13 @@ export default function App() {
                       sortBy: 'latest'
                     })
                   }
-                  className="px-4 py-2.5 text-xs font-semibold text-white bg-white/[0.08] hover:bg-white/[0.14] rounded-lg transition-colors cursor-pointer"
+                  className="px-5 py-2.5 text-xs font-bold text-white/80 bg-white/10 hover:bg-white/20 rounded-full transition-colors cursor-pointer"
                 >
                   Clear Filters
                 </button>
                 <button
                   onClick={handleOpenQuickUploadInLibrary}
-                  className="px-5 py-2.5 text-xs font-semibold text-[#07090d] bg-white hover:bg-[#e5e9f0] rounded-lg transition-colors cursor-pointer"
+                  className="px-5 py-2.5 text-xs font-black uppercase text-black bg-white hover:bg-white/90 rounded-full transition-colors cursor-pointer"
                 >
                   {isRegisteredUser ? 'Upload Material' : 'Sign in to Upload'}
                 </button>
@@ -2543,14 +2539,6 @@ export default function App() {
         onChangeRayBrightness={handleChangeRayBrightness}
         onResetFlare={handleResetFlare}
         onSignOut={handleSignOut}
-      />
-
-      <AiConnectorModal
-        isOpen={isAiConnectorOpen}
-        onClose={() => setIsAiConnectorOpen(false)}
-        user={user}
-        supabaseConfig={supabaseConfig}
-        onRequestSignIn={() => setCurrentTab('login')}
       />
 
       {/* University Setup Modal (Prompt & Search for unassigned / changing primary campus) */}
