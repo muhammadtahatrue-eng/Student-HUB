@@ -7,7 +7,8 @@ import {
   GraduationCap,
   PanelLeftClose,
   ChevronRight,
-  MessageSquare
+  MessageSquare,
+  KeyRound
 } from 'lucide-react';
 import { StudentUser, FilterState, SupabaseConfig } from '../types/index.ts';
 import { isAdminAccount } from '../lib/profileService.ts';
@@ -23,6 +24,7 @@ interface VerticalTaskbarProps {
   onOpenMyUniversity?: () => void;
   onOpenExplore: () => void;
   onOpenAuthModal: (mode?: 'signin' | 'signup' | 'settings' | 'profile') => void;
+  onOpenAiConnector?: () => void;
   onOpenCodeDrawer?: () => void;
   supabaseConfig?: SupabaseConfig;
   onOpenSupabaseModal?: () => void;
@@ -37,6 +39,7 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
   onOpenMyProgram,
   onOpenExplore,
   onOpenAuthModal,
+  onOpenAiConnector,
 }) => {
   const isAdmin = isAdminAccount(user);
   const screenLayout = useScreenLayout();
@@ -198,16 +201,16 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
 
   const containerLayoutClass =
     density === 'balanced'
-      ? 'flex-col items-center gap-1.5 p-2 rounded-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto no-scrollbar'
-      : 'flex-col items-center gap-2 p-2.5 rounded-3xl max-h-[calc(100dvh-2rem)] overflow-y-auto no-scrollbar';
+      ? 'flex-col items-center gap-1.5 p-2 rounded-xl max-h-[calc(100dvh-2rem)] overflow-y-auto no-scrollbar'
+      : 'flex-col items-center gap-1.5 p-2 rounded-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto no-scrollbar';
 
   const buttonSizeClass =
-    density === 'balanced' ? 'w-9 h-9 rounded-xl' : 'w-10 h-10 rounded-full';
+    density === 'balanced' ? 'w-9 h-9 rounded-lg' : 'w-10 h-10 rounded-xl';
 
   const iconSizeClass = density === 'balanced' ? 'w-4 h-4' : 'w-[18px] h-[18px]';
-  const dividerClass = 'w-5 h-px bg-white/15 my-0.5 shrink-0';
+  const dividerClass = 'w-5 h-px bg-white/10 my-0.5 shrink-0';
   const tooltipClass =
-    'pointer-events-none absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-black/90 backdrop-blur-md text-white text-[11px] font-medium font-outfit rounded-lg border border-white/15 shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-50';
+    'pointer-events-none absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-[#0d1117] text-white text-[11px] font-medium font-outfit rounded-md border border-white/12 shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-50';
 
   if (isMinimized) {
     return (
@@ -215,13 +218,13 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
         aria-label="Vertical Taskbar (Minimized)"
         className="fixed left-3 top-1/2 -translate-y-1/2 z-40 font-outfit select-none"
       >
-        <div className="bg-black/80 backdrop-blur-2xl border border-white/20 hover:border-cyan-400/50 rounded-2xl shadow-2xl p-1.5 flex flex-col items-center gap-1.5 transition-all group">
+        <div className="glass-nav border border-white/15 hover:border-[#00f0ff]/40 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.85)] p-1.5 flex flex-col items-center gap-1.5 transition-all group">
           <button
             type="button"
             onClick={toggleMinimized}
             aria-label="Maximize taskbar"
             title="Maximize taskbar"
-            className="w-8 h-8 rounded-xl flex items-center justify-center bg-cyan-400/10 hover:bg-cyan-400 text-cyan-300 hover:text-black transition-all cursor-pointer shadow-[0_0_15px_rgba(0,240,255,0.25)] active:scale-95 relative"
+            className="w-8 h-8 rounded-xl flex items-center justify-center bg-[#00f0ff]/15 hover:bg-[#00f0ff]/30 text-[#00f0ff] transition-colors cursor-pointer active:scale-95 relative"
           >
             <ChevronRight className="w-4 h-4" />
             <span className={tooltipClass}>Maximize Taskbar</span>
@@ -232,7 +235,7 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
             onClick={() => setCurrentTab('landing')}
             aria-label="Overview"
             title="Back to Landing"
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-white/55 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <Home className="w-3.5 h-3.5" />
           </button>
@@ -244,14 +247,14 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
   return (
     <aside aria-label="Taskbar" className={asidePositionClass}>
       <div
-        className={`bg-black/75 backdrop-blur-2xl border border-white/15 shadow-2xl shadow-black/90 flex ${containerLayoutClass}`}
+        className={`glass-nav border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.85),0_0_25px_rgba(0,240,255,0.08)] flex ${containerLayoutClass}`}
       >
         <button
           type="button"
           onClick={toggleMinimized}
           aria-label="Minimize sidebar"
           title="Minimize sidebar"
-          className={`${buttonSizeClass} flex items-center justify-center text-white/40 hover:text-cyan-300 hover:bg-white/10 transition-all cursor-pointer relative group active:scale-95 shrink-0`}
+          className={`${buttonSizeClass} flex items-center justify-center text-white/50 hover:text-[#00f0ff] hover:bg-white/10 transition-colors cursor-pointer relative group active:scale-95 shrink-0`}
         >
           <PanelLeftClose className={iconSizeClass} />
           <span className={tooltipClass}>Minimize Taskbar</span>
@@ -265,7 +268,7 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
           aria-label="Overview"
           className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 shrink-0 ${
             currentTab === 'landing'
-              ? 'bg-cyan-400 text-black shadow-[0_0_15px_rgba(0,240,255,0.4)] font-bold'
+              ? 'bg-[#00f0ff] text-black font-bold shadow-[0_0_18px_rgba(0,240,255,0.45)]'
               : 'text-white/60 hover:text-white hover:bg-white/10'
           }`}
         >
@@ -284,7 +287,7 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
           aria-label="Study Library"
           className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 shrink-0 ${
             currentTab === 'browse' && (!filters || filters.materialType === 'all')
-              ? 'bg-cyan-400 text-black shadow-[0_0_15px_rgba(0,240,255,0.4)] font-bold'
+              ? 'bg-[#00f0ff] text-black font-bold shadow-[0_0_18px_rgba(0,240,255,0.45)]'
               : 'text-white/60 hover:text-white hover:bg-white/10'
           }`}
         >
@@ -300,7 +303,7 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
               aria-label="My Program"
               className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 shrink-0 ${
                 currentTab === 'program' || currentTab === 'university'
-                  ? 'bg-cyan-400 text-black shadow-[0_0_15px_rgba(0,240,255,0.4)] font-bold'
+                  ? 'bg-[#00f0ff] text-black font-bold shadow-[0_0_18px_rgba(0,240,255,0.45)]'
                   : 'text-white/60 hover:text-white hover:bg-white/10'
               }`}
             >
@@ -316,7 +319,7 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
               aria-label="Explore Programs"
               className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 shrink-0 ${
                 currentTab === 'explore'
-                  ? 'bg-cyan-400 text-black shadow-[0_0_15px_rgba(0,240,255,0.4)] font-bold'
+                  ? 'bg-[#00f0ff] text-black font-bold shadow-[0_0_18px_rgba(0,240,255,0.45)]'
                   : 'text-white/60 hover:text-white hover:bg-white/10'
               }`}
             >
@@ -330,7 +333,7 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
               aria-label="Forum"
               className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 shrink-0 ${
                 currentTab === 'forum'
-                  ? 'bg-cyan-400 text-black shadow-[0_0_15px_rgba(0,240,255,0.4)] font-bold'
+                  ? 'bg-[#00f0ff] text-black font-bold shadow-[0_0_18px_rgba(0,240,255,0.45)]'
                   : 'text-white/60 hover:text-white hover:bg-white/10'
               }`}
             >
@@ -341,6 +344,18 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
         )}
 
         <div className={dividerClass} />
+
+        {user && !user.isGuest && onOpenAiConnector && (
+          <button
+            type="button"
+            onClick={onOpenAiConnector}
+            aria-label="AI Connector & API"
+            className={`${buttonSizeClass} flex items-center justify-center transition-colors duration-150 cursor-pointer relative group active:scale-95 text-white/60 hover:text-cyan-300 hover:bg-white/10 shrink-0`}
+          >
+            <KeyRound className={iconSizeClass} />
+            <span className={tooltipClass}>AI Connector &amp; API</span>
+          </button>
+        )}
 
         <button
           type="button"

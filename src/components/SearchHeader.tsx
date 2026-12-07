@@ -76,14 +76,14 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div className="min-w-0">
           <div className="flex items-center justify-between gap-2">
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-[#00f0ff] bg-clip-text text-transparent">
               Study Library
             </h1>
-            <span className="sm:hidden text-[11px] font-mono text-cyan-300/85 tabular-nums">
+            <span className="sm:hidden text-[11px] font-mono text-[#00f0ff] bg-[#00f0ff]/10 border border-[#00f0ff]/30 px-2.5 py-0.5 rounded-full tabular-nums">
               {totalCount} {totalCount === 1 ? 'doc' : 'docs'}
             </span>
           </div>
-          <p className="text-xs text-white/55 mt-0.5 leading-relaxed">
+          <p className="text-xs sm:text-sm text-white/60 mt-0.5 leading-relaxed">
             {canUpload
               ? 'Browse, preview, download, and upload peer-shared study materials.'
               : 'Browse, preview, and download study materials. Sign in to upload your own notes.'}
@@ -95,7 +95,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
             <button
               type="button"
               onClick={onUploadMaterial}
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.25)] active:scale-95 shrink-0"
+              className="w-full sm:w-auto min-h-[42px] sm:min-h-[40px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full bg-[#00f0ff] hover:bg-cyan-300 text-black font-bold text-xs shadow-[0_0_22px_rgba(0,240,255,0.35)] hover:shadow-[0_0_30px_rgba(0,240,255,0.55)] transition-all cursor-pointer active:scale-95 shrink-0"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Upload Material</span>
@@ -105,9 +105,9 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
               type="button"
               onClick={onUploadMaterial}
               title="Only registered users can upload materials"
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-white/80 hover:text-white font-semibold text-xs transition-all cursor-pointer shrink-0"
+              className="w-full sm:w-auto min-h-[42px] sm:min-h-[40px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 hover:border-[#00f0ff]/40 text-white font-semibold text-xs transition-all cursor-pointer shrink-0"
             >
-              <Lock className="w-3.5 h-3.5 text-cyan-400" />
+              <Lock className="w-3.5 h-3.5 text-[#00f0ff]" />
               <span>Sign in to Upload</span>
             </button>
           )
@@ -117,26 +117,26 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
       {/* Primary Search Bar */}
       <div className="w-full mb-3 sm:mb-4">
         <div className="relative flex items-center">
-          <Search className="w-4 sm:w-5 h-4 sm:h-5 text-white/40 absolute left-3.5 sm:left-4 pointer-events-none" />
+          <Search className="w-4 sm:w-5 h-4 sm:h-5 text-[#00f0ff]/70 absolute left-3.5 sm:left-4 pointer-events-none" />
           <input
             ref={searchInputRef}
             type="text"
             value={filters.searchQuery}
             onChange={(e) => setFilters(prev => ({ ...prev, searchQuery: e.target.value }))}
             placeholder="Search courses, titles, programs, or uploaders..."
-            className="w-full min-h-[44px] pl-10 sm:pl-11 pr-11 sm:pr-24 py-2.5 sm:py-3.5 text-xs sm:text-sm bg-white/5 border border-white/15 rounded-2xl shadow-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#00f0ff]/50 focus:border-[#00f0ff] transition-all backdrop-blur-md"
+            className="w-full min-h-[46px] pl-10 sm:pl-11 pr-11 sm:pr-24 py-2.5 sm:py-3 text-xs sm:text-sm bg-black/50 border border-white/15 rounded-2xl text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#00f0ff]/40 focus:border-[#00f0ff] transition-all backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.4)]"
           />
           {filters.searchQuery ? (
             <button
               type="button"
               onClick={() => setFilters(prev => ({ ...prev, searchQuery: '' }))}
               aria-label="Clear search"
-              className="absolute right-2.5 w-8 h-8 flex items-center justify-center text-white/50 hover:text-white cursor-pointer rounded-lg"
+              className="absolute right-2.5 w-8 h-8 flex items-center justify-center text-white/60 hover:text-white cursor-pointer rounded-full hover:bg-white/10"
             >
               <X className="w-4 h-4" />
             </button>
           ) : (
-            <kbd className="hidden sm:inline-block absolute right-3.5 px-2 py-0.5 text-[11px] font-jetbrains font-medium text-white/40 bg-white/5 rounded border border-white/15">
+            <kbd className="hidden sm:inline-block absolute right-3.5 px-2 py-0.5 text-[11px] font-jetbrains font-medium text-[#00f0ff]/80 bg-[#00f0ff]/10 rounded-md border border-[#00f0ff]/25">
               /
             </kbd>
           )}
@@ -144,7 +144,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
       </div>
 
       {/* Adaptive Filter Controls Bar (Collapsible drawer on mobile <640px, inline row on sm+) */}
-      <div className="glass-card p-3 sm:p-4 shadow-xl">
+      <div className="glass-card rounded-2xl p-3 sm:p-4">
         {/* Mobile Filter Toggle & Quick Sort Row */}
         <div className="flex sm:hidden items-center justify-between gap-2">
           <button

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { ArrowLeft, Package } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 /**
  * Future-ready product item structure.
@@ -712,95 +712,54 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   return (
     <section
       aria-labelledby="xeusar-products-heading"
-      className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-14 pb-24 md:pb-20 font-outfit text-white flex flex-col justify-center min-h-[calc(100dvh-9rem)] md:min-h-[75vh]"
+      className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-24 md:pb-20 font-outfit text-white flex flex-col justify-center min-h-[calc(100dvh-9rem)] md:min-h-[75vh]"
     >
       {isComingSoon && (
-        <div className="relative rounded-2xl sm:rounded-3xl border border-white/15 bg-black/60 backdrop-blur-2xl p-5 sm:p-12 md:p-16 shadow-[0_24px_80px_rgba(0,0,0,0.85)] overflow-hidden">
-          {/* Subtle Ambient Radial Glow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[28rem] h-[16rem] rounded-full bg-cyan-500/10 blur-3xl"
-          />
-
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-center">
-            {/* Left Column: Core Store Copy & Primary Action */}
-            <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-left">
-              {/* Eyebrow Row */}
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-2 text-xs font-jetbrains font-semibold tracking-[0.2em] uppercase text-cyan-300">
-                  <Package className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                  <span>THE XEUSAR STORE</span>
-                </span>
-              </div>
-
-              {/* Main Heading */}
-              <h1
-                id="xeusar-products-heading"
-                className="text-[clamp(1.85rem,8vw,2.75rem)] sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.08]"
-              >
-                Something Useful Is Coming.
-              </h1>
-
-              {/* Description */}
-              <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl">
-                We&apos;re working on bringing you a collection of useful products designed to
-                complement your academic journey and the Xeusar experience. Our product collection
-                is currently in development, and we&apos;ll share more details when it&apos;s
-                ready.
-              </p>
-
-              {/* Supporting Message Callout */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/10 max-w-xl">
-                <div className="text-[11px] font-jetbrains font-bold uppercase tracking-widest text-cyan-300 mb-1">
-                  COMING SOON
-                </div>
-                <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
-                  Our collection isn&apos;t available just yet. Check back soon for updates.
-                </p>
-              </div>
-
-              {/* Primary Action */}
-              <div className="pt-1 sm:pt-2">
-                <button
-                  type="button"
-                  onClick={onBackToHome}
-                  className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-black hover:bg-white/90 text-xs sm:text-sm font-black uppercase tracking-widest transition-all cursor-pointer shadow-[0_0_25px_rgba(255,255,255,0.25)] active:scale-95 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span>Back to Home</span>
-                </button>
-              </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left Column: Core Store Copy & Primary Action */}
+          <div className="lg:col-span-7 space-y-5 text-left">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00f0ff]/10 border border-[#00f0ff]/35 text-xs font-semibold text-[#00f0ff] shadow-[0_0_20px_rgba(0,240,255,0.18)]">
+              <span>Xeusar Store</span>
+              <span aria-hidden="true" className="text-[#00f0ff]/40">·</span>
+              <span className="text-cyan-200">In development</span>
             </div>
 
-            {/* Right Column: Animated 3D Holographic Scanner Product Box */}
-            <div className="lg:col-span-5 flex items-center justify-center">
-              <div className="relative w-full max-w-[230px] sm:max-w-[300px] aspect-square rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-transparent p-5 sm:p-6 flex flex-col items-center justify-center shadow-inner overflow-hidden">
-                {/* Corner geometric accents (Stationary) */}
-                <div
-                  aria-hidden="true"
-                  className="absolute top-4 left-4 w-3 h-3 border-t border-l border-cyan-400/40"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute top-4 right-4 w-3 h-3 border-t border-r border-cyan-400/40"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute bottom-4 left-4 w-3 h-3 border-b border-l border-cyan-400/40"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute bottom-4 right-4 w-3 h-3 border-b border-r border-cyan-400/40"
-                />
+            <h1
+              id="xeusar-products-heading"
+              className="font-display text-[clamp(2rem,6vw,3.35rem)] font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-[#00f0ff] bg-clip-text text-transparent neon-text leading-[1.06] [text-wrap:balance]"
+            >
+              Practical study tools, thoughtfully built.
+            </h1>
 
-                {/* Animated 3D Holographic Wireframe Cube & Top-Surface Scanner */}
-                <HolographicScannerBoxSvg />
+            <p className="text-sm sm:text-base text-white/65 leading-relaxed max-w-xl">
+              We are preparing a focused collection of academic accessories and study aids designed to pair with the Xeusar platform. Details and release dates will be shared here as soon as the first lineup is ready.
+            </p>
 
-                <div className="mt-2 text-center">
-                  <span className="text-[11px] font-jetbrains uppercase tracking-[0.22em] text-white/55">
-                    COMING SOON
-                  </span>
-                </div>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={onBackToHome}
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#00f0ff] text-black hover:bg-cyan-300 shadow-[0_0_24px_rgba(0,240,255,0.4)] hover:shadow-[0_0_32px_rgba(0,240,255,0.65)] text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f0ff]"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to Overview</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right Column: Animated 3D Holographic Scanner Box */}
+          <div className="lg:col-span-5 flex items-center justify-center">
+            <div className="glass-card neon-glow-card relative w-full max-w-[270px] sm:max-w-[310px] aspect-square rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center overflow-hidden border border-[#00f0ff]/25">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,240,255,0.14)_0%,transparent_65%)]"
+              />
+              <HolographicScannerBoxSvg />
+
+              <div className="mt-2 text-center relative z-10">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#00f0ff]/10 border border-[#00f0ff]/30 text-[11px] font-jetbrains text-[#00f0ff]">
+                  Release pending
+                </span>
               </div>
             </div>
           </div>
