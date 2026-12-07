@@ -14,6 +14,7 @@ import {
   ChevronDown,
   ChevronUp,
   Info,
+  Sparkles,
   ExternalLink
 } from 'lucide-react';
 import {
@@ -143,28 +144,28 @@ export const InfoCenterView: React.FC<InfoCenterViewProps> = ({
         <button
           type="button"
           onClick={onBackToHome}
-          className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 hover:border-[#00f0ff]/40 text-xs sm:text-sm font-semibold text-white transition-all cursor-pointer self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f0ff]"
+          className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs sm:text-sm font-semibold text-white/85 hover:text-white transition-all cursor-pointer self-start focus:outline-none focus:ring-2 focus:ring-cyan-400"
         >
-          <ArrowLeft className="w-4 h-4 text-[#00f0ff]" />
-          <span>Back to Overview</span>
+          <ArrowLeft className="w-4 h-4 text-cyan-400" />
+          <span>Back to Homepage</span>
         </button>
 
         <div className="flex flex-wrap items-center gap-2 text-xs text-white/60 font-jetbrains">
-          <span>Information Center</span>
+          <span>Official Information Center</span>
           <span className="text-white/25">·</span>
           <a
             href={GENERAL_CONTACT_MAILTO}
-            className="text-[#00f0ff] hover:text-cyan-200 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f0ff] rounded px-1 break-all"
+            className="text-cyan-300 hover:text-cyan-200 underline underline-offset-4 focus:outline-none focus:ring-2 focus:ring-cyan-400 rounded px-1 break-all"
           >
             {XEUSAR_CONTACT_EMAIL}
           </a>
         </div>
       </div>
 
-      {/* Section Navigation Bar */}
+      {/* Section Navigation Bar (non-sticky on mobile to avoid double-sticky chrome, sticky on md+) */}
       <nav
         aria-label="Information Center Sections"
-        className="md:sticky md:top-24 z-30 mb-6 sm:mb-8 p-1.5 rounded-2xl glass-nav border border-white/15 shadow-2xl overflow-x-auto"
+        className="md:sticky md:top-20 z-30 mb-6 sm:mb-8 p-1.5 rounded-2xl bg-[#0a0c12]/90 border border-white/15 backdrop-blur-xl shadow-2xl overflow-x-auto"
       >
         <div className="flex items-center gap-1.5 min-w-max">
           {[
@@ -185,10 +186,10 @@ export const InfoCenterView: React.FC<InfoCenterViewProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => handleJumpToSection(tab.id)}
-                className={`min-h-[40px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer inline-flex items-center gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f0ff] ${
+                className={`min-h-[42px] px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer inline-flex items-center gap-2 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-cyan-400 ${
                   isActive
-                    ? 'bg-[#00f0ff] text-black shadow-[0_0_18px_rgba(0,240,255,0.4)]'
-                    : 'text-white/70 hover:text-white hover:bg-white/10'
+                    ? 'bg-cyan-400 text-black shadow-[0_0_15px_rgba(0,240,255,0.3)]'
+                    : 'text-white/75 hover:text-white hover:bg-white/5'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -199,27 +200,29 @@ export const InfoCenterView: React.FC<InfoCenterViewProps> = ({
         </div>
       </nav>
 
-      <div className="space-y-8 sm:space-y-12">
-        {/* 1. ABOUT XEUSAR SECTION */}
+      <div className="space-y-8 sm:space-y-14">
+        {/* ==================================================================
+            1. ABOUT XEUSAR SECTION
+            ================================================================== */}
         <section
           id="info-section-about"
           aria-labelledby="heading-about-xeusar"
-          className="scroll-mt-24 md:scroll-mt-36 rounded-2xl sm:rounded-3xl border border-white/15 bg-black/55 backdrop-blur-xl p-5 sm:p-10 shadow-2xl space-y-6 sm:space-y-8"
+          className="scroll-mt-24 md:scroll-mt-36 rounded-2xl sm:rounded-3xl border border-white/15 bg-black/55 backdrop-blur-xl p-4 sm:p-10 shadow-2xl space-y-6 sm:space-y-8"
         >
           <div className="border-b border-white/10 pb-6">
-            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#00f0ff] font-jetbrains mb-2">
-              <Info className="w-3.5 h-3.5 shrink-0" />
+            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-cyan-400 font-jetbrains mb-2">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
               <span>{ABOUT_XEUSAR_CONTENT.title}</span>
             </div>
             <h1
               id="heading-about-xeusar"
-              className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-[#00f0ff] bg-clip-text text-transparent mb-4"
+              className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-4"
             >
               {ABOUT_XEUSAR_CONTENT.subtitle}
             </h1>
             <div className="space-y-3 max-w-3xl">
               {ABOUT_XEUSAR_CONTENT.introParagraphs.map((p, idx) => (
-                <p key={idx} className="text-sm sm:text-base text-white/75 leading-relaxed">
+                <p key={idx} className="text-sm sm:text-base text-white/80 leading-relaxed">
                   {p}
                 </p>
               ))}
@@ -403,24 +406,26 @@ export const InfoCenterView: React.FC<InfoCenterViewProps> = ({
           </div>
         </section>
 
-        {/* 3. TERMS & CONDITIONS SECTION */}
+        {/* ==================================================================
+            3. TERMS & CONDITIONS SECTION
+            ================================================================== */}
         <section
           id="info-section-terms"
           aria-labelledby="heading-terms"
-          className="scroll-mt-24 md:scroll-mt-36 rounded-2xl sm:rounded-3xl border border-white/15 bg-black/55 backdrop-blur-xl p-5 sm:p-10 shadow-2xl space-y-6 sm:space-y-8"
+          className="scroll-mt-24 md:scroll-mt-36 rounded-2xl sm:rounded-3xl border border-white/15 bg-black/55 backdrop-blur-xl p-4 sm:p-10 shadow-2xl space-y-6 sm:space-y-8"
         >
           <div className="border-b border-white/10 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#00f0ff] font-jetbrains mb-1.5">
+              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-cyan-400 font-jetbrains mb-2">
                 <Scale className="w-3.5 h-3.5 shrink-0" />
                 <span>Platform Governance</span>
               </div>
-              <h2 id="heading-terms" className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+              <h2 id="heading-terms" className="text-2xl sm:text-4xl font-bold text-white">
                 {TERMS_AND_CONDITIONS_META.pageTitle}
               </h2>
             </div>
-            <div className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-jetbrains text-white/70 self-start sm:self-auto">
-              Last updated · {TERMS_AND_CONDITIONS_META.lastUpdated}
+            <div className="text-xs font-jetbrains text-white/60 bg-white/5 border border-white/10 px-3.5 py-1.5 rounded-full self-start sm:self-auto">
+              Last updated: {TERMS_AND_CONDITIONS_META.lastUpdated}
             </div>
           </div>
 
@@ -526,11 +531,11 @@ export const InfoCenterView: React.FC<InfoCenterViewProps> = ({
           {/* Dedicated Subsection within Terms & Conditions: Report Copyright Infringement */}
           <div
             id="info-section-copyright"
-            className="scroll-mt-24 md:scroll-mt-36 mt-6 sm:mt-8 rounded-2xl sm:rounded-3xl border border-white/15 bg-black/55 backdrop-blur-xl p-5 sm:p-8 shadow-2xl space-y-5"
+            className="scroll-mt-24 md:scroll-mt-36 mt-6 sm:mt-8 rounded-2xl border border-cyan-400/40 bg-gradient-to-br from-cyan-950/30 via-black/70 to-black/80 p-4 sm:p-8 space-y-5"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
               <div>
-                <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#00f0ff] font-jetbrains mb-1">
+                <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-cyan-300 font-jetbrains mb-1">
                   <ShieldAlert className="w-4 h-4 shrink-0" />
                   <span>Copyright Policy &amp; Reporting</span>
                 </div>
@@ -541,7 +546,7 @@ export const InfoCenterView: React.FC<InfoCenterViewProps> = ({
 
               <a
                 href={COPYRIGHT_REPORT_MAILTO}
-                className="min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#00f0ff] hover:bg-cyan-300 text-black text-xs sm:text-sm font-bold shadow-[0_0_20px_rgba(0,240,255,0.3)] transition-all self-start sm:self-auto focus:outline-none focus:ring-2 focus:ring-white"
+                className="min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-black text-xs sm:text-sm font-bold transition-colors self-start sm:self-auto focus:outline-none focus:ring-2 focus:ring-white"
               >
                 <Mail className="w-4 h-4" />
                 <span>Send Copyright Report</span>

@@ -64,14 +64,12 @@ import {
   loadPendingSignupDraft
 } from '../lib/profileService.ts';
 import { OnboardingWalkthrough } from './OnboardingWalkthrough.tsx';
-import { AiConnectorPanel } from './AiConnectorModal.tsx';
 
 export type ProfileManagementSection =
   | 'profile'
   | 'academic'
   | 'settings'
-  | 'preferences'
-  | 'connector';
+  | 'preferences';
 
 interface ProfilePagesProps {
   pageMode: 'setup' | 'management';
@@ -2120,8 +2118,7 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
                 { id: 'profile', label: 'My Profile', icon: UserIcon },
                 { id: 'academic', label: 'Academic Info', icon: GraduationCap },
                 { id: 'settings', label: 'Settings', icon: Settings },
-                { id: 'preferences', label: 'Preferences', icon: Sliders },
-                { id: 'connector', label: 'AI Connector & API', icon: KeyRound }
+                { id: 'preferences', label: 'Preferences', icon: Sliders }
               ].map((item) => {
                 const Icon = item.icon;
                 const isActive = activeSection === item.id;
@@ -2187,33 +2184,28 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
           {activeSection === 'academic' && renderAcademicInfoSection()}
           {activeSection === 'settings' && renderSettingsSection()}
           {activeSection === 'preferences' && renderPreferencesSection()}
-          {activeSection === 'connector' && (
-            <AiConnectorPanel user={user} supabaseConfig={supabaseConfig} />
-          )}
 
           {/* Save Changes Footer */}
-          {activeSection !== 'connector' && (
-            <div className="pt-4 border-t border-white/10 flex items-center justify-end gap-3">
-              <button
-                type="button"
-                disabled={isSaving}
-                onClick={() => handleSaveProfile(true)}
-                className="w-full sm:w-auto min-h-[44px] justify-center px-6 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-50 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.3)] flex items-center gap-2"
-              >
-                {isSaving ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Saving Changes...</span>
-                  </>
-                ) : (
-                  <>
-                    <Check className="w-4 h-4" />
-                    <span>Save Changes</span>
-                  </>
-                )}
-              </button>
-            </div>
-          )}
+          <div className="pt-4 border-t border-white/10 flex items-center justify-end gap-3">
+            <button
+              type="button"
+              disabled={isSaving}
+              onClick={() => handleSaveProfile(true)}
+              className="w-full sm:w-auto min-h-[44px] justify-center px-6 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-50 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.3)] flex items-center gap-2"
+            >
+              {isSaving ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Saving Changes...</span>
+                </>
+              ) : (
+                <>
+                  <Check className="w-4 h-4" />
+                  <span>Save Changes</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </div>
