@@ -59,6 +59,10 @@ export interface StudyNote {
   createdAt: string;
   tags: string[];
   pages: NotePage[];
+  extractedText?: string;
+  visibility?: 'public' | 'private';
+  degreeProgram?: string;
+  documentType?: string;
 }
 
 export interface SupabaseConfig {

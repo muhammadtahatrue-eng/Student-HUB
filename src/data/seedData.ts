@@ -11,6 +11,7 @@ export const SUBJECT_OPTIONS = [
   'Business & Management',
   'Economics',
   'Mathematics',
+  'English',
   'Physics',
   'Chemistry',
   'Biology',

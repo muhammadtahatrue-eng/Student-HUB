@@ -38,6 +38,7 @@ import { SupabaseModal } from './components/SupabaseModal.tsx';
 import { CodeExportModal } from './components/CodeExportModal.tsx';
 import { AuthModal, AuthModalMode } from './components/AuthModal.tsx';
 import { UserSettingsModal, UserSettingsTab } from './components/UserSettingsModal.tsx';
+import { AiConnectorModal } from './components/AiConnectorModal.tsx';
 import { AuthPages, AuthPageMode, AuthCallbackBanner } from './components/AuthPages.tsx';
 import { VerificationBanner } from './components/VerificationBanner.tsx';
 import { ProfilePages, ProfileManagementSection } from './components/ProfilePages.tsx';
@@ -85,6 +86,20 @@ import { InfoCenterView } from './components/InfoCenterView.tsx';
 import { InfoCenterSectionId } from './data/legalAndInfoData.ts';
 import { ProductsView } from './components/ProductsView.tsx';
 import { PrivacyPolicyView } from './components/PrivacyPolicyView.tsx';
+import { PublicResourceView } from './components/PublicResourceView.tsx';
+import {
+  getResourcePath,
+  getSubjectPath,
+  isNoteIndexable,
+  parseResourceIdFromPath,
+  parseSubjectFromPath
+} from './lib/seoRoutes.ts';
+import {
+  applySeoMetadata,
+  buildHomeSeoMetadata,
+  buildLibrarySeoMetadata,
+  buildResourceSeoMetadata
+} from './lib/seoService.ts';
 
 const DEFAULT_FLARE_COLOR = '#9ca3af'; // Ash Grey default
 const DEFAULT_RAY_ORIGIN: RaysOrigin = 'top-center';
@@ -108,6 +123,7 @@ const HOLOGRAPHIC_NEON_COLORS = [
 export type AppTab =
   | 'landing'
   | 'browse'
+  | 'resource'
   | 'explore'
   | 'program'
   | 'university'
@@ -176,12 +192,29 @@ export default function App() {
       ) {
         return 'forum';
       }
-      if (hash === 'browse' || pathname === '/browse' || pathname === '/library' || hash === 'upload' || pathname === '/upload') return 'browse';
+      if (parseResourceIdFromPath(pathname)) return 'resource';
+      if (
+        hash === 'browse' ||
+        pathname === '/browse' ||
+        pathname === '/library' ||
+        pathname === '/past-papers' ||
+        Boolean(parseSubjectFromPath(pathname)) ||
+        hash === 'upload' ||
+        pathname === '/upload'
+      ) {
+        return 'browse';
+      }
       if (hash === 'explore' || pathname === '/explore') return 'explore';
       if (hash === 'program' || pathname === '/program') return 'program';
       if (hash === 'university' || pathname === '/university') return 'university';
     }
     return 'landing';
+  });
+  const [activeResourceId, setActiveResourceId] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      return parseResourceIdFromPath(window.location.pathname);
+    }
+    return null;
   });
   const [infoCenterSection, setInfoCenterSection] = useState<InfoCenterSectionId>(() => {
     if (typeof window !== 'undefined') {
@@ -218,33 +251,86 @@ export default function App() {
   const [profileSection, setProfileSection] = useState<ProfileManagementSection>('profile');
 
   useEffect(() => {
-    const handleHashChange = () => {
+    const syncFromLocation = () => {
       const hash = window.location.hash.replace(/^#/, '');
-      if (hash === 'forum') {
+      const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+      const resourceIdFromPath = parseResourceIdFromPath(pathname);
+
+      if (resourceIdFromPath) {
+        setActiveResourceId(resourceIdFromPath);
+        setCurrentTab('resource');
+        return;
+      }
+
+      const subjectFromPath = parseSubjectFromPath(pathname);
+      if (pathname === '/past-papers') {
+        setFilters((prev) => ({
+          ...prev,
+          subject: 'all',
+          materialType: 'past_exam'
+        }));
+        setCurrentTab('browse');
+        return;
+      }
+      if (subjectFromPath) {
+        setFilters((prev) => ({
+          ...prev,
+          subject: subjectFromPath,
+          materialType: 'all'
+        }));
+        setCurrentTab('browse');
+        return;
+      }
+      if (pathname === '/library' || pathname === '/browse' || hash === 'browse') {
+        setCurrentTab('browse');
+        return;
+      }
+      if (hash === 'forum' || pathname === '/forum') {
         setCurrentTab('forum');
-      } else if (hash.startsWith('forum/post/')) {
-        const postId = hash.replace('forum/post/', '').trim();
+      } else if (hash.startsWith('forum/post/') || pathname.startsWith('/forum/post/')) {
+        const postId = (
+          hash.startsWith('forum/post/')
+            ? hash.replace('forum/post/', '')
+            : pathname.replace('/forum/post/', '')
+        ).trim();
         if (postId) {
           setInitialForumPostId(postId);
           setCurrentTab('forum');
         }
-      } else if (hash === 'products') {
+      } else if (hash === 'products' || pathname === '/products') {
         setCurrentTab('products');
-      } else if (hash === 'privacy' || hash === 'privacy-policy') {
+      } else if (
+        hash === 'privacy' ||
+        hash === 'privacy-policy' ||
+        pathname === '/privacy' ||
+        pathname === '/privacy-policy'
+      ) {
         setCurrentTab('privacy');
       } else if (
         hash === 'about' ||
         hash === 'faq' ||
         hash === 'terms' ||
         hash === 'copyright' ||
-        hash === 'contact'
+        hash === 'contact' ||
+        pathname === '/about' ||
+        pathname === '/faq' ||
+        pathname === '/terms' ||
+        pathname === '/copyright' ||
+        pathname === '/contact'
       ) {
-        setInfoCenterSection(hash as InfoCenterSectionId);
+        const section = (hash || pathname.replace(/^\//, '')) as InfoCenterSectionId;
+        setInfoCenterSection(section);
         setCurrentTab('about');
+      } else if (pathname === '/' && !hash) {
+        setCurrentTab('landing');
       }
     };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('hashchange', syncFromLocation);
+    window.addEventListener('popstate', syncFromLocation);
+    return () => {
+      window.removeEventListener('hashchange', syncFromLocation);
+      window.removeEventListener('popstate', syncFromLocation);
+    };
   }, []);
 
   // Active program directory state
@@ -351,6 +437,7 @@ export default function App() {
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('signin');
   const [isUserSettingsOpen, setIsUserSettingsOpen] = useState(false);
   const [userSettingsTab, setUserSettingsTab] = useState<UserSettingsTab>('profile');
+  const [isAiConnectorOpen, setIsAiConnectorOpen] = useState(false);
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const [isQuickUploadOpen, setIsQuickUploadOpen] = useState(false);
   const [previewNote, setPreviewNote] = useState<StudyNote | null>(null);
@@ -663,16 +750,32 @@ export default function App() {
   const userRef = useRef<StudentUser | null>(user);
   userRef.current = user;
 
-  // Filters state
-  const [filters, setFilters] = useState<FilterState>({
-    searchQuery: '',
-    materialType: 'all',
-    subject: 'all',
-    courseCode: 'all',
-    academicYear: 'all',
-    programId: 'all',
-    semesterNumber: 'all',
-    sortBy: 'latest'
+  // Filters state (initialized from URL path / query for direct crawlable links)
+  const [filters, setFilters] = useState<FilterState>(() => {
+    const baseFilters: FilterState = {
+      searchQuery: '',
+      materialType: 'all',
+      subject: 'all',
+      courseCode: 'all',
+      academicYear: 'all',
+      programId: 'all',
+      semesterNumber: 'all',
+      sortBy: 'latest'
+    };
+    if (typeof window === 'undefined') return baseFilters;
+
+    const pathname = window.location.pathname.replace(/\/+$/, '');
+    const params = new URLSearchParams(window.location.search);
+    const searchQ = params.get('q') || '';
+    const subjectMatch = parseSubjectFromPath(pathname);
+
+    if (pathname === '/past-papers') {
+      return { ...baseFilters, materialType: 'past_exam', searchQuery: searchQ };
+    }
+    if (subjectMatch) {
+      return { ...baseFilters, subject: subjectMatch, searchQuery: searchQ };
+    }
+    return { ...baseFilters, searchQuery: searchQ };
   });
 
   // Temporary toast feedback
@@ -1430,6 +1533,13 @@ export default function App() {
 
     return notes
       .filter(note => {
+        if (
+          !isNoteIndexable(note) &&
+          !canUserDeleteNote(note, user) &&
+          !isAdminAccount(user)
+        ) {
+          return false;
+        }
         const noteCategory = getNoteCourseCategory(note);
         const noteCourseDisplay = getNoteCourseDisplay(note);
 
@@ -1510,6 +1620,178 @@ export default function App() {
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       });
   }, [notes, filters]);
+
+  const activeResourceNote = useMemo(() => {
+    if (!activeResourceId) return null;
+    const direct = notes.find((n) => n.id === activeResourceId);
+    if (direct) return direct;
+    const decoded = decodeURIComponent(activeResourceId);
+    return notes.find((n) => n.id === decoded) || null;
+  }, [notes, activeResourceId]);
+
+  const navigateToPath = (rawPath: string, options?: { replace?: boolean }) => {
+    const cleanPath = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+    const normalizedPath = cleanPath === '/' ? '/' : cleanPath.replace(/\/+$/, '');
+
+    if (typeof window !== 'undefined' && window.location.pathname !== normalizedPath) {
+      if (options?.replace) {
+        window.history.replaceState({}, document.title, normalizedPath);
+      } else {
+        window.history.pushState({}, document.title, normalizedPath);
+      }
+    }
+
+    const resourceIdFromPath = parseResourceIdFromPath(normalizedPath);
+    if (resourceIdFromPath) {
+      setActiveResourceId(resourceIdFromPath);
+      setCurrentTab('resource');
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const matchedSubject = parseSubjectFromPath(normalizedPath, availableSubjects);
+    if (normalizedPath === '/past-papers') {
+      setFilters((prev) => ({
+        ...prev,
+        subject: 'all',
+        materialType: 'past_exam',
+        searchQuery: ''
+      }));
+      setCurrentTab('browse');
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (matchedSubject) {
+      setFilters((prev) => ({
+        ...prev,
+        subject: matchedSubject,
+        materialType: 'all',
+        searchQuery: ''
+      }));
+      setCurrentTab('browse');
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (normalizedPath === '/library' || normalizedPath === '/browse') {
+      setFilters((prev) => ({
+        ...prev,
+        subject: 'all',
+        materialType: 'all',
+        searchQuery: ''
+      }));
+      setCurrentTab('browse');
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (normalizedPath === '/products') {
+      setCurrentTab('products');
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (normalizedPath === '/privacy' || normalizedPath === '/privacy-policy') {
+      setCurrentTab('privacy');
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (
+      normalizedPath === '/about' ||
+      normalizedPath === '/faq' ||
+      normalizedPath === '/terms' ||
+      normalizedPath === '/copyright' ||
+      normalizedPath === '/contact'
+    ) {
+      setInfoCenterSection(normalizedPath.slice(1) as InfoCenterSectionId);
+      setCurrentTab('about');
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (normalizedPath === '/') {
+      setCurrentTab('landing');
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleOpenResource = (note: StudyNote) => {
+    const targetPath = getResourcePath(note);
+    setActiveResourceId(note.id);
+    if (typeof window !== 'undefined' && window.location.pathname !== targetPath) {
+      window.history.pushState({}, document.title, targetPath);
+    }
+    setCurrentTab('resource');
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  // Synchronize document title, meta tags, canonical URL, Open Graph, and JSON-LD
+  useEffect(() => {
+    if (currentTab === 'landing') {
+      applySeoMetadata(buildHomeSeoMetadata());
+      return;
+    }
+    if (currentTab === 'browse') {
+      applySeoMetadata(
+        buildLibrarySeoMetadata({
+          subject: filters.subject,
+          materialType: filters.materialType,
+          searchQuery: filters.searchQuery,
+          totalCount: filteredNotes.length
+        })
+      );
+      return;
+    }
+    if (currentTab === 'resource') {
+      if (isLoading && !activeResourceNote) return;
+      const reqPath =
+        typeof window !== 'undefined' ? window.location.pathname : '/library';
+      applySeoMetadata(buildResourceSeoMetadata(activeResourceNote, reqPath));
+      return;
+    }
+    if (currentTab === 'products') {
+      applySeoMetadata({
+        title: 'Academic Study Tools & Products | Xeusar',
+        description:
+          'Explore Xeusar study tools, AI connector integration, and searchable academic PDF libraries designed for students.',
+        canonicalPath: '/products'
+      });
+      return;
+    }
+    if (currentTab === 'about') {
+      const sectionPath = infoCenterSection === 'about' ? '/about' : `/${infoCenterSection}`;
+      applySeoMetadata({
+        title: 'About Xeusar – FAQs, Terms & Academic Mission | Xeusar',
+        description:
+          'Learn how Xeusar organizes peer-shared lecture notes and past papers, plus answers to frequently asked questions and academic guidelines.',
+        canonicalPath: sectionPath
+      });
+      return;
+    }
+    if (currentTab === 'privacy') {
+      applySeoMetadata({
+        title: 'Privacy Policy | Xeusar',
+        description:
+          'Read Xeusar privacy policy covering student accounts, document uploads, public note visibility, and data protection.',
+        canonicalPath: '/privacy'
+      });
+      return;
+    }
+    applySeoMetadata({
+      title: 'Xeusar Workspace',
+      description: 'Sign in or manage your private Xeusar academic workspace.',
+      canonicalPath:
+        typeof window !== 'undefined' ? window.location.pathname || '/' : '/',
+      noindex: true
+    });
+  }, [
+    currentTab,
+    activeResourceNote,
+    isLoading,
+    filters.subject,
+    filters.materialType,
+    filters.searchQuery,
+    filteredNotes.length,
+    infoCenterSection
+  ]);
 
   // Document Handlers
   const handlePreviewNote = (note: StudyNote) => {
@@ -1673,7 +1955,8 @@ export default function App() {
     setInfoCenterSection(section);
     setCurrentTab('about');
     if (typeof window !== 'undefined') {
-      window.history.replaceState({}, document.title, `/#${section}`);
+      window.history.pushState({}, document.title, `/${section}`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -1691,6 +1974,7 @@ export default function App() {
     const isPublicTab =
       targetTab === 'landing' ||
       targetTab === 'browse' ||
+      targetTab === 'resource' ||
       targetTab === 'about' ||
       targetTab === 'products' ||
       targetTab === 'privacy' ||
@@ -1716,19 +2000,30 @@ export default function App() {
     }
 
     if (typeof window !== 'undefined') {
-      if (targetTab === 'products') {
-        window.history.replaceState({}, document.title, '/#products');
-      } else if (targetTab === 'privacy') {
-        window.history.replaceState({}, document.title, '/#privacy');
-      } else if (targetTab === 'about') {
-        window.history.replaceState({}, document.title, '/#about');
-      } else if (targetTab === 'landing') {
-        window.history.replaceState({}, document.title, '/');
+      if (targetTab === 'products' && window.location.pathname !== '/products') {
+        window.history.pushState({}, document.title, '/products');
+      } else if (targetTab === 'privacy' && window.location.pathname !== '/privacy') {
+        window.history.pushState({}, document.title, '/privacy');
+      } else if (targetTab === 'about' && window.location.pathname !== '/about') {
+        window.history.pushState({}, document.title, '/about');
+      } else if (targetTab === 'browse') {
+        const targetBrowsePath =
+          filters.subject !== 'all'
+            ? getSubjectPath(filters.subject)
+            : filters.materialType === 'past_exam'
+            ? '/past-papers'
+            : '/library';
+        if (window.location.pathname !== targetBrowsePath) {
+          window.history.pushState({}, document.title, targetBrowsePath);
+        }
+      } else if (targetTab === 'landing' && window.location.pathname !== '/') {
+        window.history.pushState({}, document.title, '/');
       }
     }
 
     if (
       targetTab === 'browse' ||
+      targetTab === 'resource' ||
       targetTab === 'explore' ||
       targetTab === 'program' ||
       targetTab === 'university'
@@ -1934,7 +2229,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white flex flex-col font-outfit relative overflow-x-clip selection:bg-white selection:text-black">
+    <div className="min-h-screen bg-[#030305] text-white flex flex-col font-outfit relative overflow-x-clip selection:bg-[#00f0ff] selection:text-black">
       {/* Top Verification Notification Banner for Unverified Users */}
       {pendingVerificationEmail && (
         <VerificationBanner
@@ -1963,14 +2258,15 @@ export default function App() {
 
       {/* Toast Notification Banner */}
       {toastMessage && (
-        <div className="fixed bottom-24 md:bottom-6 right-4 md:right-6 left-4 md:left-auto z-50 bg-black/90 text-white px-5 py-3 rounded-2xl text-xs font-medium shadow-2xl border border-white/20 flex items-center justify-center md:justify-start gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-3 duration-200">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="fixed bottom-24 md:bottom-6 right-4 md:right-6 left-4 md:left-auto z-50 bg-[#080b12]/90 text-white px-4 py-3 rounded-2xl text-xs font-medium shadow-[0_0_25px_rgba(0,240,255,0.2)] border border-cyan-400/35 flex items-center justify-center md:justify-start gap-2.5 backdrop-blur-xl animate-in slide-in-from-bottom-3 duration-200">
+          <CheckCircle2 className="w-4 h-4 text-[#00f0ff] shrink-0" />
           <span className="truncate">{toastMessage}</span>
         </div>
       )}
 
-      {/* Top Floating Glass Navigation - Appears on landing page, Products, Information Center, and Privacy Policy */}
+      {/* Top Floating Glass Navigation - Appears on landing page, Resource Detail, Products, Information Center, and Privacy Policy */}
       {(currentTab === 'landing' ||
+        currentTab === 'resource' ||
         currentTab === 'about' ||
         currentTab === 'products' ||
         currentTab === 'privacy') && (
@@ -1985,17 +2281,20 @@ export default function App() {
               handleNavigateTab(tab);
             }
           }}
+          onNavigatePath={navigateToPath}
           supabaseConfig={supabaseConfig}
           onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
           user={user}
           onOpenAuthModal={handleOpenAuthOrProfileRoute}
+          onOpenAiConnector={() => setIsAiConnectorOpen(true)}
           onOpenCodeDrawer={() => setIsCodeExportOpen(true)}
           onSignOut={handleSignOut}
         />
       )}
 
-      {/* Floating Vertical Taskbar on Left Side (Detached from edge; hidden on overview/landing, about, products, privacy, and auth/setup pages) */}
+      {/* Floating Vertical Taskbar on Left Side (Detached from edge; hidden on overview/landing, resource, about, products, privacy, and auth/setup pages) */}
       {currentTab !== 'landing' &&
+        currentTab !== 'resource' &&
         currentTab !== 'about' &&
         currentTab !== 'products' &&
         currentTab !== 'privacy' &&
@@ -2016,6 +2315,7 @@ export default function App() {
             onOpenMyUniversity={handleOpenMyProgram}
             onOpenExplore={handleOpenExplore}
             onOpenAuthModal={handleOpenAuthOrProfileRoute}
+            onOpenAiConnector={() => setIsAiConnectorOpen(true)}
             onOpenCodeDrawer={() => setIsCodeExportOpen(true)}
             supabaseConfig={supabaseConfig}
             onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
@@ -2148,10 +2448,12 @@ export default function App() {
             notes={notes}
             user={user}
             globalMetrics={globalMetrics}
-            onBrowseMaterials={() => handleNavigateTab('browse')}
+            onBrowseMaterials={() => navigateToPath('/library')}
             onUploadNotes={handleOpenQuickUploadInLibrary}
             onWatchDemo={() => setIsDemoModalOpen(true)}
             onPreviewNote={handlePreviewNote}
+            onOpenResource={handleOpenResource}
+            onNavigatePath={navigateToPath}
             onDownloadNote={handleDownloadNote}
             onUpvoteNote={handleUpvoteNote}
             onOpenProgram={isAdmin ? handleSelectProgram : undefined}
@@ -2163,6 +2465,26 @@ export default function App() {
             onChangeRayOrigin={handleChangeRayOrigin}
             rayPulsating={rayPulsating}
             onTogglePulsating={() => setRayPulsating(prev => !prev)}
+          />
+        </div>
+      )}
+
+      {currentTab === 'resource' && (
+        <div className="relative z-10 flex-1 pb-20 md:pb-0">
+          <PublicResourceView
+            note={activeResourceNote}
+            allNotes={notes}
+            isLoading={isLoading}
+            canUpvote={isRegisteredUser}
+            canManage={Boolean(activeResourceNote && canUserDeleteNote(activeResourceNote, user))}
+            isAuthorizedForRestricted={Boolean(
+              activeResourceNote &&
+                (isAdmin || canUserDeleteNote(activeResourceNote, user))
+            )}
+            onNavigatePath={navigateToPath}
+            onPreviewPdf={handlePreviewNote}
+            onDownload={handleDownloadNote}
+            onUpvote={handleUpvoteNote}
           />
         </div>
       )}
@@ -2260,6 +2582,7 @@ export default function App() {
             user={user}
             canUpload={isRegisteredUser}
             onUploadMaterial={handleOpenQuickUploadInLibrary}
+            onNavigatePath={navigateToPath}
           />
 
           {isLoading ? (
@@ -2283,26 +2606,21 @@ export default function App() {
                 Try clearing your search query or subject filters to explore all available documents.
               </p>
               <div className="flex items-center justify-center gap-3">
-                <button
-                  onClick={() =>
-                    setFilters({
-                      searchQuery: '',
-                      materialType: 'all',
-                      subject: 'all',
-                      courseCode: 'all',
-                      academicYear: 'all',
-                      programId: 'all',
-                      semesterNumber: 'all',
-                      sortBy: 'latest'
-                    })
-                  }
-                  className="px-5 py-2.5 text-xs font-bold text-white/80 bg-white/10 hover:bg-white/20 rounded-full transition-colors cursor-pointer"
+                <a
+                  href="/library"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      navigateToPath('/library');
+                    }
+                  }}
+                  className="px-4 py-2.5 text-xs font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 rounded-full transition-colors cursor-pointer"
                 >
                   Clear Filters
-                </button>
+                </a>
                 <button
                   onClick={handleOpenQuickUploadInLibrary}
-                  className="px-5 py-2.5 text-xs font-black uppercase text-black bg-white hover:bg-white/90 rounded-full transition-colors cursor-pointer"
+                  className="px-5 py-2.5 text-xs font-bold text-black bg-[#00f0ff] hover:bg-cyan-300 rounded-full shadow-[0_0_20px_rgba(0,240,255,0.3)] transition-colors cursor-pointer"
                 >
                   {isRegisteredUser ? 'Upload Material' : 'Sign in to Upload'}
                 </button>
@@ -2317,6 +2635,8 @@ export default function App() {
                     key={note.id}
                     note={note}
                     onPreview={handlePreviewNote}
+                    onOpenResource={handleOpenResource}
+                    onNavigatePath={navigateToPath}
                     onDownload={handleDownloadNote}
                     onUpvote={handleUpvoteNote}
                     canManage={isNoteOwner}
@@ -2463,12 +2783,13 @@ export default function App() {
 
       {/* StudyHub Universal Footer */}
       <Footer
-        onOpenLibrary={() => setCurrentTab('browse')}
+        onOpenLibrary={() => navigateToPath('/library')}
         onOpenUpload={handleOpenQuickUploadInLibrary}
         onOpenCodeDrawer={() => setIsCodeExportOpen(true)}
         onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
         onOpenInfoCenter={handleOpenInfoCenter}
-        onOpenPrivacyPolicy={() => handleNavigateTab('privacy')}
+        onOpenPrivacyPolicy={() => navigateToPath('/privacy')}
+        onNavigatePath={navigateToPath}
       />
 
       {/* Interactive Modals */}
@@ -2477,6 +2798,10 @@ export default function App() {
         onClose={() => setPreviewNote(null)}
         onDownload={handleDownloadNote}
         onUpvote={handleUpvoteNote}
+        onOpenResourcePage={(note) => {
+          setPreviewNote(null);
+          handleOpenResource(note);
+        }}
         canUpvote={isRegisteredUser}
       />
 
@@ -2539,6 +2864,14 @@ export default function App() {
         onChangeRayBrightness={handleChangeRayBrightness}
         onResetFlare={handleResetFlare}
         onSignOut={handleSignOut}
+      />
+
+      <AiConnectorModal
+        isOpen={isAiConnectorOpen}
+        onClose={() => setIsAiConnectorOpen(false)}
+        user={user}
+        supabaseConfig={supabaseConfig}
+        onRequestSignIn={() => setCurrentTab('login')}
       />
 
       {/* University Setup Modal (Prompt & Search for unassigned / changing primary campus) */}

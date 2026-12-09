@@ -27,6 +27,7 @@ import {
   getNormalizedNotePages
 } from '../lib/pdfViewerService.ts';
 import { getNoteCourseCategory, getNoteCourseDisplay } from '../lib/resourceService.ts';
+import { getResourcePath, isNoteIndexable } from '../lib/seoRoutes.ts';
 import { useScreenLayout } from '../lib/useScreenLayout.ts';
 
 interface PDFPreviewModalProps {
@@ -34,6 +35,7 @@ interface PDFPreviewModalProps {
   onClose: () => void;
   onDownload: (note: StudyNote) => void;
   onUpvote: (noteId: string) => void;
+  onOpenResourcePage?: (note: StudyNote) => void;
   canUpvote?: boolean;
 }
 
@@ -122,6 +124,7 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
   onClose,
   onDownload,
   onUpvote,
+  onOpenResourcePage,
   canUpvote = true
 }) => {
   const screenLayout = useScreenLayout();
@@ -276,8 +279,13 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
     setZoomLevel(prev => Math.min(200, Math.max(60, prev + delta)));
   };
 
+  const canonicalResourcePath = getResourcePath(note);
+
   const handleShare = () => {
-    navigator.clipboard?.writeText(window.location.href);
+    const shareUrl = isNoteIndexable(note)
+      ? `${window.location.origin}${canonicalResourcePath}`
+      : window.location.href;
+    navigator.clipboard?.writeText(shareUrl);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
   };
@@ -439,6 +447,30 @@ export const PDFPreviewModal: React.FC<PDFPreviewModalProps> = ({
             >
               <Printer className="w-4 h-4" />
             </button>
+
+            {/* Open Full Crawlable Resource Page */}
+            {isNoteIndexable(note) && (
+              <a
+                href={canonicalResourcePath}
+                onClick={(e) => {
+                  if (
+                    onOpenResourcePage &&
+                    !e.metaKey &&
+                    !e.ctrlKey &&
+                    !e.shiftKey &&
+                    !e.altKey &&
+                    e.button === 0
+                  ) {
+                    e.preventDefault();
+                    onOpenResourcePage(note);
+                  }
+                }}
+                className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-white/75 hover:text-[#00f0ff] bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-colors"
+                title="Open public resource page"
+              >
+                <span>Details</span>
+              </a>
+            )}
 
             {/* Share */}
             <button

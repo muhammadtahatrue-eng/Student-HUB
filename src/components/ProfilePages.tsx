@@ -630,14 +630,6 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
     }
   };
 
-  const handleClearAcademicInfo = () => {
-    setEducationLevel('');
-    setMajorOrField('');
-    setInstitution('');
-    setAcademicYear('');
-    setSemester('');
-  };
-
   // Toggle subject in Preferred Subjects
   const handleToggleSubject = (subj: string) => {
     setPreferences((prev) => {
@@ -1029,25 +1021,7 @@ export const ProfilePages: React.FC<ProfilePagesProps> = ({
             {pageMode === 'setup' ? 'B. Academic Information' : 'Academic Information'}
           </h2>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono text-white/45 uppercase tracking-wider">
-            Optional
-          </span>
-          {educationLevel && (
-            <button
-              type="button"
-              onClick={handleClearAcademicInfo}
-              className="text-[11px] text-white/50 hover:text-white px-2.5 py-0.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer"
-            >
-              Clear Academic Info
-            </button>
-          )}
-        </div>
       </div>
-
-      <p className="text-xs text-white/60 leading-relaxed">
-        Select your current education level to personalize course directories and study materials. All academic fields are optional and can be updated anytime.
-      </p>
 
       {/* Education Level Options */}
       <div>

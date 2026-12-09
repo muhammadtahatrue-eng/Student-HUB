@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /profile
+Disallow: /profile-setup
+Disallow: /explore
+Disallow: /program
+Disallow: /university
+Disallow: /forum
+Disallow: /api/
+Disallow: /.well-known/
+
+Sitemap: https://xeusar.online/sitemap.xml

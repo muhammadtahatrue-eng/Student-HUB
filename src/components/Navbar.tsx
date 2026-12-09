@@ -11,7 +11,8 @@ import {
   Shield,
   MoreHorizontal,
   X,
-  ChevronRight
+  ChevronRight,
+  KeyRound
 } from 'lucide-react';
 import { SupabaseConfig, StudentUser } from '../types/index.ts';
 import { useScreenLayout } from '../lib/useScreenLayout.ts';
@@ -20,6 +21,7 @@ interface NavbarProps {
   currentTab:
     | 'landing'
     | 'browse'
+    | 'resource'
     | 'explore'
     | 'university'
     | 'program'
@@ -28,10 +30,12 @@ interface NavbarProps {
     | 'products'
     | 'privacy';
   setCurrentTab: (tab: any) => void;
+  onNavigatePath?: (path: string) => void;
   supabaseConfig?: SupabaseConfig;
   onOpenSupabaseModal?: () => void;
   user: StudentUser | null;
   onOpenAuthModal: (mode?: 'signin' | 'signup' | 'settings' | 'profile') => void;
+  onOpenAiConnector?: () => void;
   onOpenCodeDrawer?: () => void;
   onSignOut?: () => void;
 }
@@ -39,8 +43,10 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   currentTab,
   setCurrentTab,
+  onNavigatePath,
   user,
   onOpenAuthModal,
+  onOpenAiConnector,
   onSignOut,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -50,26 +56,46 @@ export const Navbar: React.FC<NavbarProps> = ({
   const profileContainerRef = useRef<HTMLDivElement>(null);
   const screenLayout = useScreenLayout();
 
+  const handleAnchorClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    path: string,
+    fallback: () => void
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    setIsMobileMoreOpen(false);
+    if (onNavigatePath) {
+      onNavigatePath(path);
+    } else {
+      fallback();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleNavigateSection = (
     section: 'overview' | 'products' | 'about' | 'privacy'
   ) => {
     setIsMobileMoreOpen(false);
     if (section === 'products') {
-      setCurrentTab('products');
+      if (onNavigatePath) onNavigatePath('/products');
+      else setCurrentTab('products');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (section === 'about') {
-      setCurrentTab('about');
+      if (onNavigatePath) onNavigatePath('/about');
+      else setCurrentTab('about');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (section === 'privacy') {
-      setCurrentTab('privacy');
+      if (onNavigatePath) onNavigatePath('/privacy');
+      else setCurrentTab('privacy');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    setCurrentTab('landing');
+    if (onNavigatePath) onNavigatePath('/');
+    else setCurrentTab('landing');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -137,120 +163,108 @@ export const Navbar: React.FC<NavbarProps> = ({
     : user?.name || 'student';
 
   const isExpanded = isHovered || isMenuOpen;
-  const isDockedAtTop = currentTab === 'landing' && !isScrolled;
   const isMoreRouteActive = currentTab === 'about' || currentTab === 'privacy';
 
   return (
     <>
-      {/* Top Glass Navigation Header (Compact on phones, floating/docked on desktop) */}
-      <header
-        className={`sticky z-40 w-full font-outfit transition-all duration-300 ease-out ${
-          isDockedAtTop
-            ? 'top-0 px-0'
-            : screenLayout.isMobile
-            ? 'top-2 px-2.5'
-            : 'top-2 sm:top-4 px-3 sm:px-6'
+      {/* Top Cyber-Glass Navigation Header (docks full-width at top, floats as rounded glass pill on scroll) */}
+      <div
+        className={`sticky z-40 w-full transition-all duration-300 font-outfit ${
+          isScrolled ? 'top-3 px-3 sm:px-6' : 'top-0 px-0'
         }`}
       >
-        <nav
-          className={`mx-auto w-full backdrop-blur-xl transition-all duration-300 ease-out ${
-            isDockedAtTop
-              ? 'max-w-full bg-black/80 rounded-none px-4 sm:px-8 lg:px-12 xl:px-16 py-2.5 sm:py-3.5 border-b border-white/10 shadow-lg'
-              : 'max-w-[min(94vw,1520px)] bg-black/75 rounded-2xl md:rounded-full px-3.5 sm:px-7 py-2 sm:py-3 border border-white/12 shadow-2xl'
+        <header
+          className={`mx-auto transition-all duration-300 glass-nav ${
+            isScrolled
+              ? 'max-w-5xl rounded-full border border-white/15 shadow-[0_10px_35px_rgba(0,0,0,0.85),0_0_25px_rgba(0,240,255,0.08)] px-4 sm:px-6'
+              : 'w-full border-b border-white/10 px-4 sm:px-6 lg:px-8'
           }`}
         >
-          <div className="w-full flex items-center justify-between gap-2 sm:gap-6">
-            {/* Left Side: Brand Lockup */}
-            <div className="flex items-center shrink-0">
-              <button
-                type="button"
-                onClick={() => handleNavigateSection('overview')}
-                className="flex items-center gap-2 sm:gap-2.5 cursor-pointer text-left focus:outline-none group shrink-0 min-h-[36px]"
-              >
-                <div className="w-7 h-7 sm:w-8 sm:h-8 bg-white rounded-lg flex items-center justify-center transition-transform group-hover:scale-105 shrink-0">
-                  <GraduationCap className="w-4 h-4 text-black" />
-                </div>
-                <span className="text-base sm:text-xl font-bold tracking-tighter uppercase text-white group-hover:text-white/90">
-                  Xeusar
-                </span>
-              </button>
-            </div>
-
-            {/* Center: Desktop Navigation Buttons */}
-            <div
-              className={`hidden md:flex flex-1 items-center justify-center font-medium text-white/70 whitespace-nowrap ${
-                screenLayout.width >= 1680
-                  ? 'gap-8 text-[15px]'
-                  : screenLayout.width >= 1320
-                  ? 'gap-5 text-sm'
-                  : screenLayout.width >= 960
-                  ? 'gap-3 text-sm'
-                  : 'gap-1.5 text-xs'
-              }`}
+          <nav className="mx-auto max-w-6xl w-full h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-6">
+            {/* Zone 1: Glowing Brand Lockup */}
+            <a
+              href="/"
+              onClick={(e) => handleAnchorClick(e, '/', () => handleNavigateSection('overview'))}
+              className="flex items-center gap-2.5 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f0ff] rounded-full group shrink-0 whitespace-nowrap"
             >
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#00f0ff] to-blue-600 shadow-[0_0_18px_rgba(0,240,255,0.45)] flex items-center justify-center transition-transform group-hover:scale-105 shrink-0">
+                <GraduationCap className="w-4 h-4 text-black" />
+              </div>
+              <span className="font-display text-lg font-extrabold tracking-tight bg-gradient-to-r from-white to-cyan-200 bg-clip-text text-transparent">
+                Xeusar
+              </span>
+            </a>
+
+            {/* Zone 2: Pill Nav Links */}
+            <div className="hidden md:flex flex-1 items-center justify-center gap-1 lg:gap-1.5 text-xs lg:text-sm font-semibold whitespace-nowrap">
               {[
                 {
                   label: 'Overview',
+                  href: '/',
                   isActive: currentTab === 'landing',
-                  onClick: () => handleNavigateSection('overview')
+                  onFallback: () => handleNavigateSection('overview')
                 },
                 {
                   label: 'Study Library',
+                  href: '/library',
                   isActive: currentTab === 'browse',
-                  onClick: () => setCurrentTab('browse')
+                  onFallback: () => setCurrentTab('browse')
+                },
+                {
+                  label: 'Past Papers',
+                  href: '/past-papers',
+                  isActive: false,
+                  onFallback: () => setCurrentTab('browse')
                 },
                 {
                   label: 'Products',
+                  href: '/products',
                   isActive: currentTab === 'products',
-                  onClick: () => handleNavigateSection('products')
+                  onFallback: () => handleNavigateSection('products')
                 },
                 {
                   label: 'About Us',
+                  href: '/about',
                   isActive: currentTab === 'about',
-                  onClick: () => handleNavigateSection('about')
+                  onFallback: () => handleNavigateSection('about')
                 },
                 {
                   label: 'Privacy Policy',
+                  href: '/privacy',
                   isActive: currentTab === 'privacy',
-                  onClick: () => handleNavigateSection('privacy')
+                  onFallback: () => handleNavigateSection('privacy')
                 }
               ].map((navItem) => (
-                <button
+                <a
                   key={navItem.label}
-                  type="button"
-                  onClick={navItem.onClick}
-                  className={`rounded-full transition-colors cursor-pointer ${
-                    screenLayout.width >= 1680
-                      ? 'px-4 py-1.5'
-                      : screenLayout.width >= 960
-                      ? 'px-3 py-1.5'
-                      : 'px-2.5 py-1'
-                  } ${
+                  href={navItem.href}
+                  onClick={(e) => handleAnchorClick(e, navItem.href, navItem.onFallback)}
+                  className={`px-3 py-1.5 rounded-full transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f0ff] ${
                     navItem.isActive
-                      ? 'text-white font-semibold bg-white/10'
-                      : 'hover:text-white hover:bg-white/[0.06]'
+                      ? 'bg-[#00f0ff]/15 text-[#00f0ff] border border-[#00f0ff]/35 shadow-[0_0_15px_rgba(0,240,255,0.2)]'
+                      : 'text-white/70 hover:text-white hover:bg-white/10 border border-transparent'
                   }`}
                 >
                   {navItem.label}
-                </button>
+                </a>
               ))}
             </div>
 
-            {/* Right Side: Auth Actions or Profile Pill */}
-            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Zone 3: Auth Actions */}
+            <div className="flex items-center gap-2 shrink-0">
               {!user || user.isGuest ? (
                 <>
                   <button
                     type="button"
                     onClick={() => onOpenAuthModal('signin')}
-                    className="font-medium text-white/80 hover:text-white rounded-full hover:bg-white/5 transition-colors cursor-pointer whitespace-nowrap text-xs px-3 sm:px-3.5 min-h-[38px] sm:min-h-[36px] flex items-center justify-center"
+                    className="font-semibold text-white/80 hover:text-white rounded-full hover:bg-white/10 border border-white/10 transition-all cursor-pointer whitespace-nowrap text-xs sm:text-sm px-3.5 min-h-[38px] flex items-center justify-center"
                   >
                     Log In
                   </button>
                   <button
                     type="button"
                     onClick={() => onOpenAuthModal('signup')}
-                    className="bg-white text-black font-semibold rounded-full hover:bg-white/90 transition-all shadow-[0_0_20px_rgba(255,255,255,0.2)] cursor-pointer whitespace-nowrap text-xs px-3.5 sm:px-4 min-h-[38px] sm:min-h-[36px] flex items-center justify-center"
+                    className="bg-[#00f0ff] text-black font-bold rounded-full hover:bg-cyan-300 shadow-[0_0_20px_rgba(0,240,255,0.4)] hover:shadow-[0_0_28px_rgba(0,240,255,0.65)] transition-all cursor-pointer whitespace-nowrap text-xs sm:text-sm px-4 min-h-[38px] flex items-center justify-center active:scale-95"
                   >
                     Sign Up
                   </button>
@@ -374,6 +388,23 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <span className="font-medium">Settings</span>
                       </button>
 
+                      {onOpenAiConnector && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsMenuOpen(false);
+                            setIsHovered(false);
+                            onOpenAiConnector();
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 min-h-[42px] text-xs text-white/85 hover:text-white hover:bg-white/10 rounded-xl transition-all cursor-pointer text-left group"
+                          role="menuitem"
+                        >
+                          <KeyRound className="w-3.5 h-3.5 text-white/60 group-hover:text-cyan-400 transition-colors shrink-0" />
+                          <span className="font-medium">AI Connector &amp; API</span>
+                        </button>
+                      )}
+
                       {onSignOut && (
                         <button
                           type="button"
@@ -395,9 +426,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </div>
               )}
             </div>
-          </div>
         </nav>
       </header>
+      </div>
 
       {/* Mobile "More" Secondary Drawer Sheet (About Us, Privacy Policy, Settings) */}
       {isMobileMoreOpen && (
@@ -423,9 +454,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleNavigateSection('about')}
+            <a
+              href="/about"
+              onClick={(e) => handleAnchorClick(e, '/about', () => handleNavigateSection('about'))}
               className={`w-full min-h-[46px] px-3.5 rounded-xl flex items-center justify-between text-xs font-semibold transition-colors cursor-pointer ${
                 currentTab === 'about'
                   ? 'bg-cyan-400/15 text-cyan-300 border border-cyan-400/35'
@@ -437,11 +468,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>About Us, FAQs &amp; Terms</span>
               </span>
               <ChevronRight className="w-4 h-4 text-white/40" />
-            </button>
+            </a>
 
-            <button
-              type="button"
-              onClick={() => handleNavigateSection('privacy')}
+            <a
+              href="/privacy"
+              onClick={(e) => handleAnchorClick(e, '/privacy', () => handleNavigateSection('privacy'))}
               className={`w-full min-h-[46px] px-3.5 rounded-xl flex items-center justify-between text-xs font-semibold transition-colors cursor-pointer ${
                 currentTab === 'privacy'
                   ? 'bg-cyan-400/15 text-cyan-300 border border-cyan-400/35'
@@ -453,7 +484,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>Privacy Policy</span>
               </span>
               <ChevronRight className="w-4 h-4 text-white/40" />
-            </button>
+            </a>
 
             <button
               type="button"
@@ -469,6 +500,23 @@ export const Navbar: React.FC<NavbarProps> = ({
               </span>
               <ChevronRight className="w-4 h-4 text-white/40" />
             </button>
+
+            {user && !user.isGuest && onOpenAiConnector && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMoreOpen(false);
+                  onOpenAiConnector();
+                }}
+                className="w-full min-h-[46px] px-3.5 rounded-xl flex items-center justify-between text-xs font-semibold text-white/85 hover:bg-white/5 border border-transparent transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-3">
+                  <KeyRound className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <span>AI Connector &amp; API</span>
+                </span>
+                <ChevronRight className="w-4 h-4 text-white/40" />
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -485,35 +533,38 @@ export const Navbar: React.FC<NavbarProps> = ({
         {[
           {
             id: 'overview',
+            href: '/',
             label: 'Overview',
             icon: Home,
             isActive: currentTab === 'landing' && !isMobileMoreOpen,
-            onClick: () => handleNavigateSection('overview')
+            onFallback: () => handleNavigateSection('overview')
           },
           {
             id: 'browse',
+            href: '/library',
             label: 'Library',
             icon: BookOpen,
-            isActive: currentTab === 'browse' && !isMobileMoreOpen,
-            onClick: () => {
+            isActive: (currentTab === 'browse' || currentTab === 'resource') && !isMobileMoreOpen,
+            onFallback: () => {
               setIsMobileMoreOpen(false);
               setCurrentTab('browse');
             }
           },
           {
             id: 'products',
+            href: '/products',
             label: 'Products',
             icon: Layers,
             isActive: currentTab === 'products' && !isMobileMoreOpen,
-            onClick: () => handleNavigateSection('products')
+            onFallback: () => handleNavigateSection('products')
           }
         ].map((item) => {
           const Icon = item.icon;
           return (
-            <button
+            <a
               key={item.id}
-              type="button"
-              onClick={item.onClick}
+              href={item.href}
+              onClick={(e) => handleAnchorClick(e, item.href, item.onFallback)}
               className={`min-w-0 flex-1 min-h-[44px] flex items-center justify-center rounded-xl transition-all cursor-pointer active:scale-95 ${
                 screenLayout.isShortLandscape
                   ? 'flex-row gap-1.5 px-2 py-1.5'
@@ -532,7 +583,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="truncate max-w-full text-[11px] leading-tight tracking-tight whitespace-nowrap">
                 {item.label}
               </span>
-            </button>
+            </a>
           );
         })}
 
