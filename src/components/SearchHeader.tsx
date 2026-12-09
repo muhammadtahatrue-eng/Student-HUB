@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useMemo, useState } from 'react';
-import { Search, X, BookOpen, Upload, Lock, SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { Search, X, BookOpen, Plus, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { FilterState, StudentUser } from '../types/index.ts';
 import { MATERIAL_TYPE_LABELS } from '../data/seedData.ts';
 import { getAvailableProgramsForFilter } from '../lib/resourceService.ts';
@@ -31,20 +31,38 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
   pageSubtitle,
 }) => {
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const filterContainerRef = useRef<HTMLDivElement>(null);
   const availablePrograms = useMemo(() => getAvailableProgramsForFilter(), []);
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
-  // Keyboard shortcut '/' to focus search
+  // Keyboard shortcut '/' to focus search, 'Escape' to close filter panel
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === '/' && document.activeElement !== searchInputRef.current) {
         e.preventDefault();
         searchInputRef.current?.focus();
+      } else if (e.key === 'Escape' && isFiltersOpen) {
+        setIsFiltersOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isFiltersOpen]);
+
+  // Close filter panel when clicking outside
+  useEffect(() => {
+    if (!isFiltersOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        filterContainerRef.current &&
+        !filterContainerRef.current.contains(e.target as Node)
+      ) {
+        setIsFiltersOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isFiltersOpen]);
 
   const handleSubjectSelect = (subj: string) => {
     setFilters(prev => ({ ...prev, subject: subj === 'All Subjects' ? 'all' : subj }));
@@ -69,15 +87,16 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
     filters.courseCode !== 'all',
     filters.academicYear !== 'all',
     Boolean(filters.programId) && filters.programId !== 'all',
-    Boolean(filters.semesterNumber) && filters.semesterNumber !== 'all'
+    Boolean(filters.semesterNumber) && filters.semesterNumber !== 'all',
+    filters.sortBy !== 'latest'
   ].filter(Boolean).length;
 
   const hasActiveFilters = Boolean(filters.searchQuery) || activeDropdownFilterCount > 0;
 
   return (
-    <section className="mb-5 sm:mb-6 font-outfit">
-      {/* Study Library Header & Upload Material Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+    <section className="mb-5 sm:mb-6 font-outfit" ref={filterContainerRef}>
+      {/* Study Library Header */}
+      <div className="mb-4">
         <div className="min-w-0">
           <div className="flex items-center justify-between gap-2">
             <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
@@ -94,234 +113,213 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
                 : 'Browse, preview, and download study materials. Sign in to upload your own notes.')}
           </p>
         </div>
-
-        {onUploadMaterial && (
-          canUpload ? (
-            <button
-              type="button"
-              onClick={onUploadMaterial}
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.25)] active:scale-95 shrink-0"
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span>Upload Material</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onUploadMaterial}
-              title="Only registered users can upload materials"
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-white/80 hover:text-white font-semibold text-xs transition-all cursor-pointer shrink-0"
-            >
-              <Lock className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Sign in to Upload</span>
-            </button>
-          )
-        )}
       </div>
 
-      {/* Primary Search Bar */}
-      <div className="w-full mb-3 sm:mb-4">
-        <div className="relative flex items-center">
-          <Search className="w-4 sm:w-5 h-4 sm:h-5 text-white/40 absolute left-3.5 sm:left-4 pointer-events-none" />
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={filters.searchQuery}
-            onChange={(e) => setFilters(prev => ({ ...prev, searchQuery: e.target.value }))}
-            placeholder="Search courses, titles, programs, or uploaders..."
-            className="w-full min-h-[44px] pl-10 sm:pl-11 pr-11 sm:pr-24 py-2.5 sm:py-3.5 text-xs sm:text-sm bg-white/5 border border-white/15 rounded-2xl shadow-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#00f0ff]/50 focus:border-[#00f0ff] transition-all backdrop-blur-md"
-          />
-          {filters.searchQuery ? (
+      {/* Plus Upload Button + Primary Search Bar + Filters Button */}
+      <div className="relative w-full">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          {onUploadMaterial && (
             <button
               type="button"
-              onClick={() => setFilters(prev => ({ ...prev, searchQuery: '' }))}
-              aria-label="Clear search"
-              className="absolute right-2.5 w-8 h-8 flex items-center justify-center text-white/50 hover:text-white cursor-pointer rounded-lg"
+              onClick={onUploadMaterial}
+              title={canUpload ? 'Add or upload material' : 'Sign in to add or upload material'}
+              aria-label={canUpload ? 'Add or upload material' : 'Sign in to add or upload material'}
+              className={`min-h-[44px] sm:min-h-[48px] w-[44px] sm:w-[48px] rounded-2xl flex items-center justify-center transition-all cursor-pointer shrink-0 active:scale-95 ${
+                canUpload
+                  ? 'bg-[#00f0ff] hover:bg-[#00f0ff]/90 text-black shadow-[0_0_20px_rgba(0,240,255,0.25)]'
+                  : 'bg-white/5 hover:bg-white/10 border border-white/15 text-cyan-300 hover:text-cyan-200 shadow-lg backdrop-blur-md'
+              }`}
             >
-              <X className="w-4 h-4" />
+              <Plus className="w-5 h-5" />
             </button>
-          ) : (
-            <kbd className="hidden sm:inline-block absolute right-3.5 px-2 py-0.5 text-[11px] font-jetbrains font-medium text-white/40 bg-white/5 rounded border border-white/15">
-              /
-            </kbd>
           )}
-        </div>
-      </div>
 
-      {/* Adaptive Filter Controls Bar (Collapsible drawer on mobile <640px, inline row on sm+) */}
-      <div className="glass-card p-3 sm:p-4 shadow-xl">
-        {/* Mobile Filter Toggle & Quick Sort Row */}
-        <div className="flex sm:hidden items-center justify-between gap-2">
+          <div className="relative flex-1 min-w-0 flex items-center">
+            <Search className="w-4 sm:w-5 h-4 sm:h-5 text-white/40 absolute left-3.5 sm:left-4 pointer-events-none" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={filters.searchQuery}
+              onChange={(e) => setFilters(prev => ({ ...prev, searchQuery: e.target.value }))}
+              placeholder="Search courses, titles, programs, or uploaders..."
+              className="w-full min-h-[44px] sm:min-h-[48px] pl-10 sm:pl-11 pr-10 sm:pr-14 py-2.5 sm:py-3 text-xs sm:text-sm bg-white/5 border border-white/15 rounded-2xl shadow-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#00f0ff]/50 focus:border-[#00f0ff] transition-all backdrop-blur-md"
+            />
+            {filters.searchQuery ? (
+              <button
+                type="button"
+                onClick={() => setFilters(prev => ({ ...prev, searchQuery: '' }))}
+                aria-label="Clear search"
+                className="absolute right-2.5 w-8 h-8 flex items-center justify-center text-white/50 hover:text-white cursor-pointer rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            ) : (
+              <kbd className="hidden sm:inline-block absolute right-3.5 px-2 py-0.5 text-[11px] font-jetbrains font-medium text-white/40 bg-white/5 rounded border border-white/15">
+                /
+              </kbd>
+            )}
+          </div>
+
           <button
             type="button"
-            onClick={() => setMobileFiltersOpen(prev => !prev)}
-            aria-expanded={mobileFiltersOpen}
-            className={`min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
-              mobileFiltersOpen || activeDropdownFilterCount > 0
+            onClick={() => setIsFiltersOpen(prev => !prev)}
+            aria-expanded={isFiltersOpen}
+            aria-label="Toggle study library filters"
+            className={`min-h-[44px] sm:min-h-[48px] px-3.5 sm:px-4 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer shrink-0 shadow-lg backdrop-blur-md active:scale-95 ${
+              isFiltersOpen || activeDropdownFilterCount > 0
                 ? 'bg-cyan-400/15 border-cyan-400/45 text-cyan-200'
-                : 'bg-white/5 border-white/15 text-white/85'
+                : 'bg-white/5 hover:bg-white/10 border-white/15 text-white/85 hover:text-white'
             }`}
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-            <span>
-              Filters{activeDropdownFilterCount > 0 ? ` (${activeDropdownFilterCount})` : ''}
-            </span>
+            <SlidersHorizontal className="w-4 h-4 text-cyan-400 shrink-0" />
+            <span className="hidden xs:inline sm:inline">Filters</span>
+            {activeDropdownFilterCount > 0 && (
+              <span className="text-[11px] font-mono font-bold text-cyan-300 tabular-nums">
+                ({activeDropdownFilterCount})
+              </span>
+            )}
             <ChevronDown
-              className={`w-3.5 h-3.5 transition-transform ${
-                mobileFiltersOpen ? 'rotate-180' : ''
+              className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                isFiltersOpen ? 'rotate-180' : ''
               }`}
             />
           </button>
-
-          <div className="flex items-center gap-2 min-w-0 flex-1 justify-end">
-            <select
-              value={filters.sortBy}
-              onChange={(e) => setFilters(prev => ({ ...prev, sortBy: e.target.value as any }))}
-              aria-label="Sort Materials"
-              className="min-h-[42px] max-w-[165px] w-full text-xs font-medium text-white/85 bg-white/5 border border-white/15 rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
-            >
-              <option value="latest" className="bg-stone-900 text-white">Newest First</option>
-              <option value="popular" className="bg-stone-900 text-white">Most Downloaded</option>
-              <option value="pages" className="bg-stone-900 text-white">Page Count</option>
-            </select>
-          </div>
         </div>
 
-        {/* Desktop always-visible flex row; Mobile collapsible 2-column grid */}
-        <div
-          className={`${
-            mobileFiltersOpen ? 'mt-3 pt-3 border-t border-white/10 block' : 'hidden'
-          } sm:mt-0 sm:pt-0 sm:border-t-0 sm:flex sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4`}
-        >
-          <div className="grid grid-cols-1 xs:grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 min-w-0">
-            {/* Degree Program & Major Selector */}
-            <select
-              value={filters.programId || 'all'}
-              onChange={(e) => setFilters(prev => ({ ...prev, programId: e.target.value }))}
-              aria-label="Filter by Degree Program"
-              className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
-            >
-              <option value="all" className="bg-stone-900 text-white">All Degree Programs</option>
-              {availablePrograms.map(prog => (
-                <option key={prog.id} value={prog.id} className="bg-stone-900 text-white">
-                  {prog.name}
-                </option>
-              ))}
-            </select>
-
-            {/* Semester Selector */}
-            <select
-              value={filters.semesterNumber || 'all'}
-              onChange={(e) => setFilters(prev => ({ ...prev, semesterNumber: e.target.value }))}
-              aria-label="Filter by Semester"
-              className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
-            >
-              <option value="all" className="bg-stone-900 text-white">All Semesters</option>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
-                <option key={s} value={String(s)} className="bg-stone-900 text-white">
-                  Semester {s}
-                </option>
-              ))}
-            </select>
-
-            {/* Course Category / Discipline Selector */}
-            {availableSubjects.length > 0 && (
+        {/* Collapsible Filter Panel (opened via the Filters button beside search bar) */}
+        {isFiltersOpen && (
+          <div className="mt-2.5 glass-card p-3.5 sm:p-4 shadow-2xl border border-white/15 animate-in fade-in slide-in-from-top-1 duration-150">
+            <div className="grid grid-cols-1 xs:grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 min-w-0">
+              {/* Degree Program & Major Selector */}
               <select
-                value={filters.subject === 'all' ? 'All Subjects' : filters.subject}
-                onChange={(e) => handleSubjectSelect(e.target.value)}
-                aria-label="Filter by Course Category"
+                value={filters.programId || 'all'}
+                onChange={(e) => setFilters(prev => ({ ...prev, programId: e.target.value }))}
+                aria-label="Filter by Degree Program"
                 className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
               >
-                {availableSubjects.map(subj => (
-                  <option key={subj} value={subj} className="bg-stone-900 text-white">
-                    {subj === 'All Subjects' ? 'All Categories' : subj}
+                <option value="all" className="bg-stone-900 text-white">All Degree Programs</option>
+                {availablePrograms.map(prog => (
+                  <option key={prog.id} value={prog.id} className="bg-stone-900 text-white">
+                    {prog.name}
                   </option>
                 ))}
               </select>
-            )}
 
-            {/* Course Name Selector */}
-            {availableCourses.length > 0 && (
+              {/* Semester Selector */}
               <select
-                value={filters.courseCode}
-                onChange={(e) => setFilters(prev => ({ ...prev, courseCode: e.target.value }))}
-                aria-label="Filter by Course"
+                value={filters.semesterNumber || 'all'}
+                onChange={(e) => setFilters(prev => ({ ...prev, semesterNumber: e.target.value }))}
+                aria-label="Filter by Semester"
                 className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
               >
-                <option value="all" className="bg-stone-900 text-white">All Courses</option>
-                {availableCourses.map(course => (
-                  <option key={course} value={course} className="bg-stone-900 text-white">
-                    {course}
+                <option value="all" className="bg-stone-900 text-white">All Semesters</option>
+                {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
+                  <option key={s} value={String(s)} className="bg-stone-900 text-white">
+                    Semester {s}
                   </option>
                 ))}
               </select>
-            )}
 
-            {/* Resource Type Selector */}
-            <select
-              value={filters.materialType}
-              onChange={(e) => setFilters(prev => ({ ...prev, materialType: e.target.value }))}
-              aria-label="Filter by Resource Type"
-              className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
-            >
-              <option value="all" className="bg-stone-900 text-white">All Types</option>
-              {Object.entries(MATERIAL_TYPE_LABELS)
-                .filter(([k]) => k !== 'all')
-                .map(([key, info]) => (
-                  <option key={key} value={key} className="bg-stone-900 text-white">
-                    {info.label}
-                  </option>
-                ))}
-            </select>
+              {/* Course Category / Discipline Selector */}
+              {availableSubjects.length > 0 && (
+                <select
+                  value={filters.subject === 'all' ? 'All Subjects' : filters.subject}
+                  onChange={(e) => handleSubjectSelect(e.target.value)}
+                  aria-label="Filter by Course Category"
+                  className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
+                >
+                  {availableSubjects.map(subj => (
+                    <option key={subj} value={subj} className="bg-stone-900 text-white">
+                      {subj === 'All Subjects' ? 'All Categories' : subj}
+                    </option>
+                  ))}
+                </select>
+              )}
 
-            {/* Dynamic Academic Year Selector */}
-            {availableYears.length > 0 && (
+              {/* Course Name Selector */}
+              {availableCourses.length > 0 && (
+                <select
+                  value={filters.courseCode}
+                  onChange={(e) => setFilters(prev => ({ ...prev, courseCode: e.target.value }))}
+                  aria-label="Filter by Course"
+                  className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
+                >
+                  <option value="all" className="bg-stone-900 text-white">All Courses</option>
+                  {availableCourses.map(course => (
+                    <option key={course} value={course} className="bg-stone-900 text-white">
+                      {course}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              {/* Resource Type Selector */}
               <select
-                value={filters.academicYear}
-                onChange={(e) => setFilters(prev => ({ ...prev, academicYear: e.target.value }))}
-                aria-label="Filter by Academic Year"
+                value={filters.materialType}
+                onChange={(e) => setFilters(prev => ({ ...prev, materialType: e.target.value }))}
+                aria-label="Filter by Resource Type"
                 className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
               >
-                <option value="all" className="bg-stone-900 text-white">All Years</option>
-                {availableYears.map(yr => (
-                  <option key={yr} value={yr} className="bg-stone-900 text-white">
-                    {yr}
-                  </option>
-                ))}
+                <option value="all" className="bg-stone-900 text-white">All Types</option>
+                {Object.entries(MATERIAL_TYPE_LABELS)
+                  .filter(([k]) => k !== 'all')
+                  .map(([key, info]) => (
+                    <option key={key} value={key} className="bg-stone-900 text-white">
+                      {info.label}
+                    </option>
+                  ))}
               </select>
-            )}
 
-            {/* Desktop Sort Order (Mobile already shows Sort in top row) */}
-            <select
-              value={filters.sortBy}
-              onChange={(e) => setFilters(prev => ({ ...prev, sortBy: e.target.value as any }))}
-              aria-label="Sort Materials"
-              className="hidden sm:block text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer"
-            >
-              <option value="latest" className="bg-stone-900 text-white">Newest First</option>
-              <option value="popular" className="bg-stone-900 text-white">Most Downloaded</option>
-              <option value="pages" className="bg-stone-900 text-white">Page Count</option>
-            </select>
+              {/* Dynamic Academic Year Selector */}
+              {availableYears.length > 0 && (
+                <select
+                  value={filters.academicYear}
+                  onChange={(e) => setFilters(prev => ({ ...prev, academicYear: e.target.value }))}
+                  aria-label="Filter by Academic Year"
+                  className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
+                >
+                  <option value="all" className="bg-stone-900 text-white">All Years</option>
+                  {availableYears.map(yr => (
+                    <option key={yr} value={yr} className="bg-stone-900 text-white">
+                      {yr}
+                    </option>
+                  ))}
+                </select>
+              )}
 
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={clearAllFilters}
-                className="text-xs font-semibold text-cyan-400 hover:text-white underline sm:ml-1 cursor-pointer py-2 sm:py-1 text-left xs:col-span-2 sm:col-span-1"
+              {/* Sort Order */}
+              <select
+                value={filters.sortBy}
+                onChange={(e) => setFilters(prev => ({ ...prev, sortBy: e.target.value as any }))}
+                aria-label="Sort Materials"
+                className="w-full sm:w-auto min-w-0 min-h-[42px] sm:min-h-0 text-xs font-medium text-white/80 bg-white/5 border border-white/15 rounded-xl px-2.5 sm:px-3 py-2 sm:py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00f0ff] cursor-pointer truncate"
               >
-                Clear all filters
-              </button>
-            )}
+                <option value="latest" className="bg-stone-900 text-white">Newest First</option>
+                <option value="popular" className="bg-stone-900 text-white">Most Downloaded</option>
+                <option value="pages" className="bg-stone-900 text-white">Page Count</option>
+              </select>
+            </div>
+
+            <div className="mt-3 pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 text-white/50">
+                <BookOpen className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                <span className="tabular-nums font-mono text-white/80 text-[11px] sm:text-xs">
+                  {totalCount} {totalCount === 1 ? 'document' : 'documents'} found
+                </span>
+              </div>
+
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="text-xs font-semibold text-cyan-400 hover:text-white underline cursor-pointer py-0.5"
+                >
+                  Clear all filters
+                </button>
+              )}
+            </div>
           </div>
-
-          {/* Dynamic Status / Active Count (Desktop & Tablet) */}
-          <div className="hidden sm:flex items-center gap-2 text-xs text-white/50 shrink-0">
-            <BookOpen className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-            <span className="tabular-nums font-mono text-white/80 text-[11px] sm:text-xs">
-              {totalCount} {totalCount === 1 ? 'document' : 'documents'} found
-            </span>
-          </div>
-        </div>
+        )}
       </div>
     </section>
   );

@@ -38,6 +38,7 @@ export interface StudyNote {
   programId?: string; // Primary program ID e.g. 'bs-cs', 'bba', 'ms-ds'
   programIds?: string[]; // Multi-program associations without duplicating the resource
   programName?: string; // e.g. 'BS Computer Science'
+  degreeProgram?: string; // Alias for programName used by resourceService
   degreeTier?: DegreeTier; // 'Undergraduate' | 'Master\'s' | 'PhD' | 'Associate'
   semesterNumber?: number; // e.g. 1, 2, 3, 4
   semesterId?: string; // e.g. 'sem-3'

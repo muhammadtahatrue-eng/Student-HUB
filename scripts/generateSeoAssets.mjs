@@ -57,9 +57,34 @@ function isPublicIndexableRow(row) {
   return true;
 }
 
+function isValidHttpUrl(urlString) {
+  if (!urlString || typeof urlString !== 'string') return false;
+  const trimmed = urlString.trim();
+  if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
+    return false;
+  }
+  if (
+    trimmed.includes('your-project') ||
+    trimmed.includes('xyzcompany') ||
+    trimmed.includes('example.com')
+  ) {
+    return false;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return Boolean(parsed.hostname && (parsed.protocol === 'http:' || parsed.protocol === 'https:'));
+  } catch {
+    return false;
+  }
+}
+
 async function fetchPublicStudyNotes() {
-  const supabaseUrl = (process.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
-  const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY;
+  const envUrl = String(process.env.VITE_SUPABASE_URL || '').trim();
+  const envKey = String(process.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  const hasValidEnv =
+    isValidHttpUrl(envUrl) && Boolean(envKey) && envKey !== 'your-anon-key';
+  const supabaseUrl = (hasValidEnv ? envUrl : DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
+  const supabaseKey = hasValidEnv ? envKey : DEFAULT_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseKey) return [];
 
   const controller = new AbortController();
