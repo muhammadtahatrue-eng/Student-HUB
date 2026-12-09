@@ -43,6 +43,8 @@ export interface StudyNote {
   semesterId?: string; // e.g. 'sem-3'
   courseId?: string; // Associated ProgramCourse ID e.g. 'cs-201'
   isRestricted?: boolean; // If true, only students of the same program/cohort have full download access
+  visibility?: string; // e.g. 'public' | 'private'
+  extractedText?: string; // Extracted readable summary/text for study resources
   // Storage, Deduplication & Integrity Metadata
   contentHash?: string; // SHA-256 hex digest of stored file
   storagePath?: string; // Physical storage key in bucket
@@ -59,10 +61,6 @@ export interface StudyNote {
   createdAt: string;
   tags: string[];
   pages: NotePage[];
-  extractedText?: string;
-  visibility?: 'public' | 'private';
-  degreeProgram?: string;
-  documentType?: string;
 }
 
 export interface SupabaseConfig {

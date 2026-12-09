@@ -1,5 +1,6 @@
 import { StudyNote } from '../types/index.ts';
-import { MATERIAL_TYPE_LABELS, SUBJECT_OPTIONS } from '../data/seedData.ts';
+import { SUBJECT_OPTIONS } from '../data/seedData.ts';
+import { getNoteCourseCategory } from './resourceService.ts';
 
 export const DEFAULT_PRODUCTION_SITE_URL = 'https://xeusar.online';
 
@@ -8,120 +9,120 @@ export const RESERVED_PRIVATE_PREFIXES = [
   '/signup',
   '/forgot-password',
   '/reset-password',
-  '/profile-setup',
   '/profile',
+  '/profile-setup',
   '/explore',
   '/program',
   '/university',
   '/forum',
   '/api',
   '/.well-known'
-];
+] as const;
 
-export function slugifySegment(value: string | null | undefined, fallback = 'item'): string {
-  if (!value || typeof value !== 'string') return fallback;
-  const normalized = value
+export function getPublicOrigin(): string {
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    const origin = window.location.origin;
+    if (
+      origin.includes('localhost') ||
+      origin.includes('127.0.0.1') ||
+      origin.includes('xeusar.online')
+    ) {
+      return origin.replace(/\/+$/, '');
+    }
+  }
+  return DEFAULT_PRODUCTION_SITE_URL;
+}
+
+export function slugifySegment(value: string, maxLength = 72): string {
+  const cleaned = String(value || '')
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/&/g, ' and ')
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .replace(/-{2,}/g, '-');
-  return normalized || fallback;
+    .replace(/^-+|-+$/g, '');
+  if (!cleaned) return 'resource';
+  return cleaned.slice(0, maxLength).replace(/-+$/g, '') || 'resource';
 }
 
-export function isNoteIndexable(note: Partial<StudyNote> | null | undefined): boolean {
-  if (!note || !note.id) return false;
-  if (note.isRestricted === true) return false;
-  if (note.visibility === 'private') return false;
-  if (note.isUnsynced === true) return false;
-  return true;
-}
-
-export function getResourcePath(
-  note: Pick<StudyNote, 'id' | 'title' | 'courseCode' | 'courseName' | 'subject'>
-): string {
-  const safeId = encodeURIComponent(String(note.id).trim());
-  const parts = [note.title, note.courseCode || note.courseName, note.subject]
-    .filter((v): v is string => Boolean(v && v.trim()))
-    .join(' ');
-  const slug = slugifySegment(parts, 'study-resource').slice(0, 80);
-  return `/resources/${slug}--${safeId}`;
+export function getResourcePath(note: Pick<StudyNote, 'id' | 'title' | 'courseCode'>): string {
+  const titleSlug = slugifySegment(note.title || note.courseCode || 'study-material');
+  const encodedId = encodeURIComponent(String(note.id));
+  return `/resources/${titleSlug}--${encodedId}`;
 }
 
 export function parseResourceIdFromPath(pathname: string): string | null {
   const clean = pathname.replace(/\/+$/, '');
-  const match = clean.match(/^\/(?:resources|resource|notes)\/([^/]+)$/i);
-  if (!match) return null;
-  const rawSegment = decodeURIComponent(match[1]).trim();
-  if (!rawSegment) return null;
-
-  const doubleDashIdx = rawSegment.lastIndexOf('--');
-  if (doubleDashIdx !== -1) {
-    const extracted = rawSegment.slice(doubleDashIdx + 2).trim();
-    return extracted || null;
+  if (!clean.startsWith('/resources/')) return null;
+  const segment = clean.slice('/resources/'.length);
+  if (!segment) return null;
+  const separatorIdx = segment.lastIndexOf('--');
+  const rawId = separatorIdx !== -1 ? segment.slice(separatorIdx + 2) : segment;
+  try {
+    return decodeURIComponent(rawId).trim() || null;
+  } catch {
+    return rawId.trim() || null;
   }
-  return rawSegment;
-}
-
-export function getSubjectSlug(subject: string): string {
-  return slugifySegment(subject, 'general');
 }
 
 export function getSubjectPath(subject: string): string {
-  if (!subject || subject.toLowerCase() === 'all subjects' || subject === 'all') {
+  const trimmed = String(subject || '').trim();
+  if (!trimmed || trimmed.toLowerCase() === 'all' || trimmed.toLowerCase() === 'all subjects') {
     return '/library';
   }
-  return `/subject/${getSubjectSlug(subject)}`;
+  return `/subject/${slugifySegment(trimmed, 48)}`;
 }
 
-export function resolveSubjectFromSlug(
-  slug: string,
-  extraSubjects: string[] = []
-): string | null {
-  const cleanSlug = slugifySegment(slug, '');
-  if (!cleanSlug) return null;
-
-  const candidates = [
-    ...SUBJECT_OPTIONS.filter((s) => s !== 'All Subjects'),
-    'English',
-    ...extraSubjects
-  ];
-
-  for (const candidate of candidates) {
-    if (getSubjectSlug(candidate) === cleanSlug) {
-      return candidate;
+export function getKnownSubjectCandidates(extraSubjects: string[] = []): string[] {
+  const seen = new Map<string, string>();
+  const add = (label: string) => {
+    const clean = String(label || '').trim();
+    if (!clean || clean.toLowerCase() === 'all subjects' || clean.toLowerCase() === 'all') return;
+    const slug = slugifySegment(clean, 48);
+    if (!seen.has(slug)) {
+      seen.set(slug, clean);
     }
-  }
+  };
 
-  // Fallback human-readable Title Case conversion for dynamic custom subjects
-  return cleanSlug
-    .split('-')
-    .filter(Boolean)
-    .map((word) => (word === 'ai' ? 'AI' : word.charAt(0).toUpperCase() + word.slice(1)))
-    .join(' ');
+  SUBJECT_OPTIONS.forEach(add);
+  add('English');
+  add('Engineering');
+  add('Computer Science');
+  add('Mathematics');
+  add('Physics');
+  add('Chemistry');
+  extraSubjects.forEach(add);
+  return Array.from(seen.values());
 }
 
 export function parseSubjectFromPath(
   pathname: string,
-  extraSubjects: string[] = []
+  knownSubjects: string[] = []
 ): string | null {
   const clean = pathname.replace(/\/+$/, '');
-  const match = clean.match(/^\/subject\/([^/]+)$/i);
-  if (!match) return null;
-  return resolveSubjectFromSlug(decodeURIComponent(match[1]), extraSubjects);
+  if (!clean.startsWith('/subject/')) return null;
+  const slug = clean.slice('/subject/'.length).toLowerCase();
+  if (!slug) return null;
+
+  const candidates = getKnownSubjectCandidates(knownSubjects);
+  const direct = candidates.find(item => slugifySegment(item, 48) === slug);
+  if (direct) return direct;
+
+  return slug
+    .split('-')
+    .filter(Boolean)
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
 }
 
-export function getMaterialTypeLabel(materialType?: string): string {
-  if (!materialType) return 'Study Resource';
-  if (materialType === 'past_exam') return 'Past Papers';
-  return MATERIAL_TYPE_LABELS[materialType]?.label || materialType;
+export function isNoteIndexable(note: StudyNote | null | undefined): boolean {
+  if (!note || !note.id) return false;
+  if (note.isRestricted) return false;
+  if (String(note.visibility || '').toLowerCase() === 'private') return false;
+  if (note.isUnsynced) return false;
+  if (note.id.startsWith('seed-')) return false;
+  return true;
 }
 
-export function getSiteBaseUrl(): string {
-  if (typeof window !== 'undefined' && window.location?.origin) {
-    return window.location.origin;
-  }
-  return DEFAULT_PRODUCTION_SITE_URL;
+export function getNoteSubjectLabel(note: StudyNote): string {
+  return getNoteCourseCategory(note) || note.subject || 'General Study';
 }

@@ -915,9 +915,19 @@ export async function fetchAllNotes(
               row.storage_path ||
               embeddedMeta.storagePath ||
               localMatch?.storagePath,
-            isRestricted: Boolean(row.is_restricted || row.visibility === 'private' || row.is_public === false),
-            visibility: row.visibility || (row.is_public === false || row.is_restricted ? 'private' : 'public'),
-            extractedText: row.extracted_text || localMatch?.extractedText,
+            isRestricted: Boolean(
+              row.is_restricted ||
+                row.is_public === false ||
+                String(row.visibility || '').toLowerCase() === 'private'
+            ),
+            visibility:
+              typeof row.visibility === 'string'
+                ? row.visibility
+                : row.is_public === false || row.is_restricted
+                ? 'private'
+                : 'public',
+            extractedText:
+              typeof row.extracted_text === 'string' ? row.extracted_text : undefined,
             isUnsynced: false,
             downloadsCount: Number(row.downloads ?? row.downloads_count) || 0,
             upvotesCount: Number(row.upvotes ?? row.upvotes_count) || 0,

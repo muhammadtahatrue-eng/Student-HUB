@@ -1,5 +1,16 @@
 User-agent: *
 Allow: /
+Allow: /library
+Allow: /past-papers
+Allow: /subject/
+Allow: /resources/
+Allow: /about
+Allow: /faq
+Allow: /terms
+Allow: /copyright
+Allow: /privacy
+Allow: /products
+
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password

@@ -1,37 +1,39 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import fs from 'fs';
+import path from 'path';
 
 const DEFAULT_SITE_URL = 'https://xeusar.online';
 const DEFAULT_SUPABASE_URL = 'https://mfyngivzwyjgcnzhodud.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_Bpa3IEI_19hEqC5dwM6QiQ_VCMRlSfn';
 
-const CURATED_SUBJECTS = [
-  'Computer Science',
+const BASE_SUBJECTS = [
   'Mathematics',
   'English',
-  'Physics',
+  'Computer Science',
   'Engineering',
-  'Chemistry',
   'Data Science & AI',
+  'Physics',
+  'Chemistry',
+  'Biology',
   'Economics',
-  'Social Sciences'
+  'Business & Management',
+  'Psychology',
+  'History',
+  'Philosophy'
 ];
 
-export function slugifySegment(value, fallback = 'item') {
-  if (!value || typeof value !== 'string') return fallback;
-  const normalized = value
+function slugifySegment(value, maxLength = 72) {
+  const cleaned = String(value || '')
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/&/g, ' and ')
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .replace(/-{2,}/g, '-');
-  return normalized || fallback;
+    .replace(/^-+|-+$/g, '');
+  if (!cleaned) return 'resource';
+  return cleaned.slice(0, maxLength).replace(/-+$/g, '') || 'resource';
 }
 
-export function escapeXml(str) {
-  return String(str)
+function escapeXml(value) {
+  return String(value || '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -39,82 +41,148 @@ export function escapeXml(str) {
     .replace(/'/g, '&apos;');
 }
 
-export function isPublicIndexableRow(row) {
+function formatLastMod(rawDate) {
+  if (!rawDate) return null;
+  const parsed = new Date(rawDate);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toISOString().split('T')[0];
+}
+
+function isPublicIndexableRow(row) {
   if (!row || !row.id) return false;
   if (row.is_restricted === true) return false;
   if (row.is_public === false) return false;
   if (String(row.visibility || '').toLowerCase() === 'private') return false;
-  if (String(row.status || '').toLowerCase() === 'removed') return false;
-  if (String(row.moderation_status || '').toLowerCase() === 'removed') return false;
+  if (row.status === 'removed' || row.moderation_status === 'removed') return false;
   return true;
 }
 
-export function buildResourcePathFromRow(row) {
-  const safeId = encodeURIComponent(String(row.id).trim());
-  const parts = [row.title, row.course_code || row.course_name, row.subject]
-    .filter((v) => typeof v === 'string' && v.trim().length > 0)
-    .join(' ');
-  const slug = slugifySegment(parts, 'study-resource').slice(0, 80);
-  return `/resources/${slug}--${safeId}`;
-}
-
-export async function fetchPublicNotesForSitemap({
-  supabaseUrl,
-  supabaseKey,
-  timeoutMs = 6000
-} = {}) {
-  const resolvedUrl = (
-    supabaseUrl ||
-    process.env.SUPABASE_URL ||
-    process.env.VITE_SUPABASE_URL ||
-    DEFAULT_SUPABASE_URL
-  )
-    .trim()
-    .replace(/\/+$/, '');
-
-  const resolvedKey = (
-    supabaseKey ||
-    process.env.SUPABASE_ANON_KEY ||
-    process.env.VITE_SUPABASE_ANON_KEY ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    DEFAULT_SUPABASE_ANON_KEY
-  ).trim();
-
-  if (!resolvedUrl || !resolvedKey) return [];
+async function fetchPublicStudyNotes() {
+  const supabaseUrl = (process.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
+  const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !supabaseKey) return [];
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const timer = setTimeout(() => controller.abort(), 10000);
 
   try {
-    const endpoint = `${resolvedUrl}/rest/v1/study_notes?select=id,title,subject,course_code,material_type,is_restricted,visibility,status,moderation_status,created_at,updated_at&order=created_at.desc&limit=1000`;
+    const endpoint = `${supabaseUrl}/rest/v1/study_notes?select=id,title,subject,course_code,material_type,note_type,is_restricted,is_public,visibility,status,moderation_status,created_at,updated_at&order=created_at.desc&limit=2000`;
     const response = await fetch(endpoint, {
       headers: {
-        apikey: resolvedKey,
-        Authorization: `Bearer ${resolvedKey}`,
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`,
         Accept: 'application/json'
       },
       signal: controller.signal
     });
 
     if (!response.ok) {
+      console.warn(`! Sitemap Supabase fetch returned HTTP ${response.status}; using static routes only.`);
       return [];
     }
 
     const rows = await response.json();
     if (!Array.isArray(rows)) return [];
     return rows.filter(isPublicIndexableRow);
-  } catch {
+  } catch (err) {
+    console.warn(`! Sitemap Supabase fetch skipped (${err?.message || 'network unavailable'}).`);
     return [];
   } finally {
     clearTimeout(timer);
   }
 }
 
-export function buildRobotsTxt(siteUrl = DEFAULT_SITE_URL) {
-  const cleanSiteUrl = String(siteUrl || DEFAULT_SITE_URL).replace(/\/+$/, '');
-  return [
+export async function generateSeoAssets(outputDirs = ['dist']) {
+  const siteUrl = (process.env.SITE_URL || process.env.PUBLIC_SITE_URL || DEFAULT_SITE_URL).replace(
+    /\/+$/,
+    ''
+  );
+  const publicRows = await fetchPublicStudyNotes();
+
+  const entries = new Map();
+  const addEntry = (urlPath, opts = {}) => {
+    const cleanPath = urlPath.startsWith('/') ? urlPath : `/${urlPath}`;
+    const fullUrl = `${siteUrl}${cleanPath === '/' ? '/' : cleanPath}`;
+    if (!entries.has(fullUrl)) {
+      entries.set(fullUrl, {
+        loc: fullUrl,
+        lastmod: opts.lastmod || null,
+        changefreq: opts.changefreq || 'weekly',
+        priority: opts.priority || '0.7'
+      });
+    }
+  };
+
+  // Core public landing & catalog routes
+  addEntry('/', { changefreq: 'daily', priority: '1.0' });
+  addEntry('/library', { changefreq: 'daily', priority: '0.9' });
+  addEntry('/past-papers', { changefreq: 'daily', priority: '0.9' });
+  addEntry('/about', { changefreq: 'monthly', priority: '0.6' });
+  addEntry('/faq', { changefreq: 'monthly', priority: '0.6' });
+  addEntry('/products', { changefreq: 'monthly', priority: '0.6' });
+  addEntry('/privacy', { changefreq: 'yearly', priority: '0.4' });
+  addEntry('/terms', { changefreq: 'yearly', priority: '0.4' });
+  addEntry('/copyright', { changefreq: 'yearly', priority: '0.4' });
+  addEntry('/contact', { changefreq: 'yearly', priority: '0.4' });
+
+  // Subject routes (seeded subjects + real database subjects)
+  const subjectNames = new Set(BASE_SUBJECTS);
+  publicRows.forEach(row => {
+    if (row.subject && String(row.subject).trim()) {
+      subjectNames.add(String(row.subject).trim());
+    }
+  });
+  subjectNames.forEach(subject => {
+    const slug = slugifySegment(subject, 48);
+    if (slug && slug !== 'resource') {
+      addEntry(`/subject/${slug}`, { changefreq: 'weekly', priority: '0.8' });
+    }
+  });
+
+  // Individual public resource routes
+  publicRows.forEach(row => {
+    const titleSlug = slugifySegment(row.title || row.course_code || 'study-material', 72);
+    const encodedId = encodeURIComponent(String(row.id));
+    addEntry(`/resources/${titleSlug}--${encodedId}`, {
+      lastmod: formatLastMod(row.updated_at || row.created_at),
+      changefreq: 'weekly',
+      priority: '0.8'
+    });
+  });
+
+  const urlNodes = Array.from(entries.values())
+    .map(entry => {
+      const lines = ['  <url>', `    <loc>${escapeXml(entry.loc)}</loc>`];
+      if (entry.lastmod) {
+        lines.push(`    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`);
+      }
+      if (entry.changefreq) {
+        lines.push(`    <changefreq>${escapeXml(entry.changefreq)}</changefreq>`);
+      }
+      if (entry.priority) {
+        lines.push(`    <priority>${escapeXml(entry.priority)}</priority>`);
+      }
+      lines.push('  </url>');
+      return lines.join('\n');
+    })
+    .join('\n');
+
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlNodes}\n</urlset>\n`;
+
+  const robotsTxt = [
     'User-agent: *',
     'Allow: /',
+    'Allow: /library',
+    'Allow: /past-papers',
+    'Allow: /subject/',
+    'Allow: /resources/',
+    'Allow: /about',
+    'Allow: /faq',
+    'Allow: /terms',
+    'Allow: /copyright',
+    'Allow: /privacy',
+    'Allow: /products',
+    '',
     'Disallow: /login',
     'Disallow: /signup',
     'Disallow: /forgot-password',
@@ -128,109 +196,32 @@ export function buildRobotsTxt(siteUrl = DEFAULT_SITE_URL) {
     'Disallow: /api/',
     'Disallow: /.well-known/',
     '',
-    `Sitemap: ${cleanSiteUrl}/sitemap.xml`,
+    `Sitemap: ${siteUrl}/sitemap.xml`,
     ''
   ].join('\n');
-}
 
-export function buildSitemapXml(rows = [], siteUrl = DEFAULT_SITE_URL) {
-  const baseUrl = String(siteUrl || DEFAULT_SITE_URL).replace(/\/+$/, '');
-  const nowIso = new Date().toISOString().split('T')[0];
-
-  const entries = new Map();
-  const addEntry = (routePath, { changefreq = 'weekly', priority = '0.7', lastmod } = {}) => {
-    const normalizedPath = routePath === '/' ? '/' : routePath.replace(/\/+$/, '');
-    const fullUrl = `${baseUrl}${normalizedPath}`;
-    if (entries.has(fullUrl)) return;
-    entries.set(fullUrl, {
-      loc: fullUrl,
-      lastmod: lastmod ? String(lastmod).slice(0, 10) : nowIso,
-      changefreq,
-      priority
-    });
-  };
-
-  // Core public landing & browse routes
-  addEntry('/', { changefreq: 'daily', priority: '1.0' });
-  addEntry('/library', { changefreq: 'daily', priority: '0.9' });
-  addEntry('/past-papers', { changefreq: 'daily', priority: '0.9' });
-  addEntry('/products', { changefreq: 'monthly', priority: '0.6' });
-  addEntry('/about', { changefreq: 'monthly', priority: '0.6' });
-  addEntry('/faq', { changefreq: 'monthly', priority: '0.5' });
-  addEntry('/terms', { changefreq: 'yearly', priority: '0.4' });
-  addEntry('/copyright', { changefreq: 'yearly', priority: '0.4' });
-  addEntry('/privacy', { changefreq: 'yearly', priority: '0.4' });
-
-  // Subject hub pages (curated + discovered from public notes)
-  const subjectSet = new Set(CURATED_SUBJECTS);
-  for (const row of rows) {
-    if (row.subject && typeof row.subject === 'string' && row.subject.trim()) {
-      subjectSet.add(row.subject.trim());
+  outputDirs.forEach(dir => {
+    const absDir = path.resolve(dir);
+    if (!fs.existsSync(absDir)) {
+      fs.mkdirSync(absDir, { recursive: true });
     }
-  }
-  for (const subject of subjectSet) {
-    addEntry(`/subject/${slugifySegment(subject)}`, {
-      changefreq: 'daily',
-      priority: '0.8'
-    });
-  }
-
-  // Permitted public study resources
-  for (const row of rows) {
-    if (!isPublicIndexableRow(row)) continue;
-    addEntry(buildResourcePathFromRow(row), {
-      changefreq: 'weekly',
-      priority: '0.85',
-      lastmod: row.updated_at || row.created_at || nowIso
-    });
-  }
-
-  const urlNodes = Array.from(entries.values())
-    .map(
-      (item) => `  <url>
-    <loc>${escapeXml(item.loc)}</loc>
-    <lastmod>${escapeXml(item.lastmod)}</lastmod>
-    <changefreq>${escapeXml(item.changefreq)}</changefreq>
-    <priority>${escapeXml(item.priority)}</priority>
-  </url>`
-    )
-    .join('\n');
-
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urlNodes}
-</urlset>
-`;
-}
-
-export async function generateSeoAssets(targetDir = path.resolve('dist')) {
-  const siteUrl = (
-    process.env.SITE_URL ||
-    process.env.PUBLIC_SITE_URL ||
-    DEFAULT_SITE_URL
-  )
-    .trim()
-    .replace(/\/+$/, '');
-
-  const publicRows = await fetchPublicNotesForSitemap();
-  const sitemapXml = buildSitemapXml(publicRows, siteUrl);
-  const robotsTxt = buildRobotsTxt(siteUrl);
-
-  if (!fs.existsSync(targetDir)) {
-    fs.mkdirSync(targetDir, { recursive: true });
-  }
-
-  fs.writeFileSync(path.join(targetDir, 'sitemap.xml'), sitemapXml, 'utf8');
-  fs.writeFileSync(path.join(targetDir, 'robots.txt'), robotsTxt, 'utf8');
+    fs.writeFileSync(path.join(absDir, 'sitemap.xml'), sitemapXml, 'utf8');
+    fs.writeFileSync(path.join(absDir, 'robots.txt'), robotsTxt, 'utf8');
+  });
 
   console.log(
-    `✓ Generated sitemap.xml (${publicRows.length} public study resources) and robots.txt in ${targetDir}`
+    `✓ Generated sitemap.xml (${entries.size} URLs, ${publicRows.length} public resources) & robots.txt.`
   );
-  return { count: publicRows.length, targetDir };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  generateSeoAssets().catch((err) => {
-    console.warn('SEO asset generation warning:', err?.message || err);
+const isDirectExecution =
+  typeof process !== 'undefined' &&
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+
+if (isDirectExecution) {
+  generateSeoAssets(['dist', 'public']).catch(err => {
+    console.error('Failed to generate SEO assets:', err);
+    process.exitCode = 1;
   });
 }
