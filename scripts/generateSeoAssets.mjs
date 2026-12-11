@@ -142,6 +142,8 @@ export async function generateSeoAssets(outputDirs = ['dist']) {
   addEntry('/', { changefreq: 'daily', priority: '1.0' });
   addEntry('/library', { changefreq: 'daily', priority: '0.9' });
   addEntry('/past-papers', { changefreq: 'daily', priority: '0.9' });
+  addEntry('/apps', { changefreq: 'weekly', priority: '0.8' });
+  addEntry('/apps/pdf-editor', { changefreq: 'weekly', priority: '0.8' });
   addEntry('/about', { changefreq: 'monthly', priority: '0.6' });
   addEntry('/faq', { changefreq: 'monthly', priority: '0.6' });
   addEntry('/products', { changefreq: 'monthly', priority: '0.6' });
@@ -199,6 +201,7 @@ export async function generateSeoAssets(outputDirs = ['dist']) {
     'Allow: /',
     'Allow: /library',
     'Allow: /past-papers',
+    'Allow: /apps',
     'Allow: /subject/',
     'Allow: /resources/',
     'Allow: /about',

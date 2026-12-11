@@ -8,14 +8,15 @@ import {
   PanelLeftClose,
   ChevronRight,
   MessageSquare,
-  KeyRound
+  KeyRound,
+  LayoutGrid
 } from 'lucide-react';
 import { StudentUser, FilterState, SupabaseConfig } from '../types/index.ts';
 import { isAdminAccount } from '../lib/profileService.ts';
 import { useScreenLayout } from '../lib/useScreenLayout.ts';
 
 interface VerticalTaskbarProps {
-  currentTab: 'landing' | 'browse' | 'explore' | 'program' | 'university' | 'forum';
+  currentTab: 'landing' | 'browse' | 'apps' | 'explore' | 'program' | 'university' | 'forum';
   setCurrentTab: (tab: any) => void;
   filters?: FilterState;
   setFilters?: React.Dispatch<React.SetStateAction<FilterState>>;
@@ -92,6 +93,13 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
             setFilters(prev => ({ ...prev, materialType: 'all' }));
           }
         }
+      },
+      {
+        id: 'apps',
+        label: 'Apps',
+        icon: LayoutGrid,
+        isActive: currentTab === 'apps',
+        onClick: () => setCurrentTab('apps')
       }
     ];
 
@@ -293,6 +301,20 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
         >
           <BookOpen className={iconSizeClass} />
           <span className={tooltipClass}>Study Library</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setCurrentTab('apps')}
+          aria-label="Apps"
+          className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 shrink-0 ${
+            currentTab === 'apps'
+              ? 'bg-[#00f0ff] text-black font-bold shadow-[0_0_18px_rgba(0,240,255,0.45)]'
+              : 'text-white/60 hover:text-white hover:bg-white/10'
+          }`}
+        >
+          <LayoutGrid className={iconSizeClass} />
+          <span className={tooltipClass}>Apps &amp; PDF Editor</span>
         </button>
 
         {isAdmin && (

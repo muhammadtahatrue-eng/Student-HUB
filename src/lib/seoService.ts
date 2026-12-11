@@ -336,6 +336,27 @@ export function buildPrivacySeoMetadata(): SeoMetadataPayload {
   };
 }
 
+export function buildAppsSeoMetadata(activeAppId: string | null): SeoMetadataPayload {
+  if (activeAppId === 'pdf-editor') {
+    return {
+      title: 'Built-in PDF Editor – Edit Text, Pages & Signatures | Xeusar',
+      description:
+        'Edit PDF text, add or delete pages, insert signatures, and download your edited PDF locally with zero limits and no server storage.',
+      canonicalPath: '/apps/pdf-editor',
+      robots: 'index, follow',
+      ogType: 'website'
+    };
+  }
+  return {
+    title: 'Xeusar Apps – Built-in Study & PDF Utilities',
+    description:
+      'Access free built-in student tools on Xeusar including the browser-based PDF editor, page organizer, and signature studio.',
+    canonicalPath: '/apps',
+    robots: 'index, follow',
+    ogType: 'website'
+  };
+}
+
 export function buildPrivateRouteSeoMetadata(pathname: string): SeoMetadataPayload {
   return {
     title: 'Xeusar Account & Workspace',

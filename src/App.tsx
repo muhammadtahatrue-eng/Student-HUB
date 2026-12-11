@@ -101,8 +101,10 @@ import {
   buildInfoCenterSeoMetadata,
   buildProductsSeoMetadata,
   buildPrivacySeoMetadata,
+  buildAppsSeoMetadata,
   buildPrivateRouteSeoMetadata
 } from './lib/seoService.ts';
+import { AppsHubView, BuiltInAppId } from './components/apps/AppsHubView.tsx';
 
 const DEFAULT_FLARE_COLOR = '#9ca3af'; // Ash Grey default
 const DEFAULT_RAY_ORIGIN: RaysOrigin = 'top-center';
@@ -126,6 +128,7 @@ const HOLOGRAPHIC_NEON_COLORS = [
 export type AppTab =
   | 'landing'
   | 'browse'
+  | 'apps'
   | 'resource'
   | 'explore'
   | 'program'
@@ -207,6 +210,9 @@ export default function App() {
       ) {
         return 'browse';
       }
+      if (pathname === '/apps' || pathname.startsWith('/apps/') || hash === 'apps') {
+        return 'apps';
+      }
       if (hash === 'explore' || pathname === '/explore') return 'explore';
       if (hash === 'program' || pathname === '/program') return 'program';
       if (hash === 'university' || pathname === '/university') return 'university';
@@ -216,6 +222,13 @@ export default function App() {
   const [activeResourceId, setActiveResourceId] = useState<string | null>(() => {
     if (typeof window !== 'undefined') {
       return parseResourceIdFromPath(window.location.pathname);
+    }
+    return null;
+  });
+  const [activeAppId, setActiveAppId] = useState<BuiltInAppId | null>(() => {
+    if (typeof window !== 'undefined') {
+      const p = window.location.pathname.replace(/\/+$/, '');
+      if (p === '/apps/pdf-editor') return 'pdf-editor';
     }
     return null;
   });
@@ -286,6 +299,11 @@ export default function App() {
           academicYear: 'all'
         }));
         setCurrentTab('browse');
+        return;
+      }
+      if (pathname === '/apps' || pathname === '/apps/pdf-editor' || hash === 'apps') {
+        setActiveAppId(pathname === '/apps/pdf-editor' ? 'pdf-editor' : null);
+        setCurrentTab('apps');
         return;
       }
       if (pathname === '/library' || pathname === '/browse' || hash === 'browse') {
@@ -1882,6 +1900,17 @@ export default function App() {
       return;
     }
 
+    if (cleanPath === '/apps' || cleanPath === '/apps/pdf-editor') {
+      const targetApp: BuiltInAppId | null = cleanPath === '/apps/pdf-editor' ? 'pdf-editor' : null;
+      setActiveAppId(targetApp);
+      setCurrentTab('apps');
+      if (typeof window !== 'undefined' && window.location.pathname !== cleanPath) {
+        window.history.pushState({}, document.title, cleanPath);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     if (cleanPath === '/products') {
       handleNavigateTab('products');
       return;
@@ -1937,6 +1966,7 @@ export default function App() {
     const isPublicTab =
       targetTab === 'landing' ||
       targetTab === 'browse' ||
+      targetTab === 'apps' ||
       targetTab === 'resource' ||
       targetTab === 'about' ||
       targetTab === 'products' ||
@@ -1966,6 +1996,8 @@ export default function App() {
       let nextUrl: string | null = null;
       if (targetTab === 'products') {
         nextUrl = '/products';
+      } else if (targetTab === 'apps') {
+        nextUrl = activeAppId === 'pdf-editor' ? '/apps/pdf-editor' : '/apps';
       } else if (targetTab === 'privacy') {
         nextUrl = '/privacy';
       } else if (targetTab === 'about') {
@@ -2083,6 +2115,8 @@ export default function App() {
           currentPath
         )
       );
+    } else if (currentTab === 'apps') {
+      applySeoMetadata(buildAppsSeoMetadata(activeAppId));
     } else if (currentTab === 'about') {
       applySeoMetadata(buildInfoCenterSeoMetadata(infoCenterSection));
     } else if (currentTab === 'products') {
@@ -2094,6 +2128,7 @@ export default function App() {
     }
   }, [
     currentTab,
+    activeAppId,
     infoCenterSection,
     filters,
     filteredNotes.length,
@@ -2617,6 +2652,31 @@ export default function App() {
           onNavigatePath={navigateToPath}
           onSignIn={() => handleOpenAuthOrProfileRoute('signin')}
         />
+      )}
+
+      {currentTab === 'apps' && (
+        <main
+          className={`relative z-10 flex-1 max-w-7xl w-full mx-auto md:pl-24 md:pr-8 pb-24 md:pb-10 ${
+            activeAppId === 'pdf-editor'
+              ? 'px-2.5 sm:px-4 pt-3 sm:pt-7'
+              : 'px-4 pt-5 sm:pt-7'
+          }`}
+        >
+          <AppsHubView
+            activeAppId={activeAppId}
+            onSelectApp={appId => {
+              setActiveAppId(appId);
+              const nextPath = appId === 'pdf-editor' ? '/apps/pdf-editor' : '/apps';
+              if (typeof window !== 'undefined' && window.location.pathname !== nextPath) {
+                window.history.pushState({}, document.title, nextPath);
+              }
+            }}
+            user={user}
+            supabaseClient={getSupabaseInstance(supabaseConfig)}
+            libraryNotes={publicVisibleNotes}
+            onTriggerToast={triggerToast}
+          />
+        </main>
       )}
 
       {currentTab === 'browse' && (

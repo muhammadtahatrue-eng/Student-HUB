@@ -96,6 +96,33 @@ export async function getLocalPdfBlob(key: string): Promise<Blob | null> {
   }
 }
 
+export async function deleteLocalPdfBlobKeys(keys: (string | undefined | null)[]): Promise<void> {
+  const uniqueKeys = Array.from(new Set(keys.filter((k): k is string => Boolean(k && k.trim()))));
+  if (uniqueKeys.length === 0) return;
+
+  for (const key of uniqueKeys) {
+    memoryBlobCache.delete(key);
+  }
+
+  try {
+    const db = await openPdfIdb();
+    if (!db) return;
+    await new Promise<void>(resolve => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const store = tx.objectStore(IDB_STORE);
+      for (const key of uniqueKeys) {
+        try {
+          store.delete(key);
+        } catch {}
+      }
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch {
+    // Ignore IDB errors during cleanup
+  }
+}
+
 export function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
