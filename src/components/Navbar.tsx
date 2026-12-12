@@ -7,6 +7,7 @@ import {
   Settings,
   LogOut,
   Layers,
+  LayoutGrid,
   Info,
   Shield,
   MoreHorizontal,
@@ -20,6 +21,7 @@ interface NavbarProps {
   currentTab:
     | 'landing'
     | 'browse'
+    | 'apps'
     | 'resource'
     | 'explore'
     | 'university'
@@ -148,7 +150,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const isExpanded = isHovered || isMenuOpen;
   const isDockedAtTop = currentTab === 'landing' && !isScrolled;
-  const isMoreRouteActive = currentTab === 'about' || currentTab === 'privacy';
+  const isMoreRouteActive =
+    currentTab === 'products' || currentTab === 'about' || currentTab === 'privacy';
 
   return (
     <>
@@ -165,11 +168,11 @@ export const Navbar: React.FC<NavbarProps> = ({
         <nav
           className={`mx-auto w-full backdrop-blur-xl transition-all duration-300 ease-out ${
             isDockedAtTop
-              ? 'max-w-full bg-black/80 rounded-none px-4 sm:px-8 lg:px-12 xl:px-16 py-2.5 sm:py-3.5 border-b border-white/10 shadow-lg'
-              : 'max-w-[min(94vw,1520px)] bg-black/75 rounded-2xl md:rounded-full px-3.5 sm:px-7 py-2 sm:py-3 border border-white/12 shadow-2xl'
+              ? 'max-w-full bg-black/80 rounded-none px-4 sm:px-6 lg:px-12 xl:px-16 py-2.5 sm:py-3.5 border-b border-white/10 shadow-lg'
+              : 'max-w-[min(95vw,1520px)] bg-black/75 rounded-2xl md:rounded-full px-3.5 md:px-5 lg:px-7 py-2 sm:py-3 border border-white/12 shadow-2xl'
           }`}
         >
-          <div className="w-full flex items-center justify-between gap-2 sm:gap-6">
+          <div className="w-full flex items-center justify-between gap-2 lg:gap-6">
             {/* Left Side: Brand Lockup */}
             <div className="flex items-center shrink-0">
               <a
@@ -194,8 +197,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : screenLayout.width >= 1320
                   ? 'gap-5 text-sm'
                   : screenLayout.width >= 960
-                  ? 'gap-3 text-sm'
-                  : 'gap-1.5 text-xs'
+                  ? 'gap-2.5 text-sm'
+                  : 'gap-1 text-xs'
               }`}
             >
               {[
@@ -210,6 +213,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                   href: '/library',
                   isActive: currentTab === 'browse' || currentTab === 'resource',
                   onClick: () => setCurrentTab('browse')
+                },
+                {
+                  label: 'Apps',
+                  href: '/apps',
+                  isActive: currentTab === 'apps',
+                  onClick: () => setCurrentTab('apps')
                 },
                 {
                   label: 'Products',
@@ -239,7 +248,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       ? 'px-4 py-1.5'
                       : screenLayout.width >= 960
                       ? 'px-3 py-1.5'
-                      : 'px-2.5 py-1'
+                      : 'px-2 py-1'
                   } ${
                     navItem.isActive
                       ? 'text-white font-semibold bg-white/10'
@@ -439,6 +448,22 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             <a
+              href="/products"
+              onClick={(e) => handleLinkNav(e, () => handleNavigateSection('products'))}
+              className={`w-full min-h-[46px] px-3.5 rounded-xl flex items-center justify-between text-xs font-semibold transition-colors cursor-pointer ${
+                currentTab === 'products'
+                  ? 'bg-cyan-400/15 text-cyan-300 border border-cyan-400/35'
+                  : 'text-white/85 hover:bg-white/5 border border-transparent'
+              }`}
+            >
+              <span className="flex items-center gap-3">
+                <Layers className="w-4 h-4 text-cyan-400 shrink-0" />
+                <span>Products</span>
+              </span>
+              <ChevronRight className="w-4 h-4 text-white/40" />
+            </a>
+
+            <a
               href="/about"
               onClick={(e) => handleLinkNav(e, () => handleNavigateSection('about'))}
               className={`w-full min-h-[46px] px-3.5 rounded-xl flex items-center justify-between text-xs font-semibold transition-colors cursor-pointer ${
@@ -518,12 +543,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             }
           },
           {
-            id: 'products',
-            href: '/products',
-            label: 'Products',
-            icon: Layers,
-            isActive: currentTab === 'products' && !isMobileMoreOpen,
-            onClick: () => handleNavigateSection('products')
+            id: 'apps',
+            href: '/apps',
+            label: 'Apps',
+            icon: LayoutGrid,
+            isActive: currentTab === 'apps' && !isMobileMoreOpen,
+            onClick: () => {
+              setIsMobileMoreOpen(false);
+              setCurrentTab('apps');
+            }
           }
         ].map((item) => {
           const Icon = item.icon;

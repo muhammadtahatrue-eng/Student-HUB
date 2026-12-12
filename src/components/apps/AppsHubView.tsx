@@ -1,5 +1,4 @@
 import React from 'react';
-import { ArrowRight, FilePenLine, ShieldCheck, LayoutGrid } from 'lucide-react';
 import { SupabaseClient } from '@supabase/supabase-js';
 import { StudentUser, StudyNote } from '../../types/index.ts';
 import { PdfEditorWorkspace } from './PdfEditorWorkspace.tsx';
@@ -10,25 +9,58 @@ export interface BuiltInAppDefinition {
   id: BuiltInAppId;
   name: string;
   category: string;
-  summary: string;
-  highlights: string[];
-  icon: React.FC<{ className?: string }>;
+  description: string;
+  tileClassName: string;
+  renderAppIcon: () => React.ReactNode;
 }
+
+const PdfEditorAppIcon: React.FC = () => (
+  <svg
+    viewBox="0 0 64 64"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
+    aria-hidden="true"
+  >
+    {/* Document Sheet */}
+    <path
+      d="M15 10C15 7.79086 16.7909 6 19 6H37L49 18V50C49 52.2091 47.2091 54 45 54H19C16.7909 54 15 52.2091 15 50V10Z"
+      fill="#F8FAFC"
+    />
+    {/* Folded Corner */}
+    <path d="M37 6L49 18H40C38.3431 18 37 16.6569 37 15V6Z" fill="#CBD5E1" />
+    {/* Cyan PDF Header Accent */}
+    <rect x="20" y="13" width="12" height="4" rx="2" fill="#06B6D4" />
+    {/* Text Lines */}
+    <rect x="20" y="23" width="22" height="2.6" rx="1.3" fill="#94A3B8" />
+    <rect x="20" y="29" width="17" height="2.6" rx="1.3" fill="#CBD5E1" />
+    <rect x="20" y="35" width="13" height="2.6" rx="1.3" fill="#CBD5E1" />
+    {/* Signature Stroke */}
+    <path
+      d="M20 45.5C22.5 42 24.5 47.5 27.5 44.5C29.5 42.5 31.5 46 34.5 44"
+      stroke="#0891B2"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    {/* Editing Pen Nib */}
+    <g transform="translate(31 28) rotate(-38 14 14)">
+      <rect x="11" y="2" width="6" height="20" rx="2.5" fill="#00F0FF" stroke="#083344" strokeWidth="1.6" />
+      <path d="M11 21H17L14 27L11 21Z" fill="#0F172A" />
+      <rect x="11" y="5" width="6" height="3" fill="#0E7490" />
+    </g>
+  </svg>
+);
 
 export const BUILT_IN_APPS: BuiltInAppDefinition[] = [
   {
     id: 'pdf-editor',
     name: 'PDF Editor',
     category: 'Document Studio',
-    summary:
-      'Edit text directly inside PDFs, add or delete pages, rotate & merge files, draw or type signatures, highlight, redact, and install your edited PDF locally.',
-    highlights: [
-      'Edit PDF text & insert new text boxes',
-      'Add, duplicate, rotate, reorder & delete pages',
-      'Draw, type, or upload signatures',
-      'Runs locally — zero AI limits & zero server storage retained'
-    ],
-    icon: FilePenLine
+    description: 'Edit text, pages, signatures & export locally',
+    tileClassName:
+      'bg-gradient-to-br from-[#102433] via-[#0b131d] to-[#070a0f] border-cyan-400/35 group-hover:border-[#00f0ff]/80 group-hover:shadow-[0_18px_38px_rgba(0,240,255,0.22)]',
+    renderAppIcon: () => <PdfEditorAppIcon />
   }
 ];
 
@@ -63,74 +95,42 @@ export const AppsHubView: React.FC<AppsHubViewProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto font-outfit">
-      <div className="mb-8">
-        <div className="flex items-center gap-2 text-xs font-jetbrains uppercase tracking-wider text-[#00f0ff] mb-2">
-          <LayoutGrid className="w-3.5 h-3.5" />
-          <span>Built-In Utilities</span>
-        </div>
+      <div className="mb-8 pb-5 border-b border-white/10">
         <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
           Xeusar Apps
         </h1>
         <p className="text-xs sm:text-sm text-white/60 mt-1.5 max-w-2xl">
-          Self-contained study tools built right into the website. Every utility runs natively in
-          your browser with no AI quotas, no usage caps, and automatic cleanup so files do not
-          occupy website storage after download.
+          Built-in study utilities that run right in your browser with zero account limits and no server storage kept after download.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {BUILT_IN_APPS.map(app => {
-          const Icon = app.icon;
-          return (
+      {/* App Icon Launcher Grid */}
+      <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-x-5 gap-y-8">
+        {BUILT_IN_APPS.map(app => (
+          <button
+            key={app.id}
+            type="button"
+            onClick={() => onSelectApp(app.id)}
+            aria-label={`Open ${app.name} — ${app.description}`}
+            title={app.description}
+            className="group flex flex-col items-center text-center focus:outline-none cursor-pointer"
+          >
             <div
-              key={app.id}
-              className="rounded-2xl bg-[#0b0e14]/90 border border-white/12 hover:border-[#00f0ff]/45 transition-all p-6 flex flex-col justify-between shadow-2xl"
+              className={`relative w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] sm:rounded-[26px] border flex items-center justify-center shadow-[0_14px_30px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200 ease-out group-hover:-translate-y-1 group-active:scale-95 group-focus-visible:ring-2 group-focus-visible:ring-[#00f0ff] ${app.tileClassName}`}
             >
-              <div>
-                <div className="flex items-start justify-between gap-4 mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-[#00f0ff]/12 border border-[#00f0ff]/30 flex items-center justify-center text-[#00f0ff] shrink-0">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="text-lg font-bold text-white leading-tight">{app.name}</h2>
-                      <p className="text-[11px] font-jetbrains text-white/50 mt-0.5">
-                        {app.category} · Unlimited Local Use
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <p className="text-xs text-white/65 leading-relaxed mb-4">{app.summary}</p>
-
-                <ul className="space-y-1.5 mb-6 text-xs text-white/75">
-                  {app.highlights.map(item => (
-                    <li key={item} className="flex items-center gap-2">
-                      <span className="w-1 h-1 rounded-full bg-[#00f0ff] shrink-0" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-                <span className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  Zero server storage
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onSelectApp(app.id)}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00f0ff] text-black text-xs font-bold hover:bg-[#00f0ff]/90 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  Open {app.name}
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              {app.renderAppIcon()}
             </div>
-          );
-        })}
+
+            <span className="mt-3 text-xs sm:text-sm font-semibold text-white/95 group-hover:text-[#00f0ff] transition-colors tracking-tight whitespace-nowrap">
+              {app.name}
+            </span>
+            <span className="mt-0.5 text-[11px] text-white/45 leading-snug max-w-[140px] line-clamp-1">
+              {app.category}
+            </span>
+          </button>
+        ))}
       </div>
     </div>
   );
 };
+

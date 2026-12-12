@@ -2591,7 +2591,7 @@ export default function App() {
       )}
 
       {currentTab === 'explore' && isAdmin && (
-        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-28 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
           <ExploreProgramsView
             user={user}
             notes={notes}
@@ -2603,7 +2603,7 @@ export default function App() {
       )}
 
       {currentTab === 'forum' && isAdmin && (
-        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-28 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
           <PublicForumView
             user={user}
             supabaseConfig={supabaseConfig}
@@ -2618,7 +2618,7 @@ export default function App() {
       )}
 
       {(currentTab === 'program' || currentTab === 'university') && isAdmin && (
-        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-28 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
           <ProgramDirectoryView
             programId={selectedProgramId}
             user={user}
@@ -2656,7 +2656,7 @@ export default function App() {
 
       {currentTab === 'apps' && (
         <main
-          className={`relative z-10 flex-1 max-w-7xl w-full mx-auto md:pl-24 md:pr-8 pb-24 md:pb-10 ${
+          className={`relative z-10 flex-1 max-w-7xl w-full mx-auto md:pl-28 md:pr-8 pb-24 md:pb-10 ${
             activeAppId === 'pdf-editor'
               ? 'px-2.5 sm:px-4 pt-3 sm:pt-7'
               : 'px-4 pt-5 sm:pt-7'
@@ -2680,7 +2680,7 @@ export default function App() {
       )}
 
       {currentTab === 'browse' && (
-        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-28 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
           <SearchHeader
             filters={filters}
             setFilters={setFilters}
@@ -2691,6 +2691,7 @@ export default function App() {
             user={user}
             canUpload={isRegisteredUser}
             onUploadMaterial={handleOpenQuickUploadInLibrary}
+            onOpenApps={() => handleNavigateTab('apps')}
             pageTitle={
               filters.materialType === 'past_exam' && filters.subject === 'all'
                 ? 'Past Papers & Exam Archive'
@@ -2911,6 +2912,7 @@ export default function App() {
       {/* StudyHub Universal Footer */}
       <Footer
         onOpenLibrary={() => navigateToPath('/library')}
+        onOpenApps={() => handleNavigateTab('apps')}
         onOpenUpload={handleOpenQuickUploadInLibrary}
         onOpenCodeDrawer={() => setIsCodeExportOpen(true)}
         onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}

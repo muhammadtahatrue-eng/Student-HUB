@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useMemo, useState } from 'react';
-import { Search, X, BookOpen, Plus, SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { Search, X, BookOpen, Plus, SlidersHorizontal, ChevronDown, LayoutGrid } from 'lucide-react';
 import { FilterState, StudentUser } from '../types/index.ts';
 import { MATERIAL_TYPE_LABELS } from '../data/seedData.ts';
 import { getAvailableProgramsForFilter } from '../lib/resourceService.ts';
@@ -14,6 +14,7 @@ interface SearchHeaderProps {
   user?: StudentUser | null;
   canUpload?: boolean;
   onUploadMaterial?: () => void;
+  onOpenApps?: () => void;
   pageTitle?: string;
   pageSubtitle?: string;
 }
@@ -27,6 +28,7 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
   availableSubjects = [],
   canUpload = false,
   onUploadMaterial,
+  onOpenApps,
   pageTitle,
   pageSubtitle,
 }) => {
@@ -96,8 +98,8 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
   return (
     <section className="mb-5 sm:mb-6 font-outfit" ref={filterContainerRef}>
       {/* Study Library Header */}
-      <div className="mb-4">
-        <div className="min-w-0">
+      <div className="mb-4 flex items-start sm:items-center justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
               {pageTitle || 'Study Library'}
@@ -113,6 +115,21 @@ export const SearchHeader: React.FC<SearchHeaderProps> = ({
                 : 'Browse, preview, and download study materials. Sign in to upload your own notes.')}
           </p>
         </div>
+
+        {onOpenApps && (
+          <a
+            href="/apps"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              onOpenApps();
+            }}
+            className="hidden sm:inline-flex items-center gap-2 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-cyan-400/15 border border-white/15 hover:border-cyan-400/45 text-xs font-semibold text-white/85 hover:text-cyan-200 transition-all cursor-pointer shrink-0 whitespace-nowrap"
+          >
+            <LayoutGrid className="w-3.5 h-3.5 text-[#00f0ff]" />
+            <span>Apps &amp; PDF Editor</span>
+          </a>
+        )}
       </div>
 
       {/* Plus Upload Button + Primary Search Bar + Filters Button */}

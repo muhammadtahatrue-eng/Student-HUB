@@ -8,6 +8,7 @@ import {
 
 interface FooterProps {
   onOpenLibrary: () => void;
+  onOpenApps?: () => void;
   onOpenUpload: () => void;
   onOpenCodeDrawer: () => void;
   onOpenSupabaseModal: () => void;
@@ -17,6 +18,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({
   onOpenLibrary,
+  onOpenApps,
   onOpenUpload,
   onOpenInfoCenter,
   onOpenPrivacyPolicy,
@@ -55,6 +57,15 @@ export const Footer: React.FC<FooterProps> = ({
           >
             Study Library
           </a>
+          {onOpenApps && (
+            <a
+              href="/apps"
+              onClick={e => handleLinkClick(e, onOpenApps)}
+              className="min-h-[36px] px-2 py-1.5 hover:text-cyan-300 transition-colors cursor-pointer inline-flex items-center"
+            >
+              Apps &amp; PDF Editor
+            </a>
+          )}
           <button
             type="button"
             onClick={onOpenUpload}

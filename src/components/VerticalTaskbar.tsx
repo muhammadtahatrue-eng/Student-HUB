@@ -204,19 +204,23 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
 
   // Tablet & Desktop floating left vertical taskbar
   const asidePositionClass = `fixed top-1/2 -translate-y-1/2 z-40 font-outfit select-none transition-transform duration-200 ${
-    density === 'balanced' ? 'left-3.5' : 'left-5 md:left-6'
+    density === 'balanced' ? 'left-2.5 md:left-3.5' : 'left-3 md:left-4'
   }`;
 
   const containerLayoutClass =
-    density === 'balanced'
-      ? 'flex-col items-center gap-1.5 p-2 rounded-xl max-h-[calc(100dvh-2rem)] overflow-y-auto no-scrollbar'
-      : 'flex-col items-center gap-1.5 p-2 rounded-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto no-scrollbar';
+    'flex-col items-center gap-1.5 p-1.5 rounded-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto no-scrollbar';
 
   const buttonSizeClass =
-    density === 'balanced' ? 'w-9 h-9 rounded-lg' : 'w-10 h-10 rounded-xl';
+    density === 'balanced'
+      ? 'w-12 min-h-[42px] px-1 py-1 rounded-xl flex-col gap-0.5'
+      : 'w-14 min-h-[46px] px-1 py-1.5 rounded-xl flex-col gap-1';
 
   const iconSizeClass = density === 'balanced' ? 'w-4 h-4' : 'w-[18px] h-[18px]';
-  const dividerClass = 'w-5 h-px bg-white/10 my-0.5 shrink-0';
+  const labelTextClass =
+    density === 'balanced'
+      ? 'text-[9px] leading-none tracking-tight whitespace-nowrap'
+      : 'text-[10px] leading-none tracking-tight whitespace-nowrap';
+  const dividerClass = 'w-6 h-px bg-white/10 my-0.5 shrink-0';
   const tooltipClass =
     'pointer-events-none absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-[#0d1117] text-white text-[11px] font-medium font-outfit rounded-md border border-white/12 shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-50';
 
@@ -226,26 +230,66 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
         aria-label="Vertical Taskbar (Minimized)"
         className="fixed left-3 top-1/2 -translate-y-1/2 z-40 font-outfit select-none"
       >
-        <div className="glass-nav border border-white/15 hover:border-[#00f0ff]/40 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.85)] p-1.5 flex flex-col items-center gap-1.5 transition-all group">
+        <div className="glass-nav border border-white/15 hover:border-[#00f0ff]/40 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.85)] p-1.5 flex flex-col items-center gap-1.5 transition-all">
           <button
             type="button"
             onClick={toggleMinimized}
             aria-label="Maximize taskbar"
             title="Maximize taskbar"
-            className="w-8 h-8 rounded-xl flex items-center justify-center bg-[#00f0ff]/15 hover:bg-[#00f0ff]/30 text-[#00f0ff] transition-colors cursor-pointer active:scale-95 relative"
+            className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#00f0ff]/15 hover:bg-[#00f0ff]/30 text-[#00f0ff] transition-colors cursor-pointer active:scale-95 relative group"
           >
             <ChevronRight className="w-4 h-4" />
-            <span className={tooltipClass}>Maximize Taskbar</span>
+            <span className={tooltipClass}>Expand Taskbar</span>
           </button>
 
           <button
             type="button"
             onClick={() => setCurrentTab('landing')}
             aria-label="Overview"
-            title="Back to Landing"
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-white/55 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            title="Overview"
+            className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer relative group ${
+              currentTab === 'landing'
+                ? 'bg-[#00f0ff] text-black'
+                : 'text-white/60 hover:text-white hover:bg-white/10'
+            }`}
           >
-            <Home className="w-3.5 h-3.5" />
+            <Home className="w-4 h-4" />
+            <span className={tooltipClass}>Overview</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setCurrentTab('browse');
+              if (setFilters) {
+                setFilters(prev => ({ ...prev, materialType: 'all' }));
+              }
+            }}
+            aria-label="Study Library"
+            title="Study Library"
+            className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer relative group ${
+              currentTab === 'browse'
+                ? 'bg-[#00f0ff] text-black'
+                : 'text-white/60 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <BookOpen className="w-4 h-4" />
+            <span className={tooltipClass}>Study Library</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCurrentTab('apps')}
+            aria-label="Apps"
+            title="Apps & PDF Editor"
+            className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer relative group ${
+              currentTab === 'apps'
+                ? 'bg-[#00f0ff] text-black'
+                : 'text-white/60 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <LayoutGrid className="w-4 h-4" />
+            <span className={tooltipClass}>Apps &amp; PDF Editor</span>
           </button>
         </div>
       </aside>
@@ -262,9 +306,9 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
           onClick={toggleMinimized}
           aria-label="Minimize sidebar"
           title="Minimize sidebar"
-          className={`${buttonSizeClass} flex items-center justify-center text-white/50 hover:text-[#00f0ff] hover:bg-white/10 transition-colors cursor-pointer relative group active:scale-95 shrink-0`}
+          className="w-10 h-8 rounded-lg flex items-center justify-center text-white/50 hover:text-[#00f0ff] hover:bg-white/10 transition-colors cursor-pointer relative group active:scale-95 shrink-0"
         >
-          <PanelLeftClose className={iconSizeClass} />
+          <PanelLeftClose className="w-4 h-4" />
           <span className={tooltipClass}>Minimize Taskbar</span>
         </button>
 
@@ -277,10 +321,11 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
           className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 shrink-0 ${
             currentTab === 'landing'
               ? 'bg-[#00f0ff] text-black font-bold shadow-[0_0_18px_rgba(0,240,255,0.45)]'
-              : 'text-white/60 hover:text-white hover:bg-white/10'
+              : 'text-white/65 hover:text-white hover:bg-white/10'
           }`}
         >
           <Home className={iconSizeClass} />
+          <span className={labelTextClass}>Home</span>
           <span className={tooltipClass}>Overview</span>
         </button>
 
@@ -296,10 +341,11 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
           className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 shrink-0 ${
             currentTab === 'browse' && (!filters || filters.materialType === 'all')
               ? 'bg-[#00f0ff] text-black font-bold shadow-[0_0_18px_rgba(0,240,255,0.45)]'
-              : 'text-white/60 hover:text-white hover:bg-white/10'
+              : 'text-white/65 hover:text-white hover:bg-white/10'
           }`}
         >
           <BookOpen className={iconSizeClass} />
+          <span className={labelTextClass}>Library</span>
           <span className={tooltipClass}>Study Library</span>
         </button>
 
@@ -310,10 +356,11 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
           className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 shrink-0 ${
             currentTab === 'apps'
               ? 'bg-[#00f0ff] text-black font-bold shadow-[0_0_18px_rgba(0,240,255,0.45)]'
-              : 'text-white/60 hover:text-white hover:bg-white/10'
+              : 'text-white/65 hover:text-white hover:bg-white/10'
           }`}
         >
           <LayoutGrid className={iconSizeClass} />
+          <span className={labelTextClass}>Apps</span>
           <span className={tooltipClass}>Apps &amp; PDF Editor</span>
         </button>
 
@@ -326,10 +373,11 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
               className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 shrink-0 ${
                 currentTab === 'program' || currentTab === 'university'
                   ? 'bg-[#00f0ff] text-black font-bold shadow-[0_0_18px_rgba(0,240,255,0.45)]'
-                  : 'text-white/60 hover:text-white hover:bg-white/10'
+                  : 'text-white/65 hover:text-white hover:bg-white/10'
               }`}
             >
               <GraduationCap className={iconSizeClass} />
+              <span className={labelTextClass}>Program</span>
               <span className={tooltipClass}>
                 {user?.program ? `My Program: ${user.program}` : 'Set My Program'}
               </span>
@@ -342,10 +390,11 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
               className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 shrink-0 ${
                 currentTab === 'explore'
                   ? 'bg-[#00f0ff] text-black font-bold shadow-[0_0_18px_rgba(0,240,255,0.45)]'
-                  : 'text-white/60 hover:text-white hover:bg-white/10'
+                  : 'text-white/65 hover:text-white hover:bg-white/10'
               }`}
             >
               <Compass className={iconSizeClass} />
+              <span className={labelTextClass}>Explore</span>
               <span className={tooltipClass}>Explore Programs</span>
             </button>
 
@@ -356,10 +405,11 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
               className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 shrink-0 ${
                 currentTab === 'forum'
                   ? 'bg-[#00f0ff] text-black font-bold shadow-[0_0_18px_rgba(0,240,255,0.45)]'
-                  : 'text-white/60 hover:text-white hover:bg-white/10'
+                  : 'text-white/65 hover:text-white hover:bg-white/10'
               }`}
             >
               <MessageSquare className={iconSizeClass} />
+              <span className={labelTextClass}>Forum</span>
               <span className={tooltipClass}>Public Forum</span>
             </button>
           </>
@@ -372,9 +422,10 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
             type="button"
             onClick={onOpenAiConnector}
             aria-label="AI Connector & API"
-            className={`${buttonSizeClass} flex items-center justify-center transition-colors duration-150 cursor-pointer relative group active:scale-95 text-white/60 hover:text-cyan-300 hover:bg-white/10 shrink-0`}
+            className={`${buttonSizeClass} flex items-center justify-center transition-colors duration-150 cursor-pointer relative group active:scale-95 text-white/65 hover:text-cyan-300 hover:bg-white/10 shrink-0`}
           >
             <KeyRound className={iconSizeClass} />
+            <span className={labelTextClass}>API</span>
             <span className={tooltipClass}>AI Connector &amp; API</span>
           </button>
         )}
@@ -383,7 +434,7 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
           type="button"
           onClick={() => onOpenAuthModal(user && !user.isGuest ? 'profile' : 'signin')}
           aria-label="User Profile & Settings"
-          className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 text-white/60 hover:text-white hover:bg-white/10 shrink-0`}
+          className={`${buttonSizeClass} flex items-center justify-center transition-all duration-200 cursor-pointer relative group active:scale-95 text-white/65 hover:text-white hover:bg-white/10 shrink-0`}
         >
           {user?.avatarUrl ? (
             <img
@@ -394,6 +445,9 @@ export const VerticalTaskbar: React.FC<VerticalTaskbarProps> = ({
           ) : (
             <UserIcon className={iconSizeClass} />
           )}
+          <span className={labelTextClass}>
+            {user && !user.isGuest ? 'Profile' : 'Log In'}
+          </span>
           <span className={tooltipClass}>
             {user && !user.isGuest
               ? user.username
