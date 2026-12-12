@@ -1,9 +1,10 @@
 import React from 'react';
-import { FileText, Download, ThumbsUp, Eye, Trash2, Edit3 } from 'lucide-react';
+import { Download, ThumbsUp, Eye, Trash2, Edit3 } from 'lucide-react';
 import { StudyNote } from '../types/index.ts';
 import { MATERIAL_TYPE_LABELS } from '../data/seedData.ts';
 import { getNoteCourseCategory, getNoteCourseDisplay } from '../lib/resourceService.ts';
 import { getResourcePath, getSubjectPath } from '../lib/seoRoutes.ts';
+import { getSubjectDotColor } from '../lib/subjectColors.ts';
 
 interface NoteCardProps {
   note: StudyNote;
@@ -30,17 +31,17 @@ export const NoteCard: React.FC<NoteCardProps> = ({
   canManage = false,
   canUpvote = true
 }) => {
-  // Format bytes into readable MB/KB
   const formattedSize =
     note.fileSizeBytes > 1024 * 1024
       ? `${(note.fileSizeBytes / (1024 * 1024)).toFixed(1)} MB`
       : `${Math.max(1, Math.round(note.fileSizeBytes / 1024))} KB`;
 
-  const typeInfo = MATERIAL_TYPE_LABELS[note.materialType] || { label: 'Study Note', short: 'Note' };
+  const typeInfo = MATERIAL_TYPE_LABELS[note.materialType] || { label: 'Study note', short: 'Note' };
   const courseCategory = getNoteCourseCategory(note);
   const courseDisplay = getNoteCourseDisplay(note);
   const resourcePath = getResourcePath(note);
   const subjectPath = getSubjectPath(courseCategory);
+  const dotColor = getSubjectDotColor(courseCategory);
 
   const handleLinkNav = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -51,180 +52,144 @@ export const NoteCard: React.FC<NoteCardProps> = ({
     fallbackAction();
   };
 
+  const descriptionText =
+    note.description?.trim() ||
+    `${courseCategory} study material for ${courseDisplay || courseCategory}.`;
+
   return (
-    <article className="glass-card p-4 sm:p-6 flex flex-col justify-between font-outfit text-white group min-w-0">
-      <div className="min-w-0">
-        {/* Unboxed Metadata Line with typographic separators (Zero-Pill Discipline) */}
-        <div className="flex items-start justify-between gap-2 mb-2">
-          <div className="flex items-center flex-wrap gap-1.5 text-xs text-white/50 font-jetbrains min-w-0">
+    <article className="bg-[#101826] border border-white/[0.08] hover:border-white/[0.16] rounded-[14px] p-6 flex flex-col gap-3 font-outfit text-[#EEF3FA] transition-colors min-w-0">
+      {/* Layer 1: Subject dot + name + material type right-aligned */}
+      <div className="flex items-center gap-2 text-[14px] text-[#8C9BB3] min-w-0">
+        <span
+          className="w-2 h-2 rounded-full shrink-0"
+          style={{ backgroundColor: dotColor }}
+          aria-hidden="true"
+        />
+        <a
+          href={subjectPath}
+          onClick={e =>
+            handleLinkNav(e, () =>
+              onNavigatePath ? onNavigatePath(subjectPath) : onPreview(note)
+            )
+          }
+          className="text-[#8C9BB3] hover:text-[#EEF3FA] truncate transition-colors rounded"
+        >
+          {courseCategory}
+        </a>
+
+        <div className="ml-auto flex items-center gap-1.5 shrink-0">
+          {note.materialType === 'past_exam' ? (
             <a
-              href={subjectPath}
+              href="/past-papers"
               onClick={e =>
                 handleLinkNav(e, () =>
-                  onNavigatePath ? onNavigatePath(subjectPath) : onPreview(note)
+                  onNavigatePath ? onNavigatePath('/past-papers') : onPreview(note)
                 )
               }
-              className="font-bold text-white hover:text-cyan-300 tracking-wide break-words transition-colors"
+              className="text-[14px] text-[#8C9BB3] hover:text-[#EEF3FA] transition-colors rounded"
             >
-              {courseCategory}
+              {typeInfo.label}
             </a>
-            {courseDisplay && courseDisplay.toLowerCase() !== courseCategory.toLowerCase() && (
-              <>
-                <span aria-hidden="true" className="text-white/20">·</span>
-                <span className="break-words">{courseDisplay}</span>
-              </>
-            )}
-            <span aria-hidden="true" className="text-white/20">·</span>
-            {note.materialType === 'past_exam' ? (
-              <a
-                href="/past-papers"
-                onClick={e =>
-                  handleLinkNav(e, () =>
-                    onNavigatePath ? onNavigatePath('/past-papers') : onPreview(note)
-                  )
-                }
-                className="text-white/60 hover:text-white transition-colors"
-              >
-                {typeInfo.label}
-              </a>
-            ) : (
-              <span className="text-white/60">{typeInfo.label}</span>
-            )}
-          </div>
-
-          {canManage && (onEdit || onDelete) && (
-            <div className="flex items-center gap-1 shrink-0">
-              {onEdit && (
-                <button
-                  type="button"
-                  onClick={() => onEdit(note)}
-                  className="p-2 -mr-1 text-white/45 hover:text-cyan-400 transition-colors cursor-pointer rounded-lg"
-                  title="Edit resource metadata"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-              )}
-              {onDelete && (
-                <button
-                  type="button"
-                  onClick={() => onDelete(note)}
-                  className="p-2 -mr-1 text-white/45 hover:text-red-400 transition-colors cursor-pointer rounded-lg"
-                  title="Delete shared resource"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
+          ) : (
+            <span className="text-[14px] text-[#8C9BB3]">{typeInfo.label}</span>
           )}
-        </div>
 
-        {/* Shared Program & Semester Association Line */}
-        {(note.programName || note.semesterNumber) && (
-          <div className="flex items-center flex-wrap gap-1.5 text-[11px] text-cyan-300/80 mb-1.5 font-jetbrains">
-            {note.programName && <span className="truncate max-w-full">{note.programName}</span>}
-            {note.programName && note.semesterNumber && (
-              <span aria-hidden="true" className="text-white/20">·</span>
-            )}
-            {note.semesterNumber && <span>Semester {note.semesterNumber}</span>}
-          </div>
-        )}
-
-        {/* Note Title */}
-        <h3 className="text-base sm:text-lg font-bold text-white leading-snug mb-2 hover:text-white/80 cursor-pointer line-clamp-2 transition-colors break-words">
-          <a
-            href={resourcePath}
-            onClick={e =>
-              handleLinkNav(e, () =>
-                onOpenResource ? onOpenResource(note) : onPreview(note)
-              )
-            }
-            className="text-inherit"
-          >
-            {note.title}
-          </a>
-        </h3>
-
-        {/* Note Description */}
-        <p className="text-xs text-white/60 leading-relaxed line-clamp-3 mb-4">
-          {note.description}
-        </p>
-
-        {/* Academic Details Metadata: Clean unboxed text */}
-        <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-xs text-white/45 mb-4 pb-3 border-t border-white/10 pt-3">
-          <span className="truncate max-w-[160px] sm:max-w-none">{note.professor}</span>
-          <span aria-hidden="true" className="text-white/20">·</span>
-          <span className="tabular-nums font-mono">{note.academicYear}</span>
-          {note.uploaderName && (
-            <>
-              <span aria-hidden="true" className="text-white/20">·</span>
-              <span className="truncate max-w-[150px] sm:max-w-none">By {note.uploaderName}</span>
-            </>
+          {canManage && onEdit && (
+            <button
+              type="button"
+              onClick={() => onEdit(note)}
+              aria-label={`Edit ${note.title}`}
+              title="Edit resource metadata"
+              className="p-1.5 text-[#8C9BB3] hover:text-[#EEF3FA] rounded-[8px] transition-colors cursor-pointer"
+            >
+              <Edit3 className="w-3.5 h-3.5" />
+            </button>
+          )}
+          {canManage && onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(note)}
+              aria-label={`Delete ${note.title}`}
+              title="Delete shared resource"
+              className="p-1.5 text-[#8C9BB3] hover:text-[#EEF3FA] rounded-[8px] transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
           )}
         </div>
       </div>
 
-      <div>
-        {/* Document Stats: Tabular figures & Clean layout */}
-        <div className="flex items-center justify-between text-xs text-white/55 mb-3.5 font-jetbrains">
-          <div className="flex items-center gap-3 tabular-nums">
-            <span className="flex items-center gap-1">
-              <FileText className="w-3.5 h-3.5 text-white/40" />
-              {note.pageCount}p
-            </span>
-            <span>{formattedSize}</span>
-          </div>
+      {/* Layer 2: Title */}
+      <h3 className="text-[20px] font-semibold tracking-[-0.02em] leading-[1.25] text-[#EEF3FA] break-words">
+        <a
+          href={resourcePath}
+          onClick={e =>
+            handleLinkNav(e, () =>
+              onOpenResource ? onOpenResource(note) : onPreview(note)
+            )
+          }
+          className="text-inherit hover:text-[#38E1F2] transition-colors line-clamp-2 rounded"
+        >
+          {note.title}
+        </a>
+      </h3>
 
-          <div className="flex items-center gap-3 tabular-nums">
-            <span className="flex items-center gap-1" title="Total downloads">
-              <Download className="w-3.5 h-3.5 text-white/40" />
-              {note.downloadsCount}
-            </span>
-            {canUpvote ? (
-              <button
-                type="button"
-                onClick={() => onUpvote(note.id)}
-                className={`flex items-center gap-1 py-1 px-1.5 -mr-1.5 rounded-lg transition-colors cursor-pointer ${
-                  note.hasUpvoted
-                    ? 'text-white font-bold'
-                    : 'text-white/55 hover:text-white'
-                }`}
-                title="Helpful study resource"
-              >
-                <ThumbsUp className={`w-3.5 h-3.5 ${note.hasUpvoted ? 'fill-white text-white' : ''}`} />
-                {note.upvotesCount}
-              </button>
-            ) : (
-              <span
-                className="flex items-center gap-1 text-white/45"
-                title="Sign in to upvote materials"
-              >
-                <ThumbsUp className="w-3.5 h-3.5" />
-                {note.upvotesCount}
-              </span>
-            )}
-          </div>
-        </div>
+      {/* Layer 3: 2-line description */}
+      <p className="flex-1 text-[15px] leading-[1.6] text-[#8C9BB3] line-clamp-2">
+        {descriptionText}
+      </p>
 
-        {/* Primary Action Row */}
-        <div className="flex items-center gap-2 pt-1">
+      {/* Layer 4: Meta row (pages / size / year / likes) */}
+      <div className="pt-3.5 border-t border-white/[0.08] flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-[#8C9BB3] num">
+        <span className="whitespace-nowrap">{note.pageCount} pages</span>
+        <span className="whitespace-nowrap">{formattedSize}</span>
+        <span className="whitespace-nowrap">{note.academicYear}</span>
+
+        {canUpvote ? (
           <button
             type="button"
-            onClick={() => onPreview(note)}
-            className="flex-1 min-h-[42px] sm:min-h-[36px] flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold text-white/90 bg-white/10 hover:bg-white/20 rounded-full transition-colors cursor-pointer active:scale-95"
+            onClick={() => onUpvote(note.id)}
+            aria-label={`Like ${note.title}`}
+            title="Helpful study resource"
+            className={`ml-auto inline-flex items-center gap-1.5 py-1 px-1.5 -mr-1.5 rounded-[8px] transition-colors cursor-pointer ${
+              note.hasUpvoted
+                ? 'text-[#EEF3FA] font-medium'
+                : 'text-[#8C9BB3] hover:text-[#EEF3FA]'
+            }`}
           >
-            <Eye className="w-3.5 h-3.5" />
-            Preview PDF
+            <ThumbsUp className={`w-3.5 h-3.5 ${note.hasUpvoted ? 'fill-current' : ''}`} />
+            <span>{note.upvotesCount}</span>
           </button>
-          <button
-            type="button"
-            onClick={() => onDownload(note)}
-            className="min-h-[42px] sm:min-h-[36px] flex items-center justify-center gap-1.5 py-2 px-4 text-xs font-bold text-black bg-white hover:bg-white/90 rounded-full transition-all cursor-pointer shadow-md active:scale-95"
-            title="Download PDF"
+        ) : (
+          <span
+            className="ml-auto inline-flex items-center gap-1.5 text-[#8C9BB3]"
+            title="Sign in to like materials"
           >
-            <Download className="w-3.5 h-3.5" />
-            <span>PDF</span>
-          </button>
-        </div>
+            <ThumbsUp className="w-3.5 h-3.5" />
+            <span>{note.upvotesCount}</span>
+          </span>
+        )}
+      </div>
+
+      {/* Actions: Preview button + icon-only cyan Download button */}
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => onPreview(note)}
+          className="flex-1 h-9 px-3.5 rounded-[10px] border border-white/[0.16] bg-transparent hover:bg-[#162033] text-[#EEF3FA] text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+        >
+          <Eye className="w-4 h-4" />
+          <span>Preview</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onDownload(note)}
+          aria-label={`Download ${note.title}`}
+          title={`Download ${note.title}`}
+          className="h-9 w-11 rounded-[10px] bg-[#38E1F2] hover:brightness-105 text-[#04222A] inline-flex items-center justify-center transition-all cursor-pointer shrink-0"
+        >
+          <Download className="w-4 h-4" />
+        </button>
       </div>
     </article>
   );

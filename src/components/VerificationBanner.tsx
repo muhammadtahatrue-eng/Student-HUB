@@ -80,21 +80,21 @@ export const VerificationBanner: React.FC<VerificationBannerProps> = ({
     <div
       role="region"
       aria-label="Email verification required"
-      className="relative z-50 w-full bg-amber-950/90 border-b border-amber-500/35 backdrop-blur-md text-amber-100 px-4 py-2.5 shadow-lg"
+      className="relative z-50 w-full bg-[#101826] border-b border-white/[0.08] text-[#EEF3FA] px-6 py-3"
     >
-      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+      <div className="max-w-[1160px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-start sm:items-center gap-3 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/30 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
-            <Mail className="w-4 h-4 text-amber-300" />
+          <div className="w-8 h-8 rounded-[8px] bg-[#162033] border border-white/[0.08] flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 text-[#38E1F2]">
+            <Mail className="w-4 h-4" />
           </div>
-          <div className="text-xs sm:text-sm leading-snug">
-            <span className="font-semibold text-white">Action Required — Verify your email: </span>
-            <span className="text-amber-100/90">
-              We sent a verification link to{' '}
-              <span className="font-mono font-semibold text-amber-200 underline decoration-amber-400/40">
+          <div className="text-[14px] leading-snug">
+            <span className="font-semibold text-[#EEF3FA]">Verify your email: </span>
+            <span className="text-[#8C9BB3]">
+              We sent a confirmation link to{' '}
+              <span className="font-semibold text-[#EEF3FA] underline underline-offset-4 decoration-white/25">
                 {email}
               </span>
-              . Please check your inbox (and spam folder) and click the link to unlock profile setup and dashboard access.
+              . Open the link in your inbox to unlock profile setup.
             </span>
           </div>
         </div>
@@ -104,23 +104,27 @@ export const VerificationBanner: React.FC<VerificationBannerProps> = ({
             type="button"
             onClick={handleResendEmail}
             disabled={isResending || cooldown > 0}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 border border-amber-400/35 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="min-h-[36px] inline-flex items-center gap-1.5 px-3.5 rounded-[10px] text-[14px] font-medium bg-[#162033] hover:bg-white/[0.08] text-[#EEF3FA] border border-white/[0.08] hover:border-white/[0.16] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isResending ? 'animate-spin' : ''}`} />
-            {isResending
-              ? 'Sending...'
-              : cooldown > 0
-              ? `Resend (${cooldown}s)`
-              : 'Resend Email'}
+            {isResending ? (
+              'Sending...'
+            ) : cooldown > 0 ? (
+              <span>
+                Resend (<span className="num">{cooldown}s</span>)
+              </span>
+            ) : (
+              'Resend email'
+            )}
           </button>
 
           {onNavigateToVerify && currentTab !== 'login' && currentTab !== 'signup' && (
             <button
               type="button"
               onClick={onNavigateToVerify}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/35 transition-colors cursor-pointer"
+              className="min-h-[36px] inline-flex items-center gap-1.5 px-3.5 rounded-[10px] text-[14px] font-semibold bg-[#38E1F2] hover:opacity-90 text-[#04222A] transition-opacity cursor-pointer"
             >
-              <span>Verification Screen</span>
+              <span>Verification</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
@@ -128,23 +132,19 @@ export const VerificationBanner: React.FC<VerificationBannerProps> = ({
       </div>
 
       {feedback && (
-        <div className="max-w-7xl mx-auto mt-2 pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2 text-xs">
-          <div
-            className={`flex items-center gap-2 ${
-              feedback.type === 'success' ? 'text-emerald-300' : 'text-rose-300'
-            }`}
-          >
+        <div className="max-w-[1160px] mx-auto mt-2.5 pt-2.5 border-t border-white/[0.08] flex items-center justify-between gap-2 text-[14px]">
+          <div className="flex items-center gap-2 text-[#EEF3FA]">
             {feedback.type === 'success' ? (
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#38E1F2] shrink-0" />
             ) : (
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
             )}
             <span>{feedback.message}</span>
           </div>
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="text-amber-200/70 hover:text-white text-[11px] underline cursor-pointer"
+            className="text-[#8C9BB3] hover:text-[#EEF3FA] text-[14px] underline cursor-pointer"
           >
             Dismiss
           </button>

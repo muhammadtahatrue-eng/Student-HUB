@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xeusar | Peer-shared study materials</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A1019;--s1:#101826;--s2:#162033;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--tx:#EEF3FA;--mu:#8C9BB3;--ac:#38E1F2;--on:#04222A;--r:14px}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:400 16px/1.6 Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.num{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{position:sticky;top:0;z-index:10;background:rgba(10,16,25,.82);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;height:64px;gap:32px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:.02em}
+.logo i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--tx);color:var(--bg)}
+nav{display:flex;gap:4px;margin-right:auto}
+nav a{padding:8px 14px;border-radius:8px;color:var(--mu);font-size:15px}
+nav a:hover,nav a[aria-current]{color:var(--tx);background:var(--s2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--tx);font:500 15px Outfit,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;transition:background .15s}
+.btn:hover{background:var(--s2)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{height:36px;padding:0 14px;font-size:14px}
+.btn.ico{width:44px;padding:0}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:center;padding-block:96px 80px}
+h1{font-size:clamp(44px,6.4vw,88px);line-height:.98;letter-spacing:-.04em;font-weight:700}
+.lead{max-width:46ch;margin:24px 0 36px;color:var(--mu);font-size:19px}
+.stack{position:relative;height:420px}
+.doc{position:absolute;display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:var(--r);background:var(--s1);overflow:hidden;box-shadow:0 30px 60px -30px #000}
+.doc.back{inset:0 14% 22% 0;opacity:.6}
+.doc.front{inset:16% 0 0 14%}
+.dh{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mu)}
+.page{flex:1;margin:16px;border-radius:8px;background:#F4F6FA;color:#0A1019;padding:20px}
+.page b{display:block;font-size:18px;letter-spacing:-.02em}
+.page s{display:block;height:6px;margin-top:10px;border-radius:3px;background:#CBD3E1;text-decoration:none}
+section{padding:72px 0;border-top:1px solid var(--line)}
+.sh{margin-bottom:32px}
+h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.03em;line-height:1.1;font-weight:600}
+.sh p{color:var(--mu);margin-top:8px;max-width:56ch}
+.tools{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.search{flex:1 1 320px;display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:12px;background:var(--s1);border:1px solid var(--line);color:var(--mu)}
+.search:focus-within{border-color:var(--ac)}
+.search input{flex:1;min-width:0;background:none;border:0;color:var(--tx);font:inherit;outline:0}
+kbd{font:12px 'JetBrains Mono',monospace;border:1px solid var(--line2);border-radius:6px;padding:1px 7px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.chip{height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mu);font:500 14px Outfit,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;gap:12px;padding:24px;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);transition:border-color .2s}
+.card:hover{border-color:var(--line2)}
+.subj{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mu)}
+.subj b{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.subj span{margin-left:auto}
+.card h3{font-size:20px;letter-spacing:-.02em;font-weight:600;line-height:1.25}
+.card p{flex:1;color:var(--mu);font-size:15px}
+.meta{display:flex;gap:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mu)}
+.meta em{margin-left:auto;font-style:normal;display:flex;align-items:center;gap:6px}
+.acts{display:flex;gap:8px}
+.acts .btn:first-child{flex:1}
+.empty{grid-column:1/-1;padding:48px;text-align:center;color:var(--mu);border:1px dashed var(--line2);border-radius:var(--r)}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
+.feat i{display:grid;place-items:center;width:44px;height:44px;margin-bottom:16px;border-radius:12px;background:var(--s2);color:var(--ac)}
+.feat h3{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.feat p{color:var(--mu);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--r);background:var(--s1)}
+.stats div{padding:28px 32px}
+.stats div+div{border-left:1px solid var(--line)}
+.stats .num{display:block;font-size:40px;line-height:1.1}
+.stats span{color:var(--mu);font-size:14px}
+footer{border-top:1px solid var(--line);padding:56px 0 96px;color:var(--mu);font-size:15px}
+.fg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+.fg h4{color:var(--tx);font-size:14px;font-weight:600;margin-bottom:12px}
+.fg a{display:block;padding:4px 0}
+.fg a:hover{color:var(--tx)}
+.dock{display:none}
+@media(max-width:860px){
+.hero{grid-template-columns:1fr;gap:40px;padding-block:48px}
+.stack{height:340px}nav,.bar .btn.sm:not(.pri){display:none}.bar{justify-content:space-between}
+.feat,.fg{grid-template-columns:1fr;gap:28px}.stats{grid-template-columns:1fr}.stats div+div{border:0;border-top:1px solid var(--line)}
+.dock{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;z-index:10;background:rgba(10,16,25,.92);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.dock a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0;font-size:12px;color:var(--mu)}
+.dock a[aria-current]{color:var(--ac)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="cap" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></symbol>
+<symbol id="like" viewBox="0 0 24 24"><path d="M7 10v11H3V10zM7 10l4-7a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2l-1.5 7a2 2 0 0 1-2 1.5H7"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.3 3.1-6 7-6s7 2.7 7 6M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-2.6-1.8-4.7-4.5-5.6"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10H3z"/></symbol>
+<symbol id="apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<a class="logo" href="#"><i><svg class="i"><use href="#cap"/></svg></i>Xeusar</a>
+<nav aria-label="Main"><a href="#" aria-current="page">Overview</a><a href="#library">Study Library</a><a href="#tools">Apps</a><a href="#about">About</a></nav>
+<a class="btn sm" href="#">Sign in</a><a class="btn sm pri" href="#">Get started</a>
+</div></header>
+<main>
+<div class="wrap hero">
+<div>
+<h1>Connect. Learn. Share.</h1>
+<p class="lead">Peer-shared notes, past papers and free PDF tools, built for university students.</p>
+<div class="row"><a class="btn pri" href="#library">Explore materials</a><a class="btn" href="#">Watch demo</a></div>
+</div>
+<div class="stack" aria-hidden="true">
+<div class="doc back"><div class="dh"><span>Hec CS guide.pdf</span><span class="num">1 / 28</span></div></div>
+<div class="doc front"><div class="dh"><span>Practice Sheet Parabola.pdf</span><span class="num">1 / 5</span></div>
+<div class="page"><b>Parabola practice sheet</b><s style="width:80%"></s><s style="width:62%"></s>
+<svg viewBox="0 0 200 90" width="100%" style="margin-top:14px"><path d="M10 80H190M100 6V84" stroke="#94A0B8" fill="none"/><path d="M45 8Q100 152 155 8" stroke="#0A9DB0" stroke-width="3" fill="none"/><circle cx="100" cy="80" r="3.5" fill="#0A1019"/></svg></div></div>
+</div></div>
+
+<section id="library"><div class="wrap">
+<div class="sh"><h2>Study Library</h2><p>Browse, preview and download notes and past papers shared by other students.</p></div>
+<div class="tools"><label class="search"><svg class="i"><use href="#search"/></svg><input id="q" type="search" placeholder="Search by course, title or uploader" aria-label="Search materials"><kbd>/</kbd></label><button class="btn">Filters</button><button class="btn pri">Upload notes</button></div>
+<div class="chips" id="chips" role="group" aria-label="Subject"></div>
+<div class="grid" id="grid"></div>
+</div></section>
+
+<section id="tools"><div class="wrap">
+<div class="sh"><h2>Free tools, no account needed</h2><p>Everything runs in your browser, so your files stay on your device.</p></div>
+<div class="feat">
+<div><i><svg class="i"><use href="#eye"/></svg></i><h3>PDF viewer</h3><p>Read any material full screen, with sharp rendering on phones and large monitors.</p></div>
+<div><i><svg class="i"><use href="#edit"/></svg></i><h3>PDF editor</h3><p>Edit text, merge files, rotate pages and sign documents without uploading anything.</p></div>
+<div><i><svg class="i"><use href="#users"/></svg></i><h3>Peer sharing</h3><p>Upload your own notes, like useful materials and help the next batch of students.</p></div>
+</div></div></section>
+
+<section id="about"><div class="wrap">
+<div class="sh"><h2>Platform activity</h2><p>Live totals across all registered accounts and uploaded materials.</p></div>
+<div class="stats"><div><span class="num">5</span><span>Registered students</span></div><div><span class="num">3</span><span>Study materials</span></div><div><span class="num">0</span><span>Downloads</span></div></div>
+</div></section>
+</main>
+<footer><div class="wrap fg">
+<div><a class="logo" href="#" style="color:var(--tx)"><i><svg class="i"><use href="#cap"/></svg></i>Xeusar</a><p style="margin:12px 0 4px">Academic learning and collaboration platform.</p><a href="mailto:team@xeusar.online" style="color:var(--ac)">team@xeusar.online</a></div>
+<div><h4>Platform</h4><a href="#library">Study Library</a><a href="#">Share notes</a><a href="#tools">PDF editor</a></div>
+<div><h4>Company</h4><a href="#about">About us</a><a href="#">FAQs</a></div>
+<div><h4>Legal</h4><a href="#">Terms and conditions</a><a href="#">Copyright policy</a><a href="#">Privacy policy</a></div>
+</div></footer>
+<nav class="dock" aria-label="Mobile"><a href="#" aria-current="page"><svg class="i"><use href="#home"/></svg>Home</a><a href="#library"><svg class="i"><use href="#search"/></svg>Library</a><a href="#tools"><svg class="i"><use href="#apps"/></svg>Apps</a><a href="#about"><svg class="i"><use href="#users"/></svg>About</a></nav>
+<script>
+const D=[
+{c:'Computer Science',t:'Summaries',k:'#38E1F2',n:'Hec CS guide',d:'Comprehensive summary for Computer Science undergraduates.',p:28,kb:474,y:2026,l:1,dl:0},
+{c:'Mathematics',t:'Lecture notes',k:'#F5B544',n:'Practice Sheet Parabola',d:'Lecture notes and practice problems on parabolas.',p:5,kb:491,y:2026,l:1,dl:0},
+{c:'Data Science & AI',t:'Sample paper',k:'#A78BFA',n:'Sample Paper NTHP',d:'NTHP sample paper for BS Artificial Intelligence, Semester 1.',p:6,kb:374,y:2025,l:1,dl:0}];
+let f='All',q='';const $=s=>document.querySelector(s),ic=n=>`<svg class="i"><use href="#${n}"/></svg>`;
+function draw(){
+$('#chips').innerHTML=['All',...D.map(x=>x.c)].map(c=>`<button class="chip" aria-pressed="${c===f}" data-c="${c}">${c}</button>`).join('');
+const r=D.filter(x=>(f==='All'||x.c===f)&&(x.n+x.c+x.d).toLowerCase().includes(q));
+$('#grid').innerHTML=r.length?r.map(x=>`<article class="card" style="--c:${x.k}"><div class="subj"><b></b>${x.c}<span>${x.t}</span></div><h3>${x.n}</h3><p>${x.d}</p>
+<div class="meta num"><span>${x.p} pages</span><span>${x.kb} KB</span><span>${x.y}</span><em>${ic('like')}${x.l}</em></div>
+<div class="acts"><button class="btn sm">${ic('eye')}Preview</button><button class="btn sm pri ico" aria-label="Download ${x.n}">${ic('dl')}</button></div></article>`).join(''):'<div class="empty">No materials match your search. Try a different course or clear the filter.</div>'}
+$('#chips').onclick=e=>{if(e.target.dataset.c){f=e.target.dataset.c;draw()}};
+$('#q').oninput=e=>{q=e.target.value.toLowerCase();draw()};
+addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus()}});
+draw();
+</script></body></html>

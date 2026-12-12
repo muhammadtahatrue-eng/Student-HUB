@@ -274,16 +274,16 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md font-outfit"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#0A1019]/80 backdrop-blur-md font-outfit"
     >
-      <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto bg-[#0d1016] border-t sm:border border-white/15 rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_24px_80px_rgba(0,0,0,0.85)] text-white animate-in fade-in zoom-in-95 duration-200">
+      <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto bg-[#101826] border-t sm:border border-white/[0.08] rounded-t-[14px] sm:rounded-[14px] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl text-[#EEF3FA]">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
-            <h2 id="quick-upload-title" className="text-lg sm:text-xl font-bold text-white tracking-tight">
-              Quick Upload Material
+            <h2 id="quick-upload-title" className="text-[20px] font-semibold text-[#EEF3FA] tracking-tight">
+              Quick upload material
             </h2>
-            <p className="text-xs text-white/55 mt-0.5">
+            <p className="text-[14px] text-[#8C9BB3] mt-0.5">
               Share your notes or past papers in seconds with just the essentials.
             </p>
           </div>
@@ -292,7 +292,7 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
             onClick={onClose}
             disabled={isUploading}
             aria-label="Close Quick Upload"
-            className="min-w-[40px] min-h-[40px] p-2 rounded-xl text-white/50 hover:text-white hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-40 flex items-center justify-center shrink-0"
+            className="min-w-[44px] min-h-[44px] p-2 rounded-[10px] text-[#8C9BB3] hover:text-[#EEF3FA] hover:bg-[#162033] transition-colors cursor-pointer disabled:opacity-40 flex items-center justify-center shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -301,7 +301,7 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
         {errorMessage && (
           <div
             role="alert"
-            className="mb-4 p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs flex items-start gap-2"
+            className="mb-4 p-3 rounded-[10px] bg-red-500/10 border border-red-500/30 text-red-200 text-[14px] flex items-start gap-2"
           >
             <AlertCircle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
             <span>{errorMessage}</span>
@@ -312,11 +312,11 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
           {/* Compact File Dropzone */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold text-white/80">
+              <label className="text-[14px] font-medium text-[#EEF3FA]">
                 File (PDF / Image) *
               </label>
-              <span className="text-[11px] font-jetbrains text-cyan-300/80">
-                Max 5 MB
+              <span className="text-[13px] text-[#8C9BB3]">
+                Max <span className="num">5 MB</span>
               </span>
             </div>
 
@@ -326,12 +326,12 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
               onDragOver={handleDrag}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`border border-dashed rounded-xl px-4 py-5 text-center cursor-pointer transition-all ${
+              className={`border border-dashed rounded-[14px] px-4 py-5 text-center cursor-pointer transition-colors ${
                 dragActive
-                  ? 'border-[#00f0ff] bg-[#00f0ff]/10'
+                  ? 'border-[#38E1F2] bg-[#38E1F2]/10'
                   : file
-                  ? 'border-emerald-400/50 bg-emerald-950/20'
-                  : 'border-white/20 hover:border-[#00f0ff]/50 bg-white/[0.03]'
+                  ? 'border-[#38E1F2]/40 bg-[#162033]'
+                  : 'border-white/[0.16] hover:border-[#38E1F2]/50 bg-[#162033]'
               }`}
             >
               <input
@@ -343,33 +343,37 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
               />
 
               {isCompressingFile ? (
-                <div className="flex items-center justify-center gap-2 text-xs text-cyan-300 font-jetbrains">
+                <div className="flex items-center justify-center gap-2 text-[14px] text-[#38E1F2]">
                   <Loader2 className="w-4 h-4 animate-spin" />
                   <span>Preparing file...</span>
                 </div>
               ) : file ? (
                 <div className="flex items-center justify-center gap-3 text-left">
-                  <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-300 shrink-0">
+                  <div className="p-2 rounded-[10px] bg-[#38E1F2]/10 text-[#38E1F2] shrink-0">
                     <FileText className="w-5 h-5" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-white truncate">{file.name}</p>
-                    <p className="text-[11px] text-emerald-300 font-mono">
-                      {formatBytesReadable(file.size)}
+                    <p className="text-[14px] font-semibold text-[#EEF3FA] truncate">{file.name}</p>
+                    <p className="text-[13px] text-[#8C9BB3]">
+                      <span className="num text-[#38E1F2]">{formatBytesReadable(file.size)}</span>
                       {wasCompressed && originalFileSize > file.size
-                        ? ` (optimized from ${formatBytesReadable(originalFileSize)})`
+                        ? (
+                          <>
+                            {' '}(optimized from <span className="num">{formatBytesReadable(originalFileSize)}</span>)
+                          </>
+                        )
                         : ''}
                     </p>
                   </div>
-                  <span className="text-[11px] text-white/50 underline shrink-0">
+                  <span className="text-[14px] text-[#8C9BB3] hover:text-[#EEF3FA] underline shrink-0">
                     Change
                   </span>
                 </div>
               ) : (
                 <div className="flex flex-col items-center">
-                  <Upload className="w-5 h-5 text-cyan-400 mb-1.5" />
-                  <p className="text-xs font-medium text-white">
-                    Drop your PDF or study file here, or <span className="text-[#00f0ff] underline">browse</span>
+                  <Upload className="w-5 h-5 text-[#38E1F2] mb-1.5" />
+                  <p className="text-[14px] font-medium text-[#EEF3FA]">
+                    Drop your PDF or study file here, or <span className="text-[#38E1F2] underline">browse</span>
                   </p>
                 </div>
               )}
@@ -378,7 +382,7 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
 
           {/* Document Title */}
           <div>
-            <label className="block text-xs font-semibold text-white/80 mb-1.5">
+            <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
               Document Title *
             </label>
             <input
@@ -387,13 +391,13 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
               placeholder="e.g. Week 4 Lecture Notes — Binary Trees"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full min-h-[42px] px-3.5 py-2.5 text-sm bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder:text-white/30 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]/40"
+              className="w-full min-h-[44px] px-3.5 py-2.5 text-[14px] bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 focus:outline-none focus:border-[#38E1F2]"
             />
           </div>
 
           {/* Course / Subject Name */}
           <div>
-            <label className="block text-xs font-semibold text-white/80 mb-1.5">
+            <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
               Course / Subject Name *
             </label>
             <input
@@ -402,25 +406,25 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
               placeholder="e.g. Data Structures & Algorithms"
               value={courseName}
               onChange={(e) => setCourseName(e.target.value)}
-              className="w-full min-h-[42px] px-3.5 py-2.5 text-sm bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder:text-white/30 focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]/40"
+              className="w-full min-h-[44px] px-3.5 py-2.5 text-[14px] bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 focus:outline-none focus:border-[#38E1F2]"
             />
           </div>
 
           {/* Material Type & Category */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-white/80 mb-1.5">
+              <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
                 Material Type
               </label>
               <select
                 value={materialType}
                 onChange={(e) => setMaterialType(e.target.value as MaterialType)}
-                className="w-full min-h-[42px] px-3 py-2.5 text-xs bg-stone-900 border border-white/15 rounded-xl text-white focus:outline-none focus:border-[#00f0ff] cursor-pointer"
+                className="w-full min-h-[44px] px-3 py-2.5 text-[14px] bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] focus:outline-none focus:border-[#38E1F2] cursor-pointer"
               >
                 {Object.entries(MATERIAL_TYPE_LABELS)
                   .filter(([k]) => k !== 'all')
                   .map(([key, info]) => (
-                    <option key={key} value={key}>
+                    <option key={key} value={key} className="bg-[#101826] text-[#EEF3FA]">
                       {info.label}
                     </option>
                   ))}
@@ -428,16 +432,16 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-white/80 mb-1.5">
+              <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
                 Category
               </label>
               <select
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2.5 text-xs bg-stone-900 border border-white/15 rounded-xl text-white focus:outline-none focus:border-[#00f0ff] cursor-pointer"
+                className="w-full min-h-[44px] px-3 py-2.5 text-[14px] bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] focus:outline-none focus:border-[#38E1F2] cursor-pointer"
               >
                 {SUBJECT_OPTIONS.filter((s) => s !== 'All Subjects').map((s) => (
-                  <option key={s} value={s}>
+                  <option key={s} value={s} className="bg-[#101826] text-[#EEF3FA]">
                     {s}
                   </option>
                 ))}
@@ -447,14 +451,14 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
 
           {/* Upload Progress */}
           {isUploading && (
-            <div className="space-y-1.5 font-jetbrains">
-              <div className="flex items-center justify-between text-[11px] text-white/70">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[14px] text-[#8C9BB3]">
                 <span>Publishing to Study Library...</span>
-                <span className="tabular-nums">{uploadProgress}%</span>
+                <span className="num text-[#EEF3FA]">{uploadProgress}%</span>
               </div>
-              <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-white/[0.08] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#00f0ff] transition-all duration-300 ease-out"
+                  className="h-full bg-[#38E1F2] transition-all duration-300 ease-out"
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
@@ -462,20 +466,20 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
           )}
 
           {/* Copyright Confirmation */}
-          <label className="flex items-start gap-2.5 p-3 rounded-xl bg-white/[0.03] border border-white/10 cursor-pointer select-none">
+          <label className="flex items-start gap-2.5 p-3 rounded-[10px] bg-[#162033] border border-white/[0.08] cursor-pointer select-none">
             <input
               type="checkbox"
               required
               checked={hasConfirmedCopyrightRights}
               onChange={(e) => setHasConfirmedCopyrightRights(e.target.checked)}
-              className="mt-0.5 w-4 h-4 rounded border-white/30 bg-black text-[#00f0ff] focus:ring-2 focus:ring-[#00f0ff] cursor-pointer accent-[#00f0ff]"
+              className="mt-1 w-4 h-4 rounded border-white/30 bg-[#0A1019] text-[#38E1F2] focus:ring-2 focus:ring-[#38E1F2] cursor-pointer accent-[#38E1F2]"
             />
-            <span className="text-[11px] text-white/75 leading-relaxed">
+            <span className="text-[14px] text-[#8C9BB3] leading-relaxed">
               {UPLOAD_COPYRIGHT_NOTICE.acknowledgmentLabel}{' '}
               <a
                 href={COPYRIGHT_REPORT_MAILTO}
                 onClick={(e) => e.stopPropagation()}
-                className="text-cyan-300 hover:underline font-jetbrains"
+                className="text-[#EEF3FA] hover:text-[#38E1F2] hover:underline"
               >
                 ({XEUSAR_CONTACT_EMAIL})
               </a>
@@ -483,32 +487,32 @@ export const QuickUploadModal: React.FC<QuickUploadModalProps> = ({
           </label>
 
           {/* Footer Actions */}
-          <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-white/10">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={isUploading}
-                className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 text-xs font-semibold text-white/65 hover:text-white bg-white/5 sm:bg-transparent rounded-xl transition-colors cursor-pointer disabled:opacity-40"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isUploading || isCompressingFile || !file || !hasConfirmedCopyrightRights}
-                className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-45 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.2)]"
-              >
-                {isUploading ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Uploading...</span>
-                  </>
-                ) : (
-                  <>
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Publish Material</span>
-                  </>
-                )}
-              </button>
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-white/[0.08]">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isUploading}
+              className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 text-[14px] font-medium text-[#8C9BB3] hover:text-[#EEF3FA] bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] transition-colors cursor-pointer disabled:opacity-40"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isUploading || isCompressingFile || !file || !hasConfirmedCopyrightRights}
+              className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[10px] bg-[#38E1F2] hover:bg-[#5ce8f7] disabled:opacity-45 text-[#04222A] font-semibold text-[14px] transition-colors cursor-pointer"
+            >
+              {isUploading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Uploading...</span>
+                </>
+              ) : (
+                <>
+                  <Upload className="w-4 h-4" />
+                  <span>Publish material</span>
+                </>
+              )}
+            </button>
           </div>
         </form>
       </div>

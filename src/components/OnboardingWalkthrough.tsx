@@ -295,7 +295,7 @@ function evaluatePasswordStrength(pwd: string): {
   textClass: string;
 } {
   if (!pwd) {
-    return { score: 0, label: 'Enter password', barClass: 'bg-white/10', textClass: 'text-white/40' };
+    return { score: 0, label: 'Enter password', barClass: 'bg-white/10', textClass: 'text-[#8C9BB3]' };
   }
   let score = 0;
   if (pwd.length >= 8) score += 1;
@@ -304,15 +304,15 @@ function evaluatePasswordStrength(pwd: string): {
   if (/\d/.test(pwd) || /[^a-zA-Z0-9]/.test(pwd)) score += 1;
 
   if (score <= 1) {
-    return { score: 1, label: 'Weak (8+ chars required)', barClass: 'bg-rose-400', textClass: 'text-rose-300' };
+    return { score: 1, label: 'Weak (8+ chars required)', barClass: 'bg-red-400', textClass: 'text-red-300' };
   }
   if (score === 2) {
-    return { score: 2, label: 'Fair', barClass: 'bg-amber-400', textClass: 'text-amber-300' };
+    return { score: 2, label: 'Fair', barClass: 'bg-white/40', textClass: 'text-[#8C9BB3]' };
   }
   if (score === 3) {
-    return { score: 3, label: 'Good', barClass: 'bg-cyan-400', textClass: 'text-cyan-300' };
+    return { score: 3, label: 'Good', barClass: 'bg-[#8C9BB3]', textClass: 'text-[#EEF3FA]' };
   }
-  return { score: 4, label: 'Strong', barClass: 'bg-emerald-400', textClass: 'text-emerald-300' };
+  return { score: 4, label: 'Strong', barClass: 'bg-[#38E1F2]', textClass: 'text-[#38E1F2]' };
 }
 
 export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
@@ -1150,80 +1150,80 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
   // RENDER
   // --------------------------------------------------------------------------
   return (
-    <div className="relative z-10 flex-1 flex flex-col justify-center items-center px-4 py-6 sm:py-12 pb-24 md:pb-14 font-outfit">
+    <div className="relative z-10 flex-1 flex flex-col justify-center items-center px-6 py-8 sm:py-12 pb-24 md:pb-14 font-outfit">
       <div className="w-full max-w-xl">
         {/* Top Bar */}
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex items-center justify-between mb-6">
           {stageMode === 'step1' ? (
             <button
               type="button"
               onClick={onBackToHome}
-              className="min-h-[40px] inline-flex items-center gap-2 text-xs font-medium text-white/60 hover:text-white transition-colors cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-2 text-[14px] font-medium text-[#8C9BB3] hover:text-[#EEF3FA] transition-colors cursor-pointer rounded-[10px] px-1"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-4 h-4" />
               <span>Back to Xeusar</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={onSignOut}
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-rose-500/15 border border-white/10 hover:border-rose-500/30 text-xs font-medium text-white/70 hover:text-rose-200 transition-colors cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] bg-[#162033] hover:border-red-500/40 border border-white/[0.08] text-[14px] font-medium text-[#8C9BB3] hover:text-red-200 transition-colors cursor-pointer"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
+              <LogOut className="w-4 h-4" />
+              <span>Sign out</span>
             </button>
           )}
 
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-white rounded-lg flex items-center justify-center">
-              <GraduationCap className="w-4 h-4 text-black" />
+            <div className="w-7 h-7 bg-[#EEF3FA] rounded-[8px] flex items-center justify-center">
+              <GraduationCap className="w-4 h-4 text-[#0A1019]" />
             </div>
-            <span className="text-sm font-bold tracking-tight uppercase text-white">
+            <span className="text-[15px] font-semibold tracking-tight text-[#EEF3FA]">
               Xeusar
             </span>
           </div>
         </div>
 
-        {/* Main Centered Charcoal Walkthrough Card */}
-        <div className="bg-[#0c0e14]/95 border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
+        {/* Main Centered Walkthrough Card */}
+        <div className="bg-[#101826] border border-white/[0.08] rounded-[14px] p-6 sm:p-8 shadow-2xl">
           {/* Progress Indicator Header */}
-          <div className="mb-6 pb-5 border-b border-white/10">
+          <div className="mb-6 pb-5 border-b border-white/[0.08]">
             <div className="flex items-center justify-between gap-3 mb-3">
-              <span className="text-[11px] font-mono font-semibold text-[#00f0ff] uppercase tracking-wider tabular-nums shrink-0">
-                Step {activeStep} of 4
+              <span className="text-[14px] font-medium text-[#38E1F2] shrink-0">
+                Step <span className="num">{activeStep}</span> of <span className="num">4</span>
               </span>
-              <span className="text-[11px] text-white/50 truncate">
+              <span className="text-[14px] text-[#8C9BB3] truncate">
                 {currentStepInfo.title}
               </span>
             </div>
 
-            {/* 4-Segment Cyan Progress Bar */}
-            <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+            {/* 4-Segment Progress Bar */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-2">
               {stepsMeta.map((step) => {
                 const isCompleted = step.num < activeStep;
                 const isCurrent = step.num === activeStep;
                 return (
                   <div key={step.num} className="space-y-1.5 min-w-0">
                     <div
-                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                      className={`h-1.5 rounded-full transition-colors ${
                         isCompleted
-                          ? 'bg-[#00f0ff]/80'
+                          ? 'bg-[#38E1F2]/75'
                           : isCurrent
-                          ? 'bg-[#00f0ff] shadow-[0_0_12px_rgba(0,240,255,0.45)]'
-                          : 'bg-white/10'
+                          ? 'bg-[#38E1F2]'
+                          : 'bg-white/[0.08]'
                       }`}
                     />
                     <div className="flex items-center gap-1 min-w-0">
                       <span
-                        className={`text-[10px] font-mono tabular-nums truncate ${
+                        className={`text-[13px] truncate ${
                           isCurrent
-                            ? 'text-white font-semibold'
+                            ? 'text-[#EEF3FA] font-semibold'
                             : isCompleted
-                            ? 'text-cyan-300/80'
-                            : 'text-white/35'
+                            ? 'text-[#8C9BB3]'
+                            : 'text-[#8C9BB3]/60'
                         }`}
                       >
-                        {step.num}. {step.shortLabel}
+                        <span className="num">{step.num}.</span> {step.shortLabel}
                       </span>
                     </div>
                   </div>
@@ -1236,18 +1236,18 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
           {externalBannerMessage && (
             <div
               role={externalBannerMessage.type === 'error' ? 'alert' : 'status'}
-              className={`mb-5 p-3.5 rounded-xl text-xs flex items-start gap-2.5 border ${
+              className={`mb-6 p-4 rounded-[10px] text-[14px] flex items-start gap-2.5 border ${
                 externalBannerMessage.type === 'error'
-                  ? 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+                  ? 'bg-red-500/10 border-red-500/30 text-red-200'
                   : externalBannerMessage.type === 'success'
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
-                  : 'bg-cyan-500/10 border-cyan-500/30 text-cyan-200'
+                  ? 'bg-[#162033] border-[#38E1F2]/30 text-[#EEF3FA]'
+                  : 'bg-[#162033] border-white/[0.12] text-[#EEF3FA]'
               }`}
             >
               {externalBannerMessage.type === 'error' ? (
-                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
               ) : (
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-[#38E1F2] shrink-0 mt-0.5" />
               )}
               <div className="flex-1 leading-relaxed">{externalBannerMessage.text}</div>
             </div>
@@ -1257,19 +1257,19 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
           {errorMsg && (
             <div
               role="alert"
-              className="mb-5 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs flex items-start gap-2.5"
+              className="mb-6 p-4 rounded-[10px] bg-red-500/10 border border-red-500/30 text-red-200 text-[14px] flex items-start gap-2.5"
             >
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
               <div className="flex-1 space-y-2">
                 <p className="leading-relaxed">{errorMsg}</p>
                 {!supabaseConfig.isConnected && onOpenBackendConfig && (
                   <button
                     type="button"
                     onClick={onOpenBackendConfig}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-[11px] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-[10px] bg-[#162033] hover:border-white/[0.16] border border-white/[0.08] text-[#EEF3FA] font-medium text-[14px] transition-colors cursor-pointer"
                   >
                     <span>Configure Connection</span>
-                    <ArrowRight className="w-3 h-3" />
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
@@ -1279,9 +1279,9 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
           {infoMsg && (
             <div
               role="status"
-              className="mb-5 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-xs flex items-start gap-2.5"
+              className="mb-6 p-4 rounded-[10px] bg-[#162033] border border-[#38E1F2]/30 text-[#EEF3FA] text-[14px] flex items-start gap-2.5"
             >
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#38E1F2] shrink-0 mt-0.5" />
               <span className="leading-relaxed">{infoMsg}</span>
             </div>
           )}
@@ -1292,29 +1292,29 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
           {activeStep === 1 && (
             <>
               {verificationPendingEmail ? (
-                <div className="space-y-5">
+                <div className="space-y-6">
                   <div className="text-center space-y-2">
-                    <div className="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center mx-auto text-[#00f0ff]">
+                    <div className="w-14 h-14 rounded-[14px] bg-[#162033] border border-white/[0.08] flex items-center justify-center mx-auto text-[#38E1F2]">
                       <Mail className="w-7 h-7" />
                     </div>
-                    <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                    <h1 className="text-[28px] font-semibold text-[#EEF3FA] tracking-[-0.03em]">
                       Verify your email address
                     </h1>
-                    <p className="text-xs text-white/65 leading-relaxed max-w-md mx-auto">
+                    <p className="text-[15px] text-[#8C9BB3] leading-relaxed max-w-md mx-auto">
                       We sent a confirmation link to{' '}
-                      <span className="text-[#00f0ff] font-mono font-semibold break-all">
+                      <span className="text-[#EEF3FA] font-semibold break-all">
                         {verificationPendingEmail}
                       </span>
-                      . Click the confirmation link in your email to verify your account and unlock Step 2.
+                      . Click the confirmation link in your email to verify your account and unlock Step <span className="num">2</span>.
                     </p>
                   </div>
 
                   {resendErrorMsg && (
                     <div
                       role="alert"
-                      className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs flex items-start gap-2"
+                      className="p-3.5 rounded-[10px] bg-red-500/10 border border-red-500/30 text-red-200 text-[14px] flex items-start gap-2"
                     >
-                      <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                      <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                       <span className="leading-relaxed">{resendErrorMsg}</span>
                     </div>
                   )}
@@ -1322,30 +1322,30 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                   {resendSuccessMsg && (
                     <div
                       role="status"
-                      className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-xs flex items-start gap-2"
+                      className="p-3.5 rounded-[10px] bg-[#162033] border border-[#38E1F2]/30 text-[#EEF3FA] text-[14px] flex items-start gap-2"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#38E1F2] shrink-0 mt-0.5" />
                       <span className="leading-relaxed">{resendSuccessMsg}</span>
                     </div>
                   )}
 
                   {/* Resend & Manual Status Check Actions */}
-                  <div className="space-y-2.5 pt-1">
+                  <div className="space-y-3 pt-1">
                     <button
                       type="button"
                       onClick={() => checkVerificationNow(false)}
                       disabled={isCheckingVerification}
-                      className="w-full py-2.5 px-5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-50 text-black font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,240,255,0.2)]"
+                      className="w-full min-h-[44px] py-2.5 px-5 rounded-[10px] bg-[#38E1F2] hover:bg-[#5ce8f7] disabled:opacity-50 text-[#04222A] font-semibold text-[14px] transition-colors cursor-pointer flex items-center justify-center gap-2"
                     >
                       {isCheckingVerification ? (
                         <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Checking Verification...</span>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Checking verification...</span>
                         </>
                       ) : (
                         <>
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>I&apos;ve Verified My Email — Continue</span>
+                          <CheckCircle2 className="w-4 h-4" />
+                          <span>I&apos;ve verified my email — continue</span>
                         </>
                       )}
                     </button>
@@ -1354,27 +1354,27 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                       type="button"
                       onClick={handleResendVerification}
                       disabled={isResending || resendCooldown > 0}
-                      className="w-full py-2.5 px-5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-50 border border-white/10 text-cyan-300 font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
+                      className="w-full min-h-[44px] py-2.5 px-5 rounded-[10px] bg-[#162033] hover:border-white/[0.16] disabled:opacity-50 border border-white/[0.08] text-[#EEF3FA] font-medium text-[14px] transition-colors cursor-pointer flex items-center justify-center gap-2"
                     >
                       {isResending ? (
                         <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Sending Confirmation Link...</span>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Sending confirmation link...</span>
                         </>
                       ) : resendCooldown > 0 ? (
                         <>
-                          <RefreshCw className="w-3.5 h-3.5" />
-                          <span>Resend Available in {resendCooldown}s</span>
+                          <RefreshCw className="w-4 h-4" />
+                          <span>Resend available in <span className="num">{resendCooldown}</span>s</span>
                         </>
                       ) : (
                         <>
-                          <RefreshCw className="w-3.5 h-3.5" />
-                          <span>Resend Confirmation Link</span>
+                          <RefreshCw className="w-4 h-4" />
+                          <span>Resend confirmation link</span>
                         </>
                       )}
                     </button>
 
-                    <div className="pt-2 flex items-center justify-between text-xs text-white/55">
+                    <div className="pt-2 flex items-center justify-between text-[14px] text-[#8C9BB3]">
                       <button
                         type="button"
                         onClick={() => {
@@ -1384,7 +1384,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                           setResendErrorMsg(null);
                           setResendSuccessMsg(null);
                         }}
-                        className="hover:text-white transition-colors cursor-pointer"
+                        className="hover:text-[#EEF3FA] transition-colors cursor-pointer"
                       >
                         Use a different email
                       </button>
@@ -1397,9 +1397,9 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                             onVerificationPendingChange?.(null);
                             onSwitchToLogin();
                           }}
-                          className="text-cyan-300 hover:text-cyan-200 font-medium cursor-pointer"
+                          className="text-[#EEF3FA] hover:text-[#38E1F2] font-medium cursor-pointer"
                         >
-                          Back to Log In
+                          Back to log in
                         </button>
                       )}
                     </div>
@@ -1408,10 +1408,10 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
               ) : (
                 <form onSubmit={handleStep1Submit} className="space-y-4" noValidate>
                   <div className="mb-2">
-                    <h1 className="text-2xl font-bold text-white tracking-tight">
+                    <h1 className="text-[28px] font-semibold text-[#EEF3FA] tracking-[-0.03em]">
                       Create your Xeusar account
                     </h1>
-                    <p className="text-xs text-white/60 mt-1 leading-relaxed">
+                    <p className="text-[15px] text-[#8C9BB3] mt-1.5 leading-relaxed">
                       Start with your email and a secure password. You&apos;ll verify your email before setting up your academic profile.
                     </p>
                   </div>
@@ -1420,12 +1420,12 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                   <div>
                     <label
                       htmlFor="onboarding-email"
-                      className="block text-xs font-semibold text-white/85 mb-1.5"
+                      className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5"
                     >
-                      Email Address <span className="text-[#00f0ff]">*</span>
+                      Email Address <span className="text-[#38E1F2]">*</span>
                     </label>
                     <div className="relative">
-                      <Mail className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Mail className="w-4 h-4 text-[#8C9BB3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="onboarding-email"
                         name="email"
@@ -1438,7 +1438,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                           if (errorMsg) setErrorMsg(null);
                         }}
                         placeholder="you@gmail.com"
-                        className="w-full pl-10 pr-3.5 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
+                        className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2]"
                       />
                     </div>
                   </div>
@@ -1448,18 +1448,18 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                     <div className="flex items-center justify-between mb-1.5">
                       <label
                         htmlFor="onboarding-password"
-                        className="block text-xs font-semibold text-white/85"
+                        className="block text-[14px] font-medium text-[#EEF3FA]"
                       >
-                        Password <span className="text-[#00f0ff]">*</span>
+                        Password <span className="text-[#38E1F2]">*</span>
                       </label>
                       {password && (
-                        <span className={`text-[11px] font-mono ${passwordStrength.textClass}`}>
+                        <span className={`text-[13px] ${passwordStrength.textClass}`}>
                           {passwordStrength.label}
                         </span>
                       )}
                     </div>
                     <div className="relative">
-                      <Lock className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Lock className="w-4 h-4 text-[#8C9BB3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="onboarding-password"
                         name="password"
@@ -1473,13 +1473,13 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                           if (errorMsg) setErrorMsg(null);
                         }}
                         placeholder="Minimum 8 characters"
-                        className="w-full pl-10 pr-10 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-xs font-mono focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
+                        className="w-full min-h-[44px] pl-10 pr-11 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2]"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-white/45 hover:text-white cursor-pointer"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#8C9BB3] hover:text-[#EEF3FA] cursor-pointer rounded-[8px]"
                       >
                         {showPassword ? (
                           <EyeOff className="w-4 h-4" />
@@ -1497,7 +1497,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                             className={`h-1 rounded-full transition-colors ${
                               passwordStrength.score >= level
                                 ? passwordStrength.barClass
-                                : 'bg-white/10'
+                                : 'bg-white/[0.08]'
                             }`}
                           />
                         ))}
@@ -1510,14 +1510,14 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                     <div className="flex items-center justify-between mb-1.5">
                       <label
                         htmlFor="onboarding-confirm-password"
-                        className="block text-xs font-semibold text-white/85"
+                        className="block text-[14px] font-medium text-[#EEF3FA]"
                       >
-                        Confirm Password <span className="text-[#00f0ff]">*</span>
+                        Confirm Password <span className="text-[#38E1F2]">*</span>
                       </label>
                       {confirmPassword && (
                         <span
-                          className={`text-[11px] font-mono ${
-                            password === confirmPassword ? 'text-emerald-400' : 'text-rose-400'
+                          className={`text-[13px] ${
+                            password === confirmPassword ? 'text-[#38E1F2]' : 'text-red-400'
                           }`}
                         >
                           {password === confirmPassword ? 'Passwords match' : 'Does not match'}
@@ -1525,7 +1525,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                       )}
                     </div>
                     <div className="relative">
-                      <Lock className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Lock className="w-4 h-4 text-[#8C9BB3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="onboarding-confirm-password"
                         name="confirmPassword"
@@ -1539,7 +1539,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                           if (errorMsg) setErrorMsg(null);
                         }}
                         placeholder="Re-enter your password"
-                        className="w-full pl-10 pr-10 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-xs font-mono focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
+                        className="w-full min-h-[44px] pl-10 pr-11 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2]"
                       />
                       <button
                         type="button"
@@ -1547,7 +1547,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                         aria-label={
                           showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
                         }
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-white/45 hover:text-white cursor-pointer"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#8C9BB3] hover:text-[#EEF3FA] cursor-pointer rounded-[8px]"
                       >
                         {showConfirmPassword ? (
                           <EyeOff className="w-4 h-4" />
@@ -1561,31 +1561,31 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmittingStep1}
-                    className="w-full mt-2 py-3 px-5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-50 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_24px_rgba(0,240,255,0.28)] flex items-center justify-center gap-2"
+                    className="w-full min-h-[44px] mt-2 py-2.5 px-5 rounded-[10px] bg-[#38E1F2] hover:bg-[#5ce8f7] disabled:opacity-50 text-[#04222A] font-semibold text-[14px] transition-colors cursor-pointer flex items-center justify-center gap-2"
                   >
                     {isSubmittingStep1 ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Creating Account...</span>
+                        <span>Creating account...</span>
                       </>
                     ) : (
                       <>
-                        <span>Create Account &amp; Verify Email</span>
+                        <span>Create account &amp; verify email</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}
                   </button>
 
                   {onSwitchToLogin && (
-                    <div className="pt-4 border-t border-white/10 text-center">
-                      <p className="text-xs text-white/60">
+                    <div className="pt-4 border-t border-white/[0.08] text-center">
+                      <p className="text-[14px] text-[#8C9BB3]">
                         Already have an account?{' '}
                         <button
                           type="button"
                           onClick={onSwitchToLogin}
-                          className="text-cyan-300 hover:text-cyan-200 font-semibold cursor-pointer underline underline-offset-4"
+                          className="text-[#EEF3FA] hover:text-[#38E1F2] font-semibold cursor-pointer underline underline-offset-4"
                         >
-                          Log In
+                          Log in
                         </button>
                       </p>
                     </div>
@@ -1599,28 +1599,28 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
               STEP 2: BASIC PROFILE SETUP
               ================================================================ */}
           {stageMode === 'authenticated' && activeStep === 2 && (
-            <div className="space-y-5">
+            <div className="space-y-6">
               <div>
-                <h1 className="text-2xl font-bold text-white tracking-tight">
+                <h1 className="text-[28px] font-semibold text-[#EEF3FA] tracking-[-0.03em]">
                   Set up your profile
                 </h1>
-                <p className="text-xs text-white/60 mt-1 leading-relaxed">
-                  Add a profile photo, choose your display name, and claim a unique <span className="text-cyan-300 font-mono">@handle</span> for peers to recognize your contributions.
+                <p className="text-[15px] text-[#8C9BB3] mt-1.5 leading-relaxed">
+                  Add a profile photo, choose your display name, and claim a unique <span className="text-[#EEF3FA] font-medium">@handle</span> for peers to recognize your contributions.
                 </p>
               </div>
 
               {/* Circular Avatar Upload + Presets */}
-              <div className="p-4 rounded-2xl bg-[#12151e] border border-white/10 flex flex-col sm:flex-row items-center gap-4">
+              <div className="p-4 rounded-[14px] bg-[#162033] border border-white/[0.08] flex flex-col sm:flex-row items-center gap-4">
                 <div className="relative shrink-0">
                   {avatarUrl ? (
                     <img
                       src={avatarUrl}
                       alt={displayName || 'Profile Avatar'}
                       referrerPolicy="no-referrer"
-                      className="w-24 h-24 rounded-full object-cover border-2 border-[#00f0ff]/70 bg-black shadow-lg"
+                      className="w-24 h-24 rounded-full object-cover border-2 border-[#38E1F2] bg-[#0A1019]"
                     />
                   ) : (
-                    <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-cyan-500/20 to-blue-500/15 border-2 border-white/20 flex items-center justify-center text-[#00f0ff] font-bold text-2xl">
+                    <div className="w-24 h-24 rounded-full bg-[#101826] border-2 border-white/[0.16] flex items-center justify-center text-[#38E1F2] font-semibold text-2xl">
                       {(displayName || user?.email || 'S').charAt(0).toUpperCase()}
                     </div>
                   )}
@@ -1629,12 +1629,12 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploadingAvatar}
                     title="Upload Profile Picture"
-                    className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#00f0ff] text-black flex items-center justify-center shadow-lg hover:scale-105 transition-transform cursor-pointer border-2 border-[#0c0e14]"
+                    className="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-[#38E1F2] text-[#04222A] flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer border-2 border-[#162033]"
                   >
                     {isUploadingAvatar ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
-                      <Camera className="w-3.5 h-3.5" />
+                      <Camera className="w-4 h-4" />
                     )}
                   </button>
                   <input
@@ -1652,25 +1652,25 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={isUploadingAvatar}
-                      className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="min-h-[36px] px-3 py-1.5 rounded-[10px] bg-[#101826] hover:border-white/[0.16] border border-white/[0.08] text-[14px] font-medium text-[#EEF3FA] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <Upload className="w-3.5 h-3.5 text-[#00f0ff]" />
-                      <span>{isUploadingAvatar ? 'Uploading...' : 'Upload Photo'}</span>
+                      <Upload className="w-4 h-4 text-[#38E1F2]" />
+                      <span>{isUploadingAvatar ? 'Uploading...' : 'Upload photo'}</span>
                     </button>
                     {avatarUrl && (
                       <button
                         type="button"
                         onClick={() => setAvatarUrl('')}
-                        className="px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-xs text-rose-300 transition-colors cursor-pointer"
+                        className="min-h-[36px] px-3 py-1.5 rounded-[10px] bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-[14px] text-red-200 transition-colors cursor-pointer"
                       >
-                        Use Default
+                        Use default
                       </button>
                     )}
                   </div>
-                  <p className="text-[11px] text-white/45">
-                    PNG, JPG, WEBP, or GIF up to 2 MB · Or pick a preset:
+                  <p className="text-[13px] text-[#8C9BB3]">
+                    PNG, JPG, WEBP, or GIF up to <span className="num">2 MB</span> · Or pick a preset:
                   </p>
-                  <div className="flex items-center justify-center sm:justify-start gap-1.5 flex-wrap">
+                  <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
                     {AVATAR_PRESETS.map((preset) => {
                       const isSelected = avatarUrl === preset.url;
                       return (
@@ -1679,10 +1679,10 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                           type="button"
                           onClick={() => setAvatarUrl(preset.url)}
                           title={preset.name}
-                          className={`w-8 h-8 rounded-full overflow-hidden border transition-all cursor-pointer ${
+                          className={`w-9 h-9 rounded-full overflow-hidden border transition-all cursor-pointer ${
                             isSelected
-                              ? 'border-[#00f0ff] ring-2 ring-[#00f0ff]/40 scale-105'
-                              : 'border-white/15 opacity-70 hover:opacity-100'
+                              ? 'border-[#38E1F2] ring-2 ring-[#38E1F2]/40 scale-105'
+                              : 'border-white/[0.12] opacity-75 hover:opacity-100'
                           }`}
                         >
                           <img
@@ -1702,12 +1702,12 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
               <div>
                 <label
                   htmlFor="onboarding-display-name"
-                  className="block text-xs font-semibold text-white/85 mb-1.5"
+                  className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5"
                 >
-                  Display Name <span className="text-[#00f0ff]">*</span>
+                  Display Name <span className="text-[#38E1F2]">*</span>
                 </label>
                 <div className="relative">
-                  <UserIcon className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <UserIcon className="w-4 h-4 text-[#8C9BB3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="onboarding-display-name"
                     type="text"
@@ -1719,7 +1719,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                       if (errorMsg) setErrorMsg(null);
                     }}
                     placeholder="e.g. Amina Tariq"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
+                    className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2]"
                   />
                 </div>
               </div>
@@ -1729,20 +1729,20 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <label
                     htmlFor="onboarding-handle"
-                    className="block text-xs font-semibold text-white/85 shrink-0"
+                    className="block text-[14px] font-medium text-[#EEF3FA] shrink-0"
                   >
-                    User Handle <span className="text-[#00f0ff]">*</span>
+                    User Handle <span className="text-[#38E1F2]">*</span>
                   </label>
                   {checkingHandle && (
-                    <span className="text-[11px] font-mono text-white/50 flex items-center gap-1">
-                      <Loader2 className="w-3 h-3 animate-spin" />
+                    <span className="text-[13px] text-[#8C9BB3] flex items-center gap-1">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       <span>Checking availability...</span>
                     </span>
                   )}
                   {!checkingHandle && handleHint && (
                     <span
-                      className={`text-[11px] font-mono truncate ${
-                        handleAvailable ? 'text-emerald-400' : 'text-rose-400'
+                      className={`text-[13px] truncate ${
+                        handleAvailable ? 'text-[#38E1F2]' : 'text-red-400'
                       }`}
                     >
                       {handleHint}
@@ -1750,7 +1750,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                   )}
                 </div>
                 <div className="relative">
-                  <AtSign className="w-4 h-4 text-[#00f0ff]/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <AtSign className="w-4 h-4 text-[#8C9BB3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="onboarding-handle"
                     type="text"
@@ -1762,11 +1762,11 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                       if (errorMsg) setErrorMsg(null);
                     }}
                     placeholder="amina_tariq"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-xs font-mono focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
+                    className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2]"
                   />
                 </div>
-                <p className="text-[11px] text-white/45 mt-1">
-                  3–30 characters · lowercase letters, numbers, and underscores (_) only.
+                <p className="text-[13px] text-[#8C9BB3] mt-1.5">
+                  <span className="num">3–30</span> characters · lowercase letters, numbers, and underscores (_) only.
                 </p>
               </div>
 
@@ -1775,13 +1775,13 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                 <div className="flex items-center justify-between mb-1.5">
                   <label
                     htmlFor="onboarding-bio"
-                    className="text-xs font-semibold text-white/85 flex items-center gap-1.5"
+                    className="text-[14px] font-medium text-[#EEF3FA] flex items-center gap-1.5"
                   >
-                    <FileText className="w-3.5 h-3.5 text-[#00f0ff]" />
+                    <FileText className="w-4 h-4 text-[#8C9BB3]" />
                     <span>Bio / Academic Intro</span>
-                    <span className="text-[11px] text-white/40 font-normal">(Optional)</span>
+                    <span className="text-[13px] text-[#8C9BB3] font-normal">(Optional)</span>
                   </label>
-                  <span className="text-[11px] font-mono text-white/40 tabular-nums">
+                  <span className="num text-[13px] text-[#8C9BB3]">
                     {bio.length}/240
                   </span>
                 </div>
@@ -1792,19 +1792,19 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="Share your academic interests, subjects you love, or study goals..."
-                  className="w-full px-3.5 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff] resize-none"
+                  className="w-full px-3.5 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2] resize-none"
                 />
               </div>
 
               {/* Step 2 Navigation Controls */}
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+              <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between gap-3">
                 <button
                   type="button"
                   disabled
                   title="Email verification is already complete"
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white/30 text-xs font-semibold inline-flex items-center gap-1.5 cursor-not-allowed"
+                  className="min-h-[44px] px-4 py-2.5 rounded-[10px] bg-[#162033]/60 border border-white/[0.08] text-[#8C9BB3]/50 text-[14px] font-medium inline-flex items-center gap-1.5 cursor-not-allowed"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <ArrowLeft className="w-4 h-4" />
                   <span>Previous</span>
                 </button>
 
@@ -1812,7 +1812,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                   type="button"
                   disabled={!isStep2Valid}
                   onClick={handleStep2Next}
-                  className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.28)] inline-flex items-center gap-2"
+                  className="min-h-[44px] px-6 py-2.5 rounded-[10px] bg-[#38E1F2] hover:bg-[#5ce8f7] disabled:opacity-40 disabled:cursor-not-allowed text-[#04222A] font-semibold text-[14px] transition-colors cursor-pointer inline-flex items-center gap-2"
                 >
                   <span>Next</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1825,17 +1825,17 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
               STEP 3: DEGREE LEVEL SELECTION
               ================================================================ */}
           {stageMode === 'authenticated' && activeStep === 3 && (
-            <div className="space-y-5">
+            <div className="space-y-6">
               <div>
-                <h1 className="text-2xl font-bold text-white tracking-tight">
+                <h1 className="text-[28px] font-semibold text-[#EEF3FA] tracking-[-0.03em]">
                   Select your degree level
                 </h1>
-                <p className="text-xs text-white/60 mt-1 leading-relaxed">
-                  Choose the academic tier that matches your current enrollment so we can tailor your StudyVault workspace.
+                <p className="text-[15px] text-[#8C9BB3] mt-1.5 leading-relaxed">
+                  Choose the academic tier that matches your current enrollment so we can tailor your workspace.
                 </p>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {DEGREE_TIER_OPTIONS.map((tier) => {
                   const Icon = tier.icon;
                   const isSelected = selectedTierKey === tier.key;
@@ -1844,17 +1844,17 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                       key={tier.key}
                       type="button"
                       onClick={() => handleSelectTier(tier.key)}
-                      className={`w-full p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3.5 ${
+                      className={`w-full p-4 rounded-[14px] border text-left transition-colors cursor-pointer flex items-center gap-3.5 ${
                         isSelected
-                          ? 'bg-[#00f0ff]/10 border-[#00f0ff] shadow-[0_0_24px_rgba(0,240,255,0.16)]'
-                          : 'bg-[#12151e] border-white/15 hover:border-white/30 hover:bg-[#161a26]'
+                          ? 'bg-[#162033] border-[#38E1F2]'
+                          : 'bg-[#162033] border-white/[0.08] hover:border-white/[0.16]'
                       }`}
                     >
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${
+                        className={`w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0 border transition-colors ${
                           isSelected
-                            ? 'bg-[#00f0ff] text-black border-[#00f0ff]'
-                            : 'bg-white/[0.04] text-cyan-300 border-white/10'
+                            ? 'bg-[#38E1F2] text-[#04222A] border-[#38E1F2]'
+                            : 'bg-[#101826] text-[#EEF3FA] border-white/[0.08]'
                         }`}
                       >
                         <Icon className="w-5 h-5" />
@@ -1862,20 +1862,20 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-bold text-white">
+                          <span className="text-[16px] font-semibold text-[#EEF3FA]">
                             {tier.title}
                           </span>
                           <div
                             className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                               isSelected
-                                ? 'bg-[#00f0ff] border-[#00f0ff] text-black'
+                                ? 'bg-[#38E1F2] border-[#38E1F2] text-[#04222A]'
                                 : 'border-white/25'
                             }`}
                           >
                             {isSelected && <Check className="w-3 h-3" />}
                           </div>
                         </div>
-                        <p className="text-xs text-white/55 mt-0.5 leading-snug">
+                        <p className="text-[14px] text-[#8C9BB3] mt-0.5 leading-snug">
                           {tier.subtitle}
                         </p>
                       </div>
@@ -1885,16 +1885,16 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
               </div>
 
               {/* Step 3 Navigation Controls */}
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+              <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => {
                     setErrorMsg(null);
                     setActiveStep(2);
                   }}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/15 text-white/85 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="min-h-[44px] px-4 py-2.5 rounded-[10px] bg-[#162033] hover:border-white/[0.16] border border-white/[0.08] text-[#EEF3FA] text-[14px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <ArrowLeft className="w-4 h-4" />
                   <span>Previous</span>
                 </button>
 
@@ -1902,7 +1902,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                   type="button"
                   disabled={!selectedTierKey}
                   onClick={handleStep3Next}
-                  className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.28)] inline-flex items-center gap-2"
+                  className="min-h-[44px] px-6 py-2.5 rounded-[10px] bg-[#38E1F2] hover:bg-[#5ce8f7] disabled:opacity-40 disabled:cursor-not-allowed text-[#04222A] font-semibold text-[14px] transition-colors cursor-pointer inline-flex items-center gap-2"
                 >
                   <span>Next</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1917,12 +1917,12 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
           {stageMode === 'authenticated' && activeStep === 4 && (
             <form onSubmit={handleCompleteOnboarding} className="space-y-5" noValidate>
               <div>
-                <h1 className="text-2xl font-bold text-white tracking-tight">
+                <h1 className="text-[28px] font-semibold text-[#EEF3FA] tracking-[-0.03em]">
                   {isSchoolOrCollegeTier
                     ? 'School & track details'
                     : 'University & program details'}
                 </h1>
-                <p className="text-xs text-white/60 mt-1 leading-relaxed">
+                <p className="text-[15px] text-[#8C9BB3] mt-1.5 leading-relaxed">
                   {isSchoolOrCollegeTier
                     ? `Complete your ${
                         selectedTierKey === 'high_school' ? 'High School' : 'College'
@@ -1940,15 +1940,15 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                   <div>
                     <label
                       htmlFor="onboarding-school-name"
-                      className="block text-xs font-semibold text-white/85 mb-1.5"
+                      className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5"
                     >
                       {selectedTierKey === 'high_school'
                         ? 'School / High School Name'
                         : 'College / Institution Name'}{' '}
-                      <span className="text-[#00f0ff]">*</span>
+                      <span className="text-[#38E1F2]">*</span>
                     </label>
                     <div className="relative">
-                      <Building2 className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Building2 className="w-4 h-4 text-[#8C9BB3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="onboarding-school-name"
                         type="text"
@@ -1963,7 +1963,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                             ? 'e.g. Beaconhouse School System, Roots International'
                             : 'e.g. Punjab Group of Colleges, Government College Lahore'
                         }
-                        className="w-full pl-10 pr-3.5 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
+                        className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2]"
                       />
                     </div>
                   </div>
@@ -1973,9 +1973,9 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <label
                         htmlFor="onboarding-track-select"
-                        className="block text-xs font-semibold text-white/85"
+                        className="block text-[14px] font-medium text-[#EEF3FA]"
                       >
-                        Track / Stream <span className="text-[#00f0ff]">*</span>
+                        Track / Stream <span className="text-[#38E1F2]">*</span>
                       </label>
                       {isCustomTrackMode && (
                         <button
@@ -1984,7 +1984,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                             setIsCustomTrackMode(false);
                             setMajorOrProgram('');
                           }}
-                          className="text-[11px] text-cyan-300 hover:text-cyan-200 cursor-pointer"
+                          className="text-[14px] text-[#8C9BB3] hover:text-[#EEF3FA] cursor-pointer"
                         >
                           Choose from list
                         </button>
@@ -2009,15 +2009,15 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                           }
                           if (errorMsg) setErrorMsg(null);
                         }}
-                        className="w-full px-3.5 py-2.5 bg-[#12151e] border border-white/15 rounded-xl text-white text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff] cursor-pointer"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] text-[14px] focus:outline-none focus:border-[#38E1F2] cursor-pointer"
                       >
-                        <option value="">Select your academic track or stream...</option>
+                        <option value="" className="bg-[#101826] text-[#EEF3FA]">Select your academic track or stream...</option>
                         {SCHOOL_COLLEGE_TRACKS.map((track) => (
-                          <option key={track} value={track}>
+                          <option key={track} value={track} className="bg-[#101826] text-[#EEF3FA]">
                             {track}
                           </option>
                         ))}
-                        <option value="__custom__">Custom / Other Stream...</option>
+                        <option value="__custom__" className="bg-[#101826] text-[#EEF3FA]">Custom / Other Stream...</option>
                       </select>
                     ) : (
                       <input
@@ -2029,7 +2029,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                           if (errorMsg) setErrorMsg(null);
                         }}
                         placeholder="Enter your custom track or stream (e.g. IB Diploma, General Arts)"
-                        className="w-full px-3.5 py-2.5 bg-white/[0.04] border border-[#00f0ff]/60 rounded-xl text-white placeholder-white/30 text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#162033] border border-[#38E1F2]/60 rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2]"
                       />
                     )}
                   </div>
@@ -2038,9 +2038,9 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                   <div>
                     <label
                       htmlFor="onboarding-grade-select"
-                      className="block text-xs font-semibold text-white/85 mb-1.5"
+                      className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5"
                     >
-                      Current Grade / Year <span className="text-[#00f0ff]">*</span>
+                      Current Grade / Year <span className="text-[#38E1F2]">*</span>
                     </label>
                     <select
                       id="onboarding-grade-select"
@@ -2049,11 +2049,11 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                         setAcademicTerm(e.target.value);
                         if (errorMsg) setErrorMsg(null);
                       }}
-                      className="w-full px-3.5 py-2.5 bg-[#12151e] border border-white/15 rounded-xl text-white text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff] cursor-pointer"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] text-[14px] focus:outline-none focus:border-[#38E1F2] cursor-pointer"
                     >
-                      <option value="">Select current grade or year...</option>
+                      <option value="" className="bg-[#101826] text-[#EEF3FA]">Select current grade or year...</option>
                       {termOptions.map((grade) => (
-                        <option key={grade} value={grade}>
+                        <option key={grade} value={grade} className="bg-[#101826] text-[#EEF3FA]">
                           {grade}
                         </option>
                       ))}
@@ -2064,8 +2064,8 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                 <div className="space-y-4">
                   {/* University / Institution (Searchable HEC Dropdown + Custom Fallback) */}
                   <div>
-                    <label className="block text-xs font-semibold text-white/85 mb-1.5">
-                      University / Institution <span className="text-[#00f0ff]">*</span>
+                    <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
+                      University / Institution <span className="text-[#38E1F2]">*</span>
                     </label>
                     <HecUniversitySelect
                       value={institution}
@@ -2082,8 +2082,8 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                   {/* Specific Degree Program / Major (Searchable Dropdown + Custom Option) */}
                   <div className="space-y-2" ref={programDropdownRef}>
                     <div className="flex items-center justify-between gap-2">
-                      <label className="block text-xs font-semibold text-white/85">
-                        Degree Program / Major <span className="text-[#00f0ff]">*</span>
+                      <label className="block text-[14px] font-medium text-[#EEF3FA]">
+                        Degree Program / Major <span className="text-[#38E1F2]">*</span>
                       </label>
                       {isCustomProgramMode && (
                         <button
@@ -2092,7 +2092,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                             setIsCustomProgramMode(false);
                             setMajorOrProgram('');
                           }}
-                          className="text-[11px] text-cyan-300 hover:text-cyan-200 cursor-pointer"
+                          className="text-[14px] text-[#8C9BB3] hover:text-[#EEF3FA] cursor-pointer"
                         >
                           Choose from catalog
                         </button>
@@ -2104,37 +2104,37 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                         <button
                           type="button"
                           onClick={() => setIsProgramDropdownOpen((prev) => !prev)}
-                          className="w-full px-3.5 py-2.5 bg-white/[0.04] hover:bg-white/[0.07] border border-white/15 focus:border-[#00f0ff] rounded-xl text-left text-xs transition-all flex items-center justify-between gap-2 cursor-pointer"
+                          className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#162033] hover:border-white/[0.16] border border-white/[0.08] focus:border-[#38E1F2] rounded-[10px] text-left text-[14px] transition-colors flex items-center justify-between gap-2 cursor-pointer"
                         >
                           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                            <GraduationCap className="w-4 h-4 text-[#00f0ff] shrink-0" />
+                            <GraduationCap className="w-4 h-4 text-[#38E1F2] shrink-0" />
                             <span
                               className={`truncate ${
-                                majorOrProgram ? 'text-white font-medium' : 'text-white/40'
+                                majorOrProgram ? 'text-[#EEF3FA] font-medium' : 'text-[#8C9BB3]/70'
                               }`}
                             >
                               {majorOrProgram || 'Select degree program or major...'}
                             </span>
                           </div>
                           <ChevronDown
-                            className={`w-4 h-4 text-white/40 shrink-0 transition-transform ${
-                              isProgramDropdownOpen ? 'rotate-180 text-[#00f0ff]' : ''
+                            className={`w-4 h-4 text-[#8C9BB3] shrink-0 transition-transform ${
+                              isProgramDropdownOpen ? 'rotate-180 text-[#38E1F2]' : ''
                             }`}
                           />
                         </button>
 
                         {isProgramDropdownOpen && (
-                          <div className="absolute z-40 mt-2 w-full bg-[#12151e] border border-white/15 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.95)] overflow-hidden">
-                            <div className="p-2.5 border-b border-white/10">
+                          <div className="absolute z-40 mt-2 w-full bg-[#101826] border border-white/[0.12] rounded-[14px] shadow-2xl overflow-hidden">
+                            <div className="p-2.5 border-b border-white/[0.08]">
                               <div className="relative">
-                                <Search className="w-3.5 h-3.5 text-white/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <Search className="w-4 h-4 text-[#8C9BB3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                                 <input
                                   type="text"
                                   autoFocus
                                   value={programSearchQuery}
                                   onChange={(e) => setProgramSearchQuery(e.target.value)}
                                   placeholder="Search degree programs (e.g. BS Artificial Intelligence)..."
-                                  className="w-full pl-8 pr-3 py-2 bg-white/[0.05] border border-white/10 rounded-xl text-white placeholder-white/35 text-xs focus:outline-none focus:border-[#00f0ff]"
+                                  className="w-full min-h-[40px] pl-9 pr-3 py-2 bg-[#162033] border border-white/[0.08] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2]"
                                 />
                               </div>
                             </div>
@@ -2152,28 +2152,28 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                                       setProgramSearchQuery('');
                                       if (errorMsg) setErrorMsg(null);
                                     }}
-                                    className={`w-full px-3 py-2 rounded-xl text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                                    className={`w-full min-h-[36px] px-3 py-2 rounded-[8px] text-left text-[14px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                       selected
-                                        ? 'bg-[#00f0ff]/15 text-cyan-200 font-semibold'
-                                        : 'text-white/80 hover:bg-white/[0.06] hover:text-white'
+                                        ? 'bg-[#162033] text-[#EEF3FA] font-semibold border border-[#38E1F2]/40'
+                                        : 'text-[#8C9BB3] hover:bg-[#162033] hover:text-[#EEF3FA]'
                                     }`}
                                   >
                                     <span className="truncate">{progName}</span>
                                     {selected && (
-                                      <Check className="w-3.5 h-3.5 text-[#00f0ff] shrink-0" />
+                                      <Check className="w-4 h-4 text-[#38E1F2] shrink-0" />
                                     )}
                                   </button>
                                 );
                               })}
 
                               {filteredProgramOptions.length === 0 && (
-                                <p className="px-3 py-3 text-xs text-white/45 text-center">
+                                <p className="px-3 py-3 text-[14px] text-[#8C9BB3] text-center">
                                   No matching degree program found.
                                 </p>
                               )}
                             </div>
 
-                            <div className="p-2 border-t border-white/10 bg-black/30">
+                            <div className="p-2 border-t border-white/[0.08] bg-[#0A1019]/50">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -2182,9 +2182,9 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                                   setMajorOrProgram(programSearchQuery.trim());
                                   setProgramSearchQuery('');
                                 }}
-                                className="w-full px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs font-semibold text-cyan-300 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                                className="w-full min-h-[36px] px-3 py-2 rounded-[10px] bg-[#162033] hover:border-white/[0.16] border border-white/[0.08] text-[14px] font-medium text-[#EEF3FA] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                               >
-                                <Plus className="w-3.5 h-3.5" />
+                                <Plus className="w-4 h-4 text-[#38E1F2]" />
                                 <span>
                                   Custom / Other Degree Program
                                   {programSearchQuery.trim()
@@ -2206,7 +2206,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                           if (errorMsg) setErrorMsg(null);
                         }}
                         placeholder="Enter your degree program or major (e.g. BS Robotics & AI)"
-                        className="w-full px-3.5 py-2.5 bg-white/[0.04] border border-[#00f0ff]/60 rounded-xl text-white placeholder-white/30 text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#162033] border border-[#38E1F2]/60 rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2]"
                       />
                     )}
                   </div>
@@ -2215,12 +2215,12 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                   <div>
                     <label
                       htmlFor="onboarding-semester-select"
-                      className="block text-xs font-semibold text-white/85 mb-1.5"
+                      className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5"
                     >
                       {selectedTierKey === 'phd'
                         ? 'Current Academic Year / Semester'
                         : 'Current Semester'}{' '}
-                      <span className="text-[#00f0ff]">*</span>
+                      <span className="text-[#38E1F2]">*</span>
                     </label>
                     <select
                       id="onboarding-semester-select"
@@ -2229,15 +2229,15 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                         setAcademicTerm(e.target.value);
                         if (errorMsg) setErrorMsg(null);
                       }}
-                      className="w-full px-3.5 py-2.5 bg-[#12151e] border border-white/15 rounded-xl text-white text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff] cursor-pointer"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] text-[14px] focus:outline-none focus:border-[#38E1F2] cursor-pointer"
                     >
-                      <option value="">
+                      <option value="" className="bg-[#101826] text-[#EEF3FA]">
                         {selectedTierKey === 'phd'
                           ? 'Select current year or semester...'
                           : 'Select your current semester...'}
                       </option>
                       {termOptions.map((term) => (
-                        <option key={term} value={term}>
+                        <option key={term} value={term} className="bg-[#101826] text-[#EEF3FA]">
                           {term}
                         </option>
                       ))}
@@ -2247,7 +2247,7 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
               )}
 
               {/* Step 4 Navigation & Final Completion Controls */}
-              <div className="pt-4 border-t border-white/10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+              <div className="pt-4 border-t border-white/[0.08] flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
                 <button
                   type="button"
                   disabled={isSavingFinal}
@@ -2255,26 +2255,26 @@ export const OnboardingWalkthrough: React.FC<OnboardingWalkthroughProps> = ({
                     setErrorMsg(null);
                     setActiveStep(3);
                   }}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/10 disabled:opacity-40 border border-white/15 text-white/85 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="min-h-[44px] px-4 py-2.5 rounded-[10px] bg-[#162033] hover:border-white/[0.16] disabled:opacity-40 border border-white/[0.08] text-[#EEF3FA] text-[14px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <ArrowLeft className="w-4 h-4" />
                   <span>Previous</span>
                 </button>
 
                 <button
                   type="submit"
                   disabled={!isStep4Valid || isSavingFinal}
-                  className="flex-1 sm:flex-initial min-h-[44px] justify-center px-5 sm:px-6 py-2.5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_24px_rgba(0,240,255,0.3)] inline-flex items-center gap-2"
+                  className="flex-1 sm:flex-initial min-h-[44px] justify-center px-6 py-2.5 rounded-[10px] bg-[#38E1F2] hover:bg-[#5ce8f7] disabled:opacity-40 disabled:cursor-not-allowed text-[#04222A] font-semibold text-[14px] transition-colors cursor-pointer inline-flex items-center gap-2"
                 >
                   {isSavingFinal ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Completing Setup...</span>
+                      <span>Completing setup...</span>
                     </>
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4" />
-                      <span>Complete Setup &amp; Confirm</span>
+                      <span>Complete setup &amp; confirm</span>
                     </>
                   )}
                 </button>

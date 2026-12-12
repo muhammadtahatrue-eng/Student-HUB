@@ -1,31 +1,23 @@
 import React, { useMemo } from 'react';
 import {
-  Sparkles,
   Play,
   FileText,
-  BarChart3,
-  MessageSquare,
-  Upload,
   ArrowRight,
-  PlusCircle,
-  Database,
+  Plus,
   ThumbsUp,
-  Download,
   Eye,
-  GraduationCap,
+  Edit3,
   Users,
-  CheckCircle2,
-  Compass
+  GraduationCap
 } from 'lucide-react';
 import { StudyNote, StudentUser } from '../types/index.ts';
 import { getAllPrograms, getAllProgramDiscussions } from '../lib/programStore.ts';
-import { MATERIAL_TYPE_LABELS } from '../data/seedData.ts';
-import { getNoteCourseCategory, getNoteCourseDisplay } from '../lib/resourceService.ts';
-import { getResourcePath, getSubjectPath } from '../lib/seoRoutes.ts';
 import { GlobalPlatformMetrics } from '../lib/supabaseClient.ts';
 import { RaysOrigin } from './LightRays.tsx';
-
 import { InfoCenterSectionId } from '../data/legalAndInfoData.ts';
+import { PlatformActivity } from './PlatformActivity.tsx';
+import { NoteCard } from './NoteCard.tsx';
+import { useScreenLayout } from '../lib/useScreenLayout.ts';
 
 interface LandingHeroProps {
   notes?: StudyNote[];
@@ -66,6 +58,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   onOpenExplorePrograms,
   onOpenInfoCenter,
 }) => {
+  const { isMobile, isDesktop } = useScreenLayout();
+
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     cb?: () => void
@@ -74,7 +68,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     e.preventDefault();
     cb?.();
   };
+
   const showAdminSections = Boolean(onOpenExplorePrograms || onOpenProgram);
+  const canUpvote = Boolean(user && !user.isGuest && user.emailConfirmed);
+
   // Real-time global platform metrics synced from Supabase across all devices
   const liveStats = useMemo(() => {
     const sharedNotes = notes.filter(n => !n.isUnsynced && !n.id.startsWith('seed-'));
@@ -93,17 +90,12 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       ? globalMetrics.totalDownloadsCount
       : sharedNotes.reduce((acc, n) => acc + (n.downloadsCount || 0), 0);
 
-    const activeProgramsCount = showAdminSections
-      ? getAllPrograms().filter(p => (p.activeStudents || 0) > 0).length
-      : 0;
-
     return {
       registeredUsers: totalRegisteredUsers.toLocaleString(),
       uploadedMaterials: totalUploadedMaterials.toLocaleString(),
-      totalDownloads: totalDownloads.toLocaleString(),
-      academicPrograms: activeProgramsCount.toLocaleString()
+      totalDownloads: totalDownloads.toLocaleString()
     };
-  }, [notes, user, globalMetrics, showAdminSections]);
+  }, [notes, user, globalMetrics]);
 
   // Featured top trending study notes sorted by popularity
   const trendingNotes = useMemo(() => {
@@ -112,550 +104,397 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       .slice(0, 3);
   }, [notes]);
 
-  // Spotlight active academic programs (only those with at least 1 student)
   const spotlightPrograms = useMemo(() => {
+    if (!showAdminSections) return [];
     return getAllPrograms()
       .filter(p => (p.activeStudents || 0) >= 1)
       .slice(0, 4);
-  }, [notes, user]);
+  }, [showAdminSections, notes, user]);
 
-  // Real discussions from student store
   const sampleDiscussions = useMemo(() => {
+    if (!showAdminSections) return [];
     return getAllProgramDiscussions().slice(0, 3);
-  }, [notes, user]);
+  }, [showAdminSections, notes, user]);
 
   return (
-    <div className="relative z-10 font-outfit text-white">
-      {/* 1. HERO SHOWCASE SECTION */}
-      <section className="relative min-h-[calc(100dvh-8.5rem)] sm:min-h-[85vh] flex flex-col items-center justify-center text-center px-4 overflow-hidden pt-6 sm:pt-12 pb-10 sm:pb-16">
-        {/* Radial dark contrast scrim so hero typography and controls stay crisp under any light ray color */}
+    <div className="relative z-10 font-outfit text-[#EEF3FA]">
+      {/* 1. LEFT-ALIGNED HERO WITH SOLID PDF PREVIEW STACK OVER FLARE */}
+      <section className="relative overflow-hidden">
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(5,7,10,0.62)_0%,rgba(5,7,10,0.32)_52%,transparent_82%)]"
-          aria-hidden="true"
-        />
-        <div className="relative z-10 max-w-5xl mx-auto w-full">
-          {/* Headline */}
-          <h1 className="text-[clamp(2.25rem,10.5vw,3.5rem)] sm:text-7xl md:text-8xl lg:text-9xl font-black uppercase tracking-tighter leading-[0.98] mb-3.5 sm:mb-6 text-white drop-shadow-[0_4px_28px_rgba(0,0,0,0.95)] [text-wrap:balance] break-words">
-            Connect. Learn. Share.
-          </h1>
+          className={`max-w-[1160px] mx-auto px-4 sm:px-6 grid items-center ${
+            isMobile
+              ? 'grid-cols-1 gap-8 py-10'
+              : isDesktop
+              ? 'grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 py-20 lg:py-24'
+              : 'grid-cols-[1.05fr_0.95fr] gap-8 py-14'
+          }`}
+        >
+          <div className="min-w-0">
+            <h1 className="text-[clamp(38px,6.4vw,88px)] font-bold leading-[0.98] tracking-[-0.04em] text-[#EEF3FA]">
+              Connect. Learn. Share.
+            </h1>
 
-          {/* Subtitle */}
-          <p className="text-sm sm:text-base md:text-xl text-white/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] mb-7 sm:mb-10 max-w-2xl mx-auto leading-relaxed [text-wrap:balance] px-1 sm:px-2 font-normal">
-            The ultimate interactive platform for students to exchange materials, engage in high-level discussions, and build a global knowledge network.
-          </p>
+            <p className="mt-6 mb-9 max-w-[46ch] text-[18px] md:text-[19px] leading-[1.6] text-[#8C9BB3]">
+              Peer-shared notes, past papers and free PDF tools, built for university students.
+            </p>
 
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-xs sm:max-w-none mx-auto w-full">
-            <a
-              href="/library"
-              onClick={e => handleLinkClick(e, onBrowseMaterials)}
-              className="w-full sm:w-auto min-h-[46px] px-7 sm:px-10 py-3 sm:py-4 bg-white text-black font-black uppercase text-xs sm:text-sm tracking-widest rounded-full hover:bg-white/90 hover:shadow-[0_0_35px_rgba(255,255,255,0.45)] transition-all cursor-pointer text-center active:scale-95 shadow-xl flex items-center justify-center"
-            >
-              Explore Materials
-            </a>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="/library"
+                onClick={e => handleLinkClick(e, onBrowseMaterials)}
+                className="inline-flex items-center justify-center h-11 px-5 rounded-[10px] bg-[#38E1F2] hover:brightness-105 text-[#04222A] text-[15px] font-semibold transition-all cursor-pointer whitespace-nowrap"
+              >
+                Explore materials
+              </a>
+              <button
+                type="button"
+                onClick={onWatchDemo}
+                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-[10px] border border-white/[0.16] bg-[#101826]/85 hover:bg-[#162033] text-[#EEF3FA] text-[15px] font-medium transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Play className="w-4 h-4" />
+                <span>Watch demo</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Stacked Solid PDF Preview Cards */}
+          <div
+            aria-hidden="true"
+            className={`relative select-none ${
+              isMobile ? 'h-[300px] sm:h-[340px]' : isDesktop ? 'h-[420px]' : 'h-[350px]'
+            }`}
+          >
+            {/* Back Card */}
+            <div className="absolute inset-[0_14%_22%_0] rounded-[14px] border border-white/[0.16] bg-[#101826] opacity-70 overflow-hidden shadow-[0_30px_60px_-30px_#000]">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.08] text-[14px] text-[#8C9BB3]">
+                <span className="truncate">Hec CS guide.pdf</span>
+                <span className="num shrink-0">1 / 28</span>
+              </div>
+            </div>
+
+            {/* Front Card */}
+            <div className="absolute inset-[16%_0_0_14%] rounded-[14px] border border-white/[0.16] bg-[#101826] overflow-hidden shadow-[0_30px_60px_-30px_#000] flex flex-col">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.08] text-[14px] text-[#8C9BB3]">
+                <span className="truncate">Practice Sheet Parabola.pdf</span>
+                <span className="num shrink-0">1 / 5</span>
+              </div>
+              <div className="flex-1 m-4 rounded-[8px] bg-[#F4F6FA] text-[#0A1019] p-5 overflow-hidden">
+                <b className="block text-[18px] tracking-[-0.02em] font-semibold">
+                  Parabola practice sheet
+                </b>
+                <div className="h-[6px] w-[80%] mt-2.5 rounded-[3px] bg-[#CBD3E1]" />
+                <div className="h-[6px] w-[62%] mt-2 rounded-[3px] bg-[#CBD3E1]" />
+                <svg viewBox="0 0 200 90" width="100%" className="mt-3.5 max-h-[120px]">
+                  <path d="M10 80H190M100 6V84" stroke="#94A0B8" fill="none" />
+                  <path d="M45 8Q100 152 155 8" stroke="#0A9DB0" strokeWidth="3" fill="none" />
+                  <circle cx="100" cy="80" r="3.5" fill="#0A1019" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. FEATURED STUDY LIBRARY PREVIEW */}
+      <section
+        id="materials-featured"
+        className="py-12 md:py-[72px] border-t border-white/[0.08]"
+      >
+        <div className="max-w-[1160px] mx-auto px-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <h2 className="text-[clamp(28px,3.4vw,40px)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#EEF3FA]">
+                Study Library
+              </h2>
+              <p className="mt-2 text-[15px] text-[#8C9BB3] max-w-[56ch]">
+                Browse, preview and download notes and past papers shared by other students.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 flex-wrap">
+              <a
+                href="/library"
+                onClick={e => handleLinkClick(e, onBrowseMaterials)}
+                className="h-11 px-4 rounded-[10px] border border-white/[0.16] bg-[#101826] hover:bg-[#162033] text-[#EEF3FA] text-[15px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <span>Browse all</span>
+                <span className="num text-[#8C9BB3]">({notes.length})</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+              <button
+                type="button"
+                onClick={onUploadNotes}
+                className="h-11 px-5 rounded-[10px] bg-[#38E1F2] hover:brightness-105 text-[#04222A] text-[15px] font-semibold inline-flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Upload notes</span>
+              </button>
+            </div>
+          </div>
+
+          {trendingNotes.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {trendingNotes.map((note) => (
+                <NoteCard
+                  key={note.id}
+                  note={note}
+                  onPreview={n => onPreviewNote?.(n)}
+                  onDownload={n => onDownloadNote?.(n)}
+                  onUpvote={id => onUpvoteNote?.(id)}
+                  onOpenResource={onOpenResource}
+                  onNavigatePath={onNavigatePath}
+                  canUpvote={canUpvote}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="py-12 px-6 rounded-[14px] border border-dashed border-white/[0.16] bg-[#101826] text-center">
+              <FileText className="w-7 h-7 text-[#8C9BB3] mx-auto mb-3" />
+              <p className="text-[16px] font-medium text-[#EEF3FA]">
+                No study notes uploaded yet
+              </p>
+              <p className="text-[15px] text-[#8C9BB3] mt-1 mb-5">
+                Upload the first PDF lecture note, exam paper or cheat sheet to populate the library.
+              </p>
+              <button
+                type="button"
+                onClick={onUploadNotes}
+                className="h-11 px-5 rounded-[10px] bg-[#38E1F2] hover:brightness-105 text-[#04222A] text-[15px] font-semibold transition-all cursor-pointer"
+              >
+                Upload notes
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 3. FREE TOOLS SECTION */}
+      <section
+        id="tools"
+        className="py-12 md:py-[72px] border-t border-white/[0.08]"
+      >
+        <div className="max-w-[1160px] mx-auto px-6">
+          <div className="mb-8">
+            <h2 className="text-[clamp(28px,3.4vw,40px)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#EEF3FA]">
+              Free tools, no account needed
+            </h2>
+            <p className="mt-2 text-[15px] text-[#8C9BB3] max-w-[56ch]">
+              Everything runs in your browser, so your files stay on your device.
+            </p>
+          </div>
+
+          <div
+            className={`grid ${
+              isMobile ? 'grid-cols-1 gap-7' : isDesktop ? 'grid-cols-3 gap-12' : 'grid-cols-3 gap-8'
+            }`}
+          >
             <button
-              onClick={onWatchDemo}
-              className="w-full sm:w-auto min-h-[46px] px-7 sm:px-10 py-3 sm:py-4 bg-black/65 border border-white/30 text-white font-black uppercase text-xs sm:text-sm tracking-widest rounded-full hover:bg-white/15 transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95 backdrop-blur-md shadow-xl"
+              type="button"
+              onClick={onBrowseMaterials}
+              className="text-left group cursor-pointer rounded-[14px] p-1 -m-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2]"
             >
-              <Play className="w-3.5 h-3.5 fill-white" />
-              <span>Watch Demo</span>
+              <div className="grid place-items-center w-11 h-11 mb-4 rounded-[12px] bg-[#162033] text-[#38E1F2]">
+                <Eye className="w-[18px] h-[18px]" />
+              </div>
+              <h3 className="text-[20px] font-semibold tracking-[-0.02em] text-[#EEF3FA] group-hover:text-[#38E1F2] transition-colors">
+                PDF viewer
+              </h3>
+              <p className="mt-1.5 text-[15px] text-[#8C9BB3] leading-[1.6]">
+                Read any material full screen, with sharp rendering on phones and large monitors.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => (onNavigatePath ? onNavigatePath('/apps/pdf-editor') : onBrowseMaterials())}
+              className="text-left group cursor-pointer rounded-[14px] p-1 -m-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2]"
+            >
+              <div className="grid place-items-center w-11 h-11 mb-4 rounded-[12px] bg-[#162033] text-[#38E1F2]">
+                <Edit3 className="w-[18px] h-[18px]" />
+              </div>
+              <h3 className="text-[20px] font-semibold tracking-[-0.02em] text-[#EEF3FA] group-hover:text-[#38E1F2] transition-colors">
+                PDF editor
+              </h3>
+              <p className="mt-1.5 text-[15px] text-[#8C9BB3] leading-[1.6]">
+                Edit text, merge files, rotate pages and sign documents without uploading anything.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={onUploadNotes}
+              className="text-left group cursor-pointer rounded-[14px] p-1 -m-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2]"
+            >
+              <div className="grid place-items-center w-11 h-11 mb-4 rounded-[12px] bg-[#162033] text-[#38E1F2]">
+                <Users className="w-[18px] h-[18px]" />
+              </div>
+              <h3 className="text-[20px] font-semibold tracking-[-0.02em] text-[#EEF3FA] group-hover:text-[#38E1F2] transition-colors">
+                Peer sharing
+              </h3>
+              <p className="mt-1.5 text-[15px] text-[#8C9BB3] leading-[1.6]">
+                Upload your own notes, like useful materials and help the next batch of students.
+              </p>
             </button>
           </div>
         </div>
       </section>
 
-      {/* 2. DYNAMIC LIVE STUDY MATERIALS MODULE */}
-      <section id="materials-featured" className="py-8 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/10">
-        <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-10 bg-white/[0.02] relative overflow-hidden backdrop-blur-md">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs uppercase tracking-widest text-cyan-400 font-jetbrains mb-1">
-                <FileText className="w-3.5 h-3.5 shrink-0" />
-                <span>Study Repository</span>
+      {/* 4. PLATFORM ACTIVITY (HOME PAGE "/" ONLY) */}
+      <PlatformActivity
+        registeredUsers={liveStats.registeredUsers}
+        uploadedMaterials={liveStats.uploadedMaterials}
+        totalDownloads={liveStats.totalDownloads}
+      />
+
+      {/* 5. ADMIN SPOTLIGHT SECTIONS (Admin Only) */}
+      {showAdminSections && spotlightPrograms.length > 0 && (
+        <section className="py-12 md:py-[72px] border-t border-white/[0.08]">
+          <div className="max-w-[1160px] mx-auto px-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+              <div>
+                <h2 className="text-[clamp(28px,3.4vw,40px)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#EEF3FA]">
+                  Active academic programs
+                </h2>
+                <p className="mt-2 text-[15px] text-[#8C9BB3]">
+                  Degree curricula with active student cohorts.
+                </p>
               </div>
-              <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-white mt-1 neon-text">
-                Featured & Trending Study Notes
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-              <a
-                href="/library"
-                onClick={e => handleLinkClick(e, onBrowseMaterials)}
-                className="flex-1 sm:flex-initial justify-center min-h-[42px] px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-jetbrains uppercase tracking-wider rounded-full transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap"
-              >
-                <span>Browse All ({notes.length})</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
-              <button
-                onClick={onUploadNotes}
-                className="flex-1 sm:flex-initial justify-center min-h-[42px] px-4 py-2 bg-cyan-400/20 hover:bg-cyan-400/30 text-cyan-300 border border-cyan-400/30 text-xs font-jetbrains uppercase tracking-wider rounded-full transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap"
-              >
-                <PlusCircle className="w-3.5 h-3.5" />
-                <span>Upload Note</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Dynamic Real Cards */}
-          {trendingNotes.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6">
-              {trendingNotes.map((note) => (
-                <div
-                  key={note.id}
-                  className="p-4 sm:p-6 rounded-2xl border border-white/10 bg-white/[0.03] hover:border-cyan-400/50 hover:bg-white/[0.05] transition-all flex flex-col justify-between group shadow-xl min-w-0"
-                >
-                  <div>
-                    <div className="flex items-center flex-wrap gap-1.5 text-xs font-jetbrains text-white/50 mb-2">
-                      <a
-                        href={getSubjectPath(getNoteCourseCategory(note))}
-                        onClick={e =>
-                          handleLinkClick(e, () =>
-                            onNavigatePath
-                              ? onNavigatePath(getSubjectPath(getNoteCourseCategory(note)))
-                              : onPreviewNote?.(note)
-                          )
-                        }
-                        className="font-bold text-cyan-300 hover:underline truncate"
-                      >
-                        {getNoteCourseCategory(note)}
-                      </a>
-                      <span aria-hidden="true" className="text-white/25">·</span>
-                      {note.materialType === 'past_exam' ? (
-                        <a
-                          href="/past-papers"
-                          onClick={e =>
-                            handleLinkClick(e, () =>
-                              onNavigatePath ? onNavigatePath('/past-papers') : onPreviewNote?.(note)
-                            )
-                          }
-                          className="text-[11px] text-white/60 hover:text-white shrink-0 transition-colors"
-                        >
-                          {MATERIAL_TYPE_LABELS[note.materialType]?.label || note.materialType}
-                        </a>
-                      ) : (
-                        <span className="text-[11px] text-white/60 shrink-0">
-                          {MATERIAL_TYPE_LABELS[note.materialType]?.label || note.materialType}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="text-[11px] font-medium text-white/75 mb-1 truncate font-jetbrains">
-                      {getNoteCourseDisplay(note)}
-                    </div>
-
-                    <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-cyan-300 transition-colors line-clamp-2 mb-2 cursor-pointer">
-                      <a
-                        href={getResourcePath(note)}
-                        onClick={e =>
-                          handleLinkClick(e, () =>
-                            onOpenResource ? onOpenResource(note) : onPreviewNote?.(note)
-                          )
-                        }
-                        className="text-inherit"
-                      >
-                        {note.title}
-                      </a>
-                    </h3>
-
-                    <p className="text-xs text-white/60 line-clamp-2 mb-4 leading-relaxed font-light">
-                      {note.description || `${getNoteCourseCategory(note)} study material shared for ${getNoteCourseDisplay(note)}`}
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-white/60">
-                    <div className="flex items-center gap-3">
-                      <span className="flex items-center gap-1 text-[11px] text-white/70">
-                        <ThumbsUp className="w-3 h-3 text-cyan-400" />
-                        {note.upvotesCount}
-                      </span>
-                      <span className="flex items-center gap-1 text-[11px] text-white/70">
-                        <Download className="w-3 h-3 text-emerald-400" />
-                        {note.downloadsCount}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {onPreviewNote && (
-                        <button
-                          type="button"
-                          onClick={() => onPreviewNote(note)}
-                          title="Preview PDF"
-                          className="min-h-[38px] sm:min-h-[32px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
-                        >
-                          <Eye className="w-3.5 h-3.5 text-cyan-400" />
-                          <span>Preview PDF</span>
-                        </button>
-                      )}
-                      {onDownloadNote && (
-                        <button
-                          type="button"
-                          onClick={() => onDownloadNote(note)}
-                          title="Download PDF"
-                          aria-label={`Download ${note.title}`}
-                          className="min-h-[38px] min-w-[38px] sm:min-h-[32px] sm:min-w-[32px] p-2 sm:p-1.5 rounded-lg bg-cyan-400/20 hover:bg-cyan-400/30 text-cyan-300 transition-colors cursor-pointer flex items-center justify-center"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="py-10 px-6 rounded-2xl border border-white/10 bg-white/[0.02] text-center">
-              <FileText className="w-8 h-8 text-white/25 mx-auto mb-2.5" />
-              <p className="text-sm font-semibold text-white/80">No study notes uploaded yet</p>
-              <p className="text-xs text-white/50 mt-1 mb-4">
-                Upload the first PDF lecture note, exam paper, or cheat sheet to populate the repository.
-              </p>
-              <button
-                onClick={onUploadNotes}
-                className="px-5 py-2 rounded-full bg-white text-black text-xs font-bold uppercase tracking-wider hover:bg-white/90 transition-all cursor-pointer"
-              >
-                Upload First Note
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* 3. REAL-TIME PLATFORM METRICS */}
-      <section id="metrics-real" className="py-8 sm:py-16 border-y border-white/10 bg-black/40 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-10 text-center bg-white/[0.02]">
-            <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs uppercase tracking-[0.2em] text-cyan-400 font-jetbrains mb-2">
-              <BarChart3 className="w-3.5 h-3.5 shrink-0" />
-              <span>Real-Time Platform Metrics</span>
-            </div>
-            <p className="text-xs sm:text-sm text-white/60 max-w-lg mx-auto mb-6 sm:mb-10 leading-relaxed font-light">
-              Live global totals synced across all registered accounts, uploaded materials, and student downloads.
-            </p>
-
-            <div
-              className={`grid gap-3 sm:gap-6 ${
-                showAdminSections
-                  ? 'grid-cols-2 md:grid-cols-4'
-                  : 'grid-cols-1 sm:grid-cols-3'
-              }`}
-            >
-              {[
-                {
-                  label: 'Registered Users',
-                  value: liveStats.registeredUsers,
-                  desc: 'Total registered accounts'
-                },
-                {
-                  label: 'Uploaded Materials',
-                  value: liveStats.uploadedMaterials,
-                  desc: 'Notes, exams & guides'
-                },
-                {
-                  label: 'Total Downloads',
-                  value: liveStats.totalDownloads,
-                  desc: 'Global student downloads'
-                },
-                ...(showAdminSections
-                  ? [
-                      {
-                        label: 'Academic Programs',
-                        value: liveStats.academicPrograms,
-                        desc: 'Unlocked degrees'
-                      }
-                    ]
-                  : [])
-              ].map((metric) => (
-                <div
-                  key={metric.label}
-                  className="p-3.5 sm:p-6 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 transition-colors"
-                >
-                  <div className="text-2xl sm:text-4xl font-black font-jetbrains text-cyan-300 mb-1 tabular-nums">
-                    {metric.value}
-                  </div>
-                  <div className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider font-jetbrains">
-                    {metric.label}
-                  </div>
-                  <div className="text-[10px] sm:text-xs text-white/50 font-jetbrains mt-1 font-light">
-                    {metric.desc}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. ACADEMIC PROGRAMS SPOTLIGHT (Admin Only) */}
-      {showAdminSections && (
-      <section id="programs-spotlight" className="py-12 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto">
-        <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-10 bg-white/[0.02] backdrop-blur-md">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-            <div>
-              <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-widest text-cyan-400 font-jetbrains mb-2">
-                <GraduationCap className="w-4 h-4 shrink-0" />
-                <span>Degree Hub & Curricula</span>
-              </div>
-              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white neon-text">
-                Active Academic Programs
-              </h2>
-            </div>
-            {onOpenExplorePrograms && (
-              <button
-                onClick={onOpenExplorePrograms}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-all cursor-pointer self-start sm:self-auto"
-              >
-                <span>Explore All Degrees</span>
-                <Compass className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-
-          {spotlightPrograms.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {spotlightPrograms.map((prog) => (
-                <div
-                  key={prog.id}
-                  onClick={() => onOpenProgram && onOpenProgram(prog.id)}
-                  className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-cyan-400/50 hover:bg-white/[0.06] transition-all cursor-pointer flex flex-col justify-between group shadow-lg"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-jetbrains px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 font-semibold border border-cyan-500/20">
-                        {prog.shortCode}
-                      </span>
-                      <span className="text-[10px] text-white/50 uppercase font-jetbrains">
-                        {prog.degreeTier}
-                      </span>
-                    </div>
-                    <h3 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors mb-2">
-                      {prog.name}
-                    </h3>
-                    <p className="text-xs text-white/60 line-clamp-2 mb-4 font-light">
-                      {prog.description}
-                    </p>
-                  </div>
-
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-white/50 font-jetbrains">
-                    <span className="flex items-center gap-1">
-                      <Users className="w-3 h-3 text-cyan-400" />
-                      {prog.activeStudents} Students
-                    </span>
-                    <span className="text-cyan-400 flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
-                      View <ArrowRight className="w-3 h-3" />
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="py-10 px-6 rounded-2xl border border-white/10 bg-white/[0.02] text-center">
-              <GraduationCap className="w-8 h-8 text-white/25 mx-auto mb-2.5" />
-              <p className="text-sm font-semibold text-white/80">No active degree programs unlocked yet</p>
-              <p className="text-xs text-white/50 mt-1 mb-4">
-                Degree programs are automatically created and unlocked by the system when at least 1 student registers with that specific program.
-              </p>
               {onOpenExplorePrograms && (
                 <button
+                  type="button"
                   onClick={onOpenExplorePrograms}
-                  className="px-5 py-2 rounded-full bg-cyan-400/20 hover:bg-cyan-400/30 text-cyan-300 border border-cyan-400/30 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
+                  className="h-11 px-4 rounded-[10px] border border-white/[0.16] bg-[#101826] hover:bg-[#162033] text-[15px] font-medium text-[#EEF3FA] inline-flex items-center gap-2 cursor-pointer self-start sm:self-auto"
                 >
-                  View Explore Programs
+                  <span>Explore all degrees</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               )}
             </div>
-          )}
-        </div>
-      </section>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {spotlightPrograms.map((prog) => (
+                <button
+                  key={prog.id}
+                  type="button"
+                  onClick={() => onOpenProgram?.(prog.id)}
+                  className="text-left p-6 rounded-[14px] bg-[#101826] border border-white/[0.08] hover:border-white/[0.16] transition-colors cursor-pointer flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-[14px] text-[#8C9BB3] mb-2">
+                      <span className="inline-flex items-center gap-1.5">
+                        <GraduationCap className="w-4 h-4 text-[#8C9BB3]" />
+                        {prog.shortCode}
+                      </span>
+                      <span>{prog.degreeTier}</span>
+                    </div>
+                    <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#EEF3FA] mb-1.5">
+                      {prog.name}
+                    </h3>
+                    <p className="text-[14px] text-[#8C9BB3] line-clamp-2">
+                      {prog.description}
+                    </p>
+                  </div>
+                  <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-[13px] text-[#8C9BB3]">
+                    <span>
+                      <span className="num text-[#EEF3FA]">{prog.activeStudents}</span> students
+                    </span>
+                    <span className="text-[#EEF3FA]">View</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
       )}
 
-      {/* 5. COMMUNITY DISCUSSIONS & PEER FORUMS (Admin Only) */}
-      {showAdminSections && (
-      <section id="community-discussions" className="py-12 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/10">
-        <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-10 bg-white/[0.02]">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-widest text-emerald-400 font-jetbrains mb-2">
-                <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-                <span>Live Student Discussions</span>
-              </div>
-              <h3 className="text-xl sm:text-3xl font-bold text-white">
-                Recent Peer Q&A and Problem Solvers
-              </h3>
+      {showAdminSections && sampleDiscussions.length > 0 && (
+        <section className="py-12 md:py-[72px] border-t border-white/[0.08]">
+          <div className="max-w-[1160px] mx-auto px-6">
+            <div className="flex items-center justify-between gap-4 mb-8">
+              <h2 className="text-[clamp(28px,3.4vw,40px)] font-semibold tracking-[-0.03em] leading-[1.1] text-[#EEF3FA]">
+                Recent peer discussions
+              </h2>
+              {onOpenProgram && (
+                <button
+                  type="button"
+                  onClick={() => onOpenProgram('bs-cs')}
+                  className="text-[14px] text-[#EEF3FA] hover:text-[#38E1F2] inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span>Open discussions</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
             </div>
-            {onOpenProgram && (
-              <button
-                onClick={() => onOpenProgram('bs-cs')}
-                className="hidden sm:inline-flex items-center gap-1.5 text-xs text-cyan-300 hover:text-white transition-colors cursor-pointer"
-              >
-                <span>Join Program Discussion</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
 
-          {sampleDiscussions.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {sampleDiscussions.map((post) => (
                 <div
                   key={post.id}
-                  className="p-5 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-emerald-400/40 transition-all flex flex-col justify-between"
+                  className="p-6 rounded-[14px] bg-[#101826] border border-white/[0.08] flex flex-col justify-between gap-3"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-jetbrains text-emerald-400 uppercase tracking-widest">
-                        {post.category}
-                      </span>
-                      <span className="text-[10px] text-white/40 font-jetbrains">
-                        {post.commentsCount || 0} replies
-                      </span>
+                    <div className="flex items-center justify-between text-[14px] text-[#8C9BB3] mb-2">
+                      <span>{post.category}</span>
+                      <span className="num">{post.commentsCount || 0} replies</span>
                     </div>
-                    <h4 className="text-sm font-bold text-white mb-2 line-clamp-2">
+                    <h3 className="text-[18px] font-semibold text-[#EEF3FA] mb-1.5 line-clamp-2">
                       {post.title}
-                    </h4>
-                    <p className="text-xs text-white/60 line-clamp-3 mb-4 font-light leading-relaxed">
+                    </h3>
+                    <p className="text-[14px] text-[#8C9BB3] line-clamp-3">
                       {post.content}
                     </p>
                   </div>
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-white/50">
+                  <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-[13px] text-[#8C9BB3]">
                     <span>by {post.authorName}</span>
-                    <span className="flex items-center gap-1 text-cyan-400">
-                      <ThumbsUp className="w-3 h-3" />
+                    <span className="num inline-flex items-center gap-1">
+                      <ThumbsUp className="w-3.5 h-3.5" />
                       {post.upvotesCount}
                     </span>
                   </div>
                 </div>
               ))}
             </div>
-          ) : (
-            <div className="py-10 px-6 rounded-2xl border border-white/10 bg-white/[0.02] text-center">
-              <MessageSquare className="w-8 h-8 text-white/25 mx-auto mb-2.5" />
-              <p className="text-sm font-semibold text-white/80">No community discussions yet</p>
-              <p className="text-xs text-white/50 mt-1">
-                Join your academic program cohort to start the first peer Q&A thread.
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
       )}
 
-      {/* 5C. ABOUT US SECTION */}
-      <section id="about-us" className="py-8 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/10 scroll-mt-24">
-        <div className="border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-10 bg-white/[0.02] backdrop-blur-md">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-widest text-cyan-400 font-jetbrains mb-2">
-                <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                <span>About Xeusar</span>
+      {/* 6. ABOUT XEUSAR SECTION */}
+      {onOpenInfoCenter && (
+        <section
+          id="about-us"
+          className="py-12 md:py-[72px] border-t border-white/[0.08] scroll-mt-24"
+        >
+          <div className="max-w-[1160px] mx-auto px-6">
+            <div className="rounded-[14px] border border-white/[0.08] bg-[#101826] p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="max-w-[60ch]">
+                <h2 className="text-[clamp(24px,3vw,32px)] font-semibold tracking-[-0.03em] text-[#EEF3FA]">
+                  About Xeusar
+                </h2>
+                <p className="mt-2 text-[15px] text-[#8C9BB3] leading-[1.6]">
+                  Xeusar is a free educational platform built to help students discover, preview, edit and share study resources in one calm workspace.
+                </p>
               </div>
-              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mb-3.5 sm:mb-4 neon-text">
-                Your Learning. Your Community. Your Future.
-              </h2>
-              <p className="text-xs sm:text-sm text-white/75 leading-relaxed font-light mb-3">
-                Xeusar is a free educational platform designed to help students discover, access, and share academic resources in one place.
-              </p>
-              <p className="text-xs sm:text-sm text-white/65 leading-relaxed font-light mb-5 sm:mb-6">
-                Our mission is to make learning resources more accessible, encourage academic collaboration, and help students connect with useful study materials and educational communities.
-              </p>
-
-              {onOpenInfoCenter && (
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <a
-                    href="/about"
-                    onClick={e => handleLinkClick(e, () => onOpenInfoCenter('about'))}
-                    className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-cyan-400 hover:bg-cyan-300 text-black text-xs font-bold transition-all cursor-pointer"
-                  >
-                    <span>Read Full About Us &amp; FAQs</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
-                  <a
-                    href="/terms"
-                    onClick={e => handleLinkClick(e, () => onOpenInfoCenter('terms'))}
-                    className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-all cursor-pointer"
-                  >
-                    <span>Terms &amp; Conditions</span>
-                  </a>
-                  <a
-                    href="/copyright"
-                    onClick={e => handleLinkClick(e, () => onOpenInfoCenter('copyright'))}
-                    className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-white/80 hover:text-white text-xs font-semibold transition-all cursor-pointer"
-                  >
-                    <span>Copyright Policy</span>
-                  </a>
-                </div>
-              )}
-            </div>
-
-            <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {[
-                {
-                  title: 'Study Library',
-                  desc: 'Discover, organize, and access academic study materials tailored for students.',
-                },
-                {
-                  title: 'Academic Programs',
-                  desc: 'Explore academic programs and organize learning around degree programs and areas of study.',
-                },
-                {
-                  title: 'Community Forum',
-                  desc: 'Ask questions, share ideas, discuss academic topics, and learn from peers.',
-                },
-                {
-                  title: 'Student Collaboration',
-                  desc: 'Connect learning resources with discussions in a structured academic environment.',
-                },
-              ].map((item) => (
-                <div
-                  key={item.title}
-                  className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 transition-colors"
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <a
+                  href="/about"
+                  onClick={e => handleLinkClick(e, () => onOpenInfoCenter('about'))}
+                  className="h-11 px-4 rounded-[10px] border border-white/[0.16] hover:bg-[#162033] text-[#EEF3FA] text-[15px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center gap-1.5 text-cyan-300 text-xs font-bold mb-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-cyan-400" />
-                    <span>{item.title}</span>
-                  </div>
-                  <p className="text-[11px] text-white/55 leading-relaxed font-light">
-                    {item.desc}
-                  </p>
-                </div>
-              ))}
+                  <span>About us &amp; FAQs</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+                <a
+                  href="/terms"
+                  onClick={e => handleLinkClick(e, () => onOpenInfoCenter('terms'))}
+                  className="h-11 px-4 rounded-[10px] border border-white/[0.08] hover:border-white/[0.16] hover:bg-[#162033] text-[#8C9BB3] hover:text-[#EEF3FA] text-[15px] font-medium inline-flex items-center transition-colors cursor-pointer"
+                >
+                  Terms
+                </a>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* 6. CALL TO ACTION STRIP */}
-      <section id="cta-contribute" className="py-8 sm:py-20 px-4 sm:px-6">
-        <div className="max-w-5xl mx-auto border border-white/20 rounded-2xl sm:rounded-3xl p-5 sm:p-10 md:p-14 text-center bg-white/[0.03] relative overflow-hidden backdrop-blur-md shadow-2xl">
-          <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-widest text-cyan-400 font-jetbrains mb-3">
-            <Database className="w-3.5 h-3.5 shrink-0" />
-            <span>Study Resource Directory</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl md:text-5xl font-black uppercase tracking-tight text-white mb-3.5 sm:mb-4 neon-text">
-            Ready To Share Knowledge?
-          </h2>
-          <p className="text-white/70 text-xs sm:text-base max-w-xl mx-auto mb-6 sm:mb-10 leading-relaxed font-light">
-            Empower fellow students in your degree program. Upload lecture notes, exam reviews, or formula sheets to the global repository.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-sm sm:max-w-none mx-auto w-full">
-            <button
-              onClick={onUploadNotes}
-              className="w-full sm:w-auto min-h-[46px] px-7 sm:px-10 py-3.5 sm:py-4 bg-white text-black font-black uppercase text-xs sm:text-sm tracking-widest rounded-full hover:bg-white/90 hover:scale-105 transition-all cursor-pointer shadow-[0_0_25px_rgba(255,255,255,0.3)] flex items-center justify-center gap-2 active:scale-95"
-            >
-              <Upload className="w-4 h-4" />
-              <span>Upload Your Notes</span>
-            </button>
-            <a
-              href="/library"
-              onClick={e => handleLinkClick(e, onBrowseMaterials)}
-              className="w-full sm:w-auto min-h-[46px] px-7 sm:px-10 py-3.5 sm:py-4 bg-white/10 border border-white/20 text-white font-black uppercase text-xs sm:text-sm tracking-widest rounded-full hover:bg-white/20 transition-all cursor-pointer flex items-center justify-center active:scale-95"
-            >
-              Browse Library
-            </a>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 };

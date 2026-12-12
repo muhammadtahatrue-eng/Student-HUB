@@ -27,7 +27,6 @@ import {
   Redo2,
   RotateCcw,
   RotateCw,
-  ShieldCheck,
   Signature,
   SlidersHorizontal,
   Square,
@@ -1545,14 +1544,9 @@ export const PdfEditorWorkspace: React.FC<PdfEditorWorkspaceProps> = ({
           <div className="w-14 h-14 rounded-2xl bg-[#00f0ff]/12 border border-[#00f0ff]/30 flex items-center justify-center mx-auto mb-4 text-[#00f0ff]">
             <FileText className="w-7 h-7" />
           </div>
-          <h2 className="text-base sm:text-lg font-bold text-white mb-2">
+          <h2 className="text-base sm:text-lg font-bold text-white mb-5">
             Open or Create a PDF to Edit
           </h2>
-          <p className="text-xs text-white/60 max-w-lg mx-auto mb-6 leading-relaxed">
-            Edit text directly inside existing PDFs, add or delete pages, rotate sheets, insert
-            signatures, highlight notes, or redact text. Everything runs on your device with no
-            server storage left behind.
-          </p>
 
           <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-2.5 sm:gap-3">
             <label className="min-h-[46px] sm:min-h-[40px] flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#00f0ff] text-black text-xs font-bold hover:bg-[#00f0ff]/90 transition-colors cursor-pointer whitespace-nowrap">
@@ -1591,14 +1585,6 @@ export const PdfEditorWorkspace: React.FC<PdfEditorWorkspaceProps> = ({
                 Open from Library
               </button>
             )}
-          </div>
-
-          <div className="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] text-white/50">
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              Zero database footprint after install
-            </span>
-            <span>Edit Text · Signatures · Add/Delete Pages · Touch Friendly</span>
           </div>
         </div>
 

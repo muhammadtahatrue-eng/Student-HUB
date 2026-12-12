@@ -2324,7 +2324,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white flex flex-col font-outfit relative overflow-x-clip selection:bg-white selection:text-black">
+    <div className="min-h-screen bg-[#0A1019] text-[#EEF3FA] flex flex-col font-outfit relative overflow-x-clip selection:bg-[#38E1F2] selection:text-[#04222A]">
       {/* Top Verification Notification Banner for Unverified Users */}
       {pendingVerificationEmail && (
         <VerificationBanner
@@ -2353,8 +2353,8 @@ export default function App() {
 
       {/* Toast Notification Banner */}
       {toastMessage && (
-        <div className="fixed bottom-24 md:bottom-6 right-4 md:right-6 left-4 md:left-auto z-50 bg-black/90 text-white px-5 py-3 rounded-2xl text-xs font-medium shadow-2xl border border-white/20 flex items-center justify-center md:justify-start gap-2.5 backdrop-blur-md animate-in slide-in-from-bottom-3 duration-200">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="fixed bottom-24 md:bottom-6 right-4 md:right-6 left-4 md:left-auto z-50 bg-[#101826] text-[#EEF3FA] px-5 py-3 rounded-[10px] text-[14px] font-medium shadow-2xl border border-white/[0.12] flex items-center justify-center md:justify-start gap-2.5">
+          <CheckCircle2 className="w-4 h-4 text-[#38E1F2] shrink-0" />
           <span className="truncate">{toastMessage}</span>
         </div>
       )}
@@ -2533,7 +2533,7 @@ export default function App() {
 
       {/* Primary View Routing */}
       {currentTab === 'landing' && (
-        <div className="relative z-10 flex-1 flex flex-col justify-center pb-20 md:pb-0">
+        <div className="relative z-10 flex-1 flex flex-col justify-center pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
           <LandingHero
             notes={publicVisibleNotes}
             user={user}
@@ -2591,7 +2591,7 @@ export default function App() {
       )}
 
       {currentTab === 'explore' && isAdmin && (
-        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-28 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
           <ExploreProgramsView
             user={user}
             notes={notes}
@@ -2603,7 +2603,7 @@ export default function App() {
       )}
 
       {currentTab === 'forum' && isAdmin && (
-        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-28 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
           <PublicForumView
             user={user}
             supabaseConfig={supabaseConfig}
@@ -2618,7 +2618,7 @@ export default function App() {
       )}
 
       {(currentTab === 'program' || currentTab === 'university') && isAdmin && (
-        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-28 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
           <ProgramDirectoryView
             programId={selectedProgramId}
             user={user}
@@ -2656,7 +2656,7 @@ export default function App() {
 
       {currentTab === 'apps' && (
         <main
-          className={`relative z-10 flex-1 max-w-7xl w-full mx-auto md:pl-28 md:pr-8 pb-24 md:pb-10 ${
+          className={`relative z-10 flex-1 max-w-7xl w-full mx-auto md:pl-24 md:pr-8 pb-24 md:pb-10 ${
             activeAppId === 'pdf-editor'
               ? 'px-2.5 sm:px-4 pt-3 sm:pt-7'
               : 'px-4 pt-5 sm:pt-7'
@@ -2680,7 +2680,7 @@ export default function App() {
       )}
 
       {currentTab === 'browse' && (
-        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 md:pl-28 md:pr-8 pt-5 sm:pt-7 pb-24 md:pb-10">
+        <main className="relative z-10 flex-1 max-w-[1160px] w-full mx-auto px-4 sm:px-6 md:pl-24 pt-6 sm:pt-8 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12">
           <SearchHeader
             filters={filters}
             setFilters={setFilters}
@@ -2713,22 +2713,22 @@ export default function App() {
               {[1, 2, 3, 4, 5, 6].map(i => (
                 <div
                   key={i}
-                  className="h-64 glass-card animate-pulse p-6"
+                  className="h-64 rounded-[14px] bg-[#101826] border border-white/[0.08] p-6"
                 />
               ))}
             </div>
           ) : filteredNotes.length === 0 ? (
-            <div className="text-center py-20 px-6 glass-card max-w-xl mx-auto shadow-2xl">
-              <div className="p-4 bg-white/5 rounded-full w-14 h-14 flex items-center justify-center mx-auto mb-4 text-white/50">
-                <Search className="w-7 h-7" />
+            <div className="text-center py-16 px-6 rounded-[14px] bg-[#101826] border border-white/[0.08] max-w-xl mx-auto">
+              <div className="p-3.5 bg-[#162033] border border-white/[0.08] rounded-[10px] w-12 h-12 flex items-center justify-center mx-auto mb-4 text-[#8C9BB3]">
+                <Search className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">
-                No study materials found
+              <h3 className="text-[20px] font-semibold text-[#EEF3FA] mb-2">
+                No matching materials
               </h3>
-              <p className="text-xs text-white/60 mb-6 leading-relaxed">
-                Try clearing your search query or subject filters to explore all available documents.
+              <p className="text-[15px] text-[#8C9BB3] mb-6 leading-relaxed">
+                No materials match your search. Try a different course or clear the filter.
               </p>
-              <div className="flex items-center justify-center gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-3">
                 <button
                   onClick={() =>
                     setFilters({
@@ -2742,15 +2742,15 @@ export default function App() {
                       sortBy: 'latest'
                     })
                   }
-                  className="px-5 py-2.5 text-xs font-bold text-white/80 bg-white/10 hover:bg-white/20 rounded-full transition-colors cursor-pointer"
+                  className="min-h-[44px] px-5 text-[14px] font-medium text-[#EEF3FA] bg-[#162033] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] transition-colors cursor-pointer"
                 >
-                  Clear Filters
+                  Clear filters
                 </button>
                 <button
                   onClick={handleOpenQuickUploadInLibrary}
-                  className="px-5 py-2.5 text-xs font-black uppercase text-black bg-white hover:bg-white/90 rounded-full transition-colors cursor-pointer"
+                  className="min-h-[44px] px-5 text-[14px] font-semibold text-[#04222A] bg-[#38E1F2] hover:opacity-90 rounded-[10px] transition-opacity cursor-pointer"
                 >
-                  {isRegisteredUser ? 'Upload Material' : 'Sign in to Upload'}
+                  {isRegisteredUser ? 'Upload notes' : 'Sign in to upload'}
                 </button>
               </div>
             </div>
@@ -2784,18 +2784,18 @@ export default function App() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#0A1019]/85 backdrop-blur-md"
         >
-          <div className="bg-zinc-950 border border-white/15 rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl text-white font-outfit">
-            <h3 className="text-lg font-bold text-white mb-1">
-              Edit Shared Resource Metadata
+          <div className="bg-[#101826] border border-white/[0.08] rounded-t-[14px] sm:rounded-[14px] w-full max-w-lg max-h-[90dvh] overflow-y-auto p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl text-[#EEF3FA] font-outfit">
+            <h3 className="text-[20px] font-semibold text-[#EEF3FA] mb-1">
+              Edit shared resource metadata
             </h3>
-            <p className="text-xs text-white/50 mb-4">
-              Changes synchronize automatically across both Study Library and My Program.
+            <p className="text-[14px] text-[#8C9BB3] mb-5">
+              Changes synchronize automatically across Study Library and My Program.
             </p>
-            <form onSubmit={handleSaveEditedNote} className="space-y-3.5">
+            <form onSubmit={handleSaveEditedNote} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-white/70 mb-1 font-jetbrains">
+                <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
                   Title
                 </label>
                 <input
@@ -2803,18 +2803,18 @@ export default function App() {
                   required
                   value={editingNote.title}
                   onChange={e => setEditingNote({ ...editingNote, title: e.target.value })}
-                  className="w-full min-h-[42px] px-3 py-2 text-xs bg-white/5 border border-white/15 rounded-xl text-white"
+                  className="w-full min-h-[44px] px-3.5 py-2 text-[14px] bg-[#162033] border border-white/[0.08] rounded-[10px] text-[#EEF3FA]"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-white/70 mb-1 font-jetbrains">
-                    Course Category (Discipline)
+                  <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
+                    Course category
                   </label>
                   <select
                     value={editingNote.subject || getNoteCourseCategory(editingNote)}
                     onChange={e => setEditingNote({ ...editingNote, subject: e.target.value })}
-                    className="w-full min-h-[42px] px-3 py-2 text-xs bg-stone-900 border border-white/15 rounded-xl text-white"
+                    className="w-full min-h-[44px] px-3.5 py-2 text-[14px] bg-[#162033] border border-white/[0.08] rounded-[10px] text-[#EEF3FA]"
                   >
                     {SUBJECT_OPTIONS.filter(s => s !== 'All Subjects').map(s => (
                       <option key={s} value={s}>{s}</option>
@@ -2822,22 +2822,22 @@ export default function App() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-white/70 mb-1 font-jetbrains">
-                    Course / Subject Name
+                  <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
+                    Course name
                   </label>
                   <input
                     type="text"
                     required
                     value={editingNote.courseName}
                     onChange={e => setEditingNote({ ...editingNote, courseName: e.target.value })}
-                    className="w-full min-h-[42px] px-3 py-2 text-xs bg-white/5 border border-white/15 rounded-xl text-white"
+                    className="w-full min-h-[44px] px-3.5 py-2 text-[14px] bg-[#162033] border border-white/[0.08] rounded-[10px] text-[#EEF3FA]"
                   />
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-white/70 mb-1 font-jetbrains">
-                    Degree Program
+                  <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
+                    Degree program
                   </label>
                   <select
                     value={editingNote.programId || 'bs-ee'}
@@ -2851,7 +2851,7 @@ export default function App() {
                         subject: autoSubject
                       });
                     }}
-                    className="w-full px-3 py-2 text-xs bg-stone-900 border border-white/15 rounded-xl text-white"
+                    className="w-full min-h-[44px] px-3.5 py-2 text-[14px] bg-[#162033] border border-white/[0.08] rounded-[10px] text-[#EEF3FA]"
                   >
                     {getAvailableProgramsForFilter().map(p => (
                       <option key={p.id} value={p.id}>{p.name}</option>
@@ -2859,13 +2859,13 @@ export default function App() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-white/70 mb-1 font-jetbrains">
+                  <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
                     Semester
                   </label>
                   <select
                     value={editingNote.semesterNumber || 1}
                     onChange={e => setEditingNote({ ...editingNote, semesterNumber: Number(e.target.value) })}
-                    className="w-full px-3 py-2 text-xs bg-stone-900 border border-white/15 rounded-xl text-white"
+                    className="w-full min-h-[44px] px-3.5 py-2 text-[14px] bg-[#162033] border border-white/[0.08] rounded-[10px] text-[#EEF3FA]"
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
                       <option key={s} value={s}>Semester {s}</option>
@@ -2874,13 +2874,13 @@ export default function App() {
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold text-white/70 mb-1 font-jetbrains">
-                  Resource Type
+                <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
+                  Resource type
                 </label>
                 <select
                   value={editingNote.materialType}
                   onChange={e => setEditingNote({ ...editingNote, materialType: e.target.value as MaterialType })}
-                  className="w-full px-3 py-2 text-xs bg-stone-900 border border-white/15 rounded-xl text-white"
+                  className="w-full min-h-[44px] px-3.5 py-2 text-[14px] bg-[#162033] border border-white/[0.08] rounded-[10px] text-[#EEF3FA]"
                 >
                   {Object.entries(MATERIAL_TYPE_LABELS)
                     .filter(([k]) => k !== 'all')
@@ -2889,19 +2889,19 @@ export default function App() {
                     ))}
                 </select>
               </div>
-              <div className="flex items-center justify-end gap-2 pt-3">
+              <div className="flex items-center justify-end gap-3 pt-3">
                 <button
                   type="button"
                   onClick={() => setEditingNote(null)}
-                  className="px-4 py-2 text-xs font-semibold text-white/60 hover:text-white rounded-xl cursor-pointer"
+                  className="min-h-[44px] px-4 text-[14px] font-medium text-[#8C9BB3] hover:text-[#EEF3FA] bg-[#162033] border border-white/[0.08] rounded-[10px] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold text-black bg-cyan-400 hover:bg-cyan-300 rounded-xl cursor-pointer"
+                  className="min-h-[44px] px-5 text-[14px] font-semibold text-[#04222A] bg-[#38E1F2] hover:opacity-90 rounded-[10px] cursor-pointer"
                 >
-                  Save Changes
+                  Save changes
                 </button>
               </div>
             </form>

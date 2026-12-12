@@ -22,15 +22,12 @@ import {
   Layers,
   Compass,
   Award,
-  ChevronLeft,
-  ChevronRight,
   Plus,
   Settings,
-  KeyRound,
   Sliders,
-  Mail,
-  Eye,
-  EyeOff
+  Search,
+  SlidersHorizontal,
+  ChevronDown
 } from 'lucide-react';
 import {
   StudentUser,
@@ -68,15 +65,32 @@ interface UserSettingsModalProps {
 }
 
 const FLARE_PRESET_COLORS: { name: string; hex: string; isRgb?: boolean }[] = [
-  { name: 'Ash Grey (Default)', hex: '#9ca3af' },
-  { name: 'RGB Spectrum', hex: 'rgb', isRgb: true },
-  { name: 'Cyber Cyan', hex: '#00f0ff' },
-  { name: 'Aurora Emerald', hex: '#10b981' },
-  { name: 'Neon Magenta', hex: '#ff007f' },
-  { name: 'Ultraviolet', hex: '#b388ff' },
-  { name: 'Solar Amber', hex: '#f59e0b' },
-  { name: 'Electric Aqua', hex: '#00ffff' },
+  { name: 'Default', hex: '#9ca3af' },
   { name: 'Pure Platinum', hex: '#ffffff' },
+  { name: 'Solar Amber', hex: '#f59e0b' },
+  { name: 'Aurora Emerald', hex: '#10b981' },
+  { name: 'RGB Spectrum', hex: 'rgb', isRgb: true },
+];
+
+const FLARE_COLOR_GRID_SWATCHES: { name: string; hex: string }[] = [
+  { name: 'Cyan', hex: '#38e1f2' },
+  { name: 'Electric Aqua', hex: '#00ffff' },
+  { name: 'Sky Blue', hex: '#38bdf8' },
+  { name: 'Cobalt', hex: '#3b82f6' },
+  { name: 'Indigo', hex: '#6366f1' },
+  { name: 'Ultraviolet', hex: '#a78bfa' },
+  { name: 'Violet', hex: '#8b5cf6' },
+  { name: 'Fuchsia', hex: '#d946ef' },
+  { name: 'Neon Magenta', hex: '#ff007f' },
+  { name: 'Rose', hex: '#f43f5e' },
+  { name: 'Crimson', hex: '#ef4444' },
+  { name: 'Sunset Orange', hex: '#fb923c' },
+  { name: 'Gold', hex: '#facc15' },
+  { name: 'Lime', hex: '#84cc16' },
+  { name: 'Mint', hex: '#34d399' },
+  { name: 'Teal', hex: '#14b8a6' },
+  { name: 'Cool Silver', hex: '#cbd5e1' },
+  { name: 'Warm Ivory', hex: '#fef3c7' },
 ];
 
 const FLARE_ORIGIN_OPTIONS: { label: string; value: RaysOrigin }[] = [
@@ -187,135 +201,194 @@ const FieldSlidingSelector: React.FC<FieldSlidingSelectorProps> = ({
   placeholder = 'Enter or select field of study',
   levelBadge
 }) => {
-  const sliderRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [isCustomMode, setIsCustomMode] = useState(
     Boolean(fieldValue && !ALL_MAJOR_FIELDS.includes(fieldValue))
   );
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [fieldQuery, setFieldQuery] = useState('');
 
   const isPredefined = ALL_MAJOR_FIELDS.includes(fieldValue);
 
-  const slideLeft = () => {
-    sliderRef.current?.scrollBy({ left: -260, behavior: 'smooth' });
-  };
+  const filteredFields = ALL_MAJOR_FIELDS.filter((f) =>
+    f.toLowerCase().includes(fieldQuery.trim().toLowerCase())
+  );
 
-  const slideRight = () => {
-    sliderRef.current?.scrollBy({ left: 260, behavior: 'smooth' });
-  };
+  useEffect(() => {
+    if (!isFilterOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsFilterOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFilterOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [isFilterOpen]);
 
   const handleSelectPredefined = (field: string) => {
     setIsCustomMode(false);
     onSelectField(field);
+    setIsFilterOpen(false);
+    setFieldQuery('');
   };
 
   const handleSelectCustom = () => {
     setIsCustomMode(true);
+    setIsFilterOpen(false);
+    setFieldQuery('');
     setTimeout(() => {
       inputRef.current?.focus();
     }, 50);
   };
 
   return (
-    <div className="space-y-2 min-w-0 w-full">
-      <div className="flex items-center justify-between gap-2 min-w-0">
-        <label className="text-[11px] font-semibold text-white/80 flex items-center gap-1.5 flex-wrap min-w-0">
+    <div className="space-y-2.5 min-w-0 w-full" ref={containerRef}>
+      <div className="flex items-center justify-between gap-2 min-w-0 flex-wrap">
+        <label className="text-[14px] font-medium text-[#EEF3FA] flex items-center gap-2 flex-wrap min-w-0">
           <span>{label}</span>
           {levelBadge && (
-            <span className="text-[9px] px-1.5 py-0.5 rounded bg-cyan-400/10 text-cyan-300 font-mono border border-cyan-400/20">
+            <span className="text-[13px] px-2 py-0.5 rounded-[8px] bg-[#162033] text-[#8C9BB3] border border-white/[0.08]">
               {levelBadge}
             </span>
           )}
         </label>
         {fieldValue && (
-          <span className="text-[10px] text-cyan-300/80 font-mono truncate max-w-[200px] shrink-0">
-            {isPredefined ? 'Selected' : 'Other'}: {fieldValue}
-          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-[13px] text-[#38E1F2] truncate max-w-[220px]">
+              {isPredefined ? 'Selected' : 'Other'}: {fieldValue}
+            </span>
+            <button
+              type="button"
+              onClick={() => onSelectField('')}
+              className="text-[13px] text-[#8C9BB3] hover:text-[#EEF3FA] underline cursor-pointer"
+            >
+              Clear
+            </button>
+          </div>
         )}
       </div>
 
-      <div className="relative flex items-center gap-1 bg-white/[0.02] p-1 rounded-xl border border-white/10 min-w-0 w-full overflow-hidden">
-        <button
-          type="button"
-          onClick={slideLeft}
-          title="Slide left"
-          className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition-all cursor-pointer shrink-0"
-        >
-          <ChevronLeft className="w-3.5 h-3.5" />
-        </button>
-
-        <div
-          ref={sliderRef}
-          className="flex-1 min-w-0 w-0 overflow-x-auto flex items-center gap-1.5 py-0.5 scroll-smooth no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-        >
-          <button
-            type="button"
-            onClick={handleSelectCustom}
-            className={`text-[11px] px-3 py-1.5 rounded-lg border whitespace-nowrap transition-all cursor-pointer shrink-0 flex items-center gap-1.5 ${
-              isCustomMode || (!isPredefined && fieldValue)
-                ? 'bg-amber-400 text-black border-amber-400 font-bold shadow-[0_0_12px_rgba(251,191,36,0.35)]'
-                : 'bg-amber-400/10 text-amber-300 border-amber-400/30 hover:bg-amber-400/20'
+      {/* Compact Row: Input + Browse Major Fields Filter Button */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div className="relative flex-1 min-w-0">
+          <input
+            ref={inputRef}
+            type="text"
+            required
+            value={fieldValue}
+            onChange={(e) => {
+              onSelectField(e.target.value);
+              if (!ALL_MAJOR_FIELDS.includes(e.target.value)) {
+                setIsCustomMode(true);
+              }
+            }}
+            placeholder={isCustomMode ? 'Type other field manually...' : placeholder}
+            className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-[10px] text-[14px] transition-colors border bg-[#162033] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 focus:outline-none focus:border-[#38E1F2] ${
+              isCustomMode
+                ? 'border-[#38E1F2]/50'
+                : 'border-white/[0.08] hover:border-white/[0.16]'
             }`}
-          >
-            <Plus className="w-3 h-3" />
-            <span>Other Fields</span>
-          </button>
-
-          {ALL_MAJOR_FIELDS.map((field) => {
-            const isSelected = !isCustomMode && fieldValue === field;
-            return (
-              <button
-                key={field}
-                type="button"
-                onClick={() => handleSelectPredefined(field)}
-                className={`text-[11px] px-3 py-1.5 rounded-lg border whitespace-nowrap transition-all cursor-pointer shrink-0 ${
-                  isSelected
-                    ? 'bg-cyan-400 text-black border-cyan-400 font-bold shadow-[0_0_12px_rgba(0,240,255,0.35)]'
-                    : 'bg-white/[0.04] text-white/75 border-white/10 hover:text-white hover:bg-white/[0.08]'
-                }`}
-              >
-                {field}
-              </button>
-            );
-          })}
+          />
+          {isCustomMode && (
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-[#38E1F2] flex items-center gap-1 pointer-events-none">
+              <Edit3 className="w-3.5 h-3.5" />
+              <span>Custom</span>
+            </div>
+          )}
         </div>
 
         <button
           type="button"
-          onClick={slideRight}
-          title="Slide right"
-          className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition-all cursor-pointer shrink-0"
+          onClick={() => setIsFilterOpen((prev) => !prev)}
+          aria-expanded={isFilterOpen}
+          className={`min-h-[44px] px-4 rounded-[10px] border text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0 ${
+            isFilterOpen || isPredefined
+              ? 'bg-[#162033] border-white/[0.16] text-[#EEF3FA]'
+              : 'bg-transparent hover:bg-[#162033] border-white/[0.16] text-[#EEF3FA]'
+          }`}
         >
-          <ChevronRight className="w-3.5 h-3.5" />
+          <SlidersHorizontal className="w-4 h-4 text-[#8C9BB3] shrink-0" />
+          <span>Browse fields</span>
+          <span className="num text-[13px] text-[#8C9BB3]">({ALL_MAJOR_FIELDS.length})</span>
+          <ChevronDown
+            className={`w-4 h-4 text-[#8C9BB3] transition-transform duration-150 ${
+              isFilterOpen ? 'rotate-180' : ''
+            }`}
+          />
         </button>
       </div>
 
-      <div className="relative">
-        <input
-          ref={inputRef}
-          type="text"
-          required
-          value={fieldValue}
-          onChange={(e) => {
-            onSelectField(e.target.value);
-            if (!ALL_MAJOR_FIELDS.includes(e.target.value)) {
-              setIsCustomMode(true);
-            }
-          }}
-          placeholder={isCustomMode ? 'Type other field manually...' : placeholder}
-          className={`w-full px-3.5 py-2.5 rounded-xl text-xs transition-all border ${
-            isCustomMode
-              ? 'bg-amber-400/[0.04] border-amber-400/40 text-amber-100 placeholder-amber-200/40 focus:border-amber-400 focus:ring-1 focus:ring-amber-400'
-              : 'bg-white/[0.04] border-white/15 text-white placeholder-white/30 focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]'
-          }`}
-        />
-        {isCustomMode && (
-          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-amber-400/80 font-mono flex items-center gap-1 pointer-events-none">
-            <Edit3 className="w-3 h-3" />
-            <span>Other</span>
+      {/* Collapsible Filter Panel for All Major Fields */}
+      {isFilterOpen && (
+        <div className="bg-[#101826] p-3.5 rounded-[14px] border border-white/[0.08] space-y-3 min-w-0 w-full">
+          <div className="flex items-center gap-2">
+            <label className="flex-1 min-w-0 flex items-center gap-2 h-10 px-3 rounded-[10px] bg-[#162033] border border-white/[0.08] focus-within:border-[#38E1F2] text-[#8C9BB3]">
+              <Search className="w-4 h-4 shrink-0" />
+              <input
+                type="search"
+                value={fieldQuery}
+                onChange={(e) => setFieldQuery(e.target.value)}
+                placeholder="Filter major fields..."
+                aria-label="Filter major fields"
+                className="flex-1 min-w-0 bg-transparent border-0 text-[14px] text-[#EEF3FA] placeholder:text-[#8C9BB3] focus:outline-none"
+              />
+              {fieldQuery && (
+                <button
+                  type="button"
+                  onClick={() => setFieldQuery('')}
+                  aria-label="Clear field filter"
+                  className="w-6 h-6 flex items-center justify-center text-[#8C9BB3] hover:text-[#EEF3FA] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </label>
+
+            <button
+              type="button"
+              onClick={handleSelectCustom}
+              className="h-10 px-3 rounded-[8px] border border-white/[0.12] bg-[#162033] hover:border-white/[0.2] text-[13px] font-medium text-[#EEF3FA] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Other field</span>
+            </button>
           </div>
-        )}
-      </div>
+
+          <div className="flex flex-wrap items-center gap-2 max-h-[210px] overflow-y-auto pr-1">
+            {filteredFields.length > 0 ? (
+              filteredFields.map((field) => {
+                const isSelected = !isCustomMode && fieldValue === field;
+                return (
+                  <button
+                    key={field}
+                    type="button"
+                    onClick={() => handleSelectPredefined(field)}
+                    className={`text-[14px] min-h-[36px] px-3 py-1.5 rounded-[8px] border transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#38E1F2] text-[#04222A] border-[#38E1F2] font-semibold'
+                        : 'bg-[#162033] text-[#8C9BB3] border-white/[0.08] hover:text-[#EEF3FA] hover:border-white/[0.16]'
+                    }`}
+                  >
+                    {field}
+                  </button>
+                );
+              })
+            ) : (
+              <p className="text-[13px] text-[#8C9BB3] py-2">
+                No major fields match "{fieldQuery}". Use Other field to enter manually.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -340,6 +413,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
   onSignOut,
 }) => {
   const [activeTab, setActiveTab] = useState<UserSettingsTab>(initialTab);
+  const [isColorGridOpen, setIsColorGridOpen] = useState(false);
   const [editName, setEditName] = useState('');
   const [editUsername, setEditUsername] = useState('');
   const [editBio, setEditBio] = useState('');
@@ -658,29 +732,24 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="User Settings Window"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 overflow-hidden"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-[#0A1019]/80 backdrop-blur-md overflow-hidden font-outfit"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative bg-[#0b0d13]/95 border-t sm:border border-white/15 rounded-t-3xl sm:rounded-3xl shadow-[0_0_60px_rgba(0,240,255,0.14)] w-full max-w-4xl flex flex-col overflow-hidden backdrop-blur-2xl sm:my-auto max-h-[92dvh] sm:max-h-[92vh]">
-        {/* Top Accent Glow */}
-        <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-[#00f0ff] to-transparent" />
-
+      <div className="relative bg-[#101826] border-t sm:border border-white/[0.08] rounded-t-[14px] sm:rounded-[14px] shadow-2xl w-full max-w-4xl flex flex-col overflow-hidden sm:my-auto max-h-[92dvh] sm:max-h-[92vh]">
         {/* Window Header */}
-        <header className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/10 flex items-center justify-between bg-white/[0.02] shrink-0">
+        <header className="px-4 sm:px-6 py-4 border-b border-white/[0.08] flex items-center justify-between bg-[#101826] shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-[#00f0ff] shrink-0 shadow-[0_0_15px_rgba(0,240,255,0.2)]">
-              <Settings className="w-4.5 h-4.5" />
+            <div className="w-10 h-10 rounded-[10px] bg-[#162033] border border-white/[0.08] flex items-center justify-center text-[#38E1F2] shrink-0">
+              <Settings className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-white tracking-tight truncate">
-                  User Settings
-                </h2>
-              </div>
-              <p className="text-[11px] text-white/50 truncate">
-                Configure your student profile, academic hierarchy, background flare, and preferences
+              <h2 className="text-[18px] font-semibold text-[#EEF3FA] tracking-tight truncate">
+                User settings
+              </h2>
+              <p className="text-[14px] text-[#8C9BB3] truncate">
+                Configure your student profile, academic details, background flare, and preferences
               </p>
             </div>
           </div>
@@ -688,7 +757,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[40px] min-h-[40px] p-2 text-white/40 hover:text-white rounded-xl transition-colors cursor-pointer hover:bg-white/10 shrink-0 flex items-center justify-center"
+            className="min-w-[44px] min-h-[44px] p-2 text-[#8C9BB3] hover:text-[#EEF3FA] rounded-[10px] transition-colors cursor-pointer hover:bg-[#162033] shrink-0 flex items-center justify-center"
             aria-label="Close User Settings"
           >
             <X className="w-5 h-5" />
@@ -698,11 +767,11 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
         {/* Two-Pane Dedicated User Settings Layout */}
         <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
           {/* Left Sidebar Navigation (Desktop) & Top Tab Strip (Mobile) */}
-          <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-white/10 bg-black/40 p-2.5 sm:p-4 flex md:flex-col justify-between shrink-0 gap-2 overflow-x-auto no-scrollbar">
+          <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-white/[0.08] bg-[#0A1019]/50 p-3 sm:p-4 flex md:flex-col justify-between shrink-0 gap-2 overflow-x-auto no-scrollbar">
             <div className="flex md:flex-col gap-1.5 w-full">
               {/* Compact User Summary Card (Desktop) */}
-              <div className="hidden md:flex items-center gap-3 p-3 mb-2 rounded-2xl bg-white/[0.03] border border-white/10">
-                <div className="w-10 h-10 rounded-xl overflow-hidden border border-cyan-400/50 shrink-0 flex items-center justify-center bg-cyan-500/10">
+              <div className="hidden md:flex items-center gap-3 p-3 mb-2 rounded-[14px] bg-[#162033] border border-white/[0.08]">
+                <div className="w-10 h-10 rounded-[10px] overflow-hidden border border-[#38E1F2]/50 shrink-0 flex items-center justify-center bg-[#101826]">
                   {activeUser.avatarUrl ? (
                     <img
                       src={activeUser.avatarUrl}
@@ -710,14 +779,14 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <span className="text-sm font-bold text-cyan-300">
+                    <span className="text-[16px] font-semibold text-[#38E1F2]">
                       {activeUser.name.charAt(0).toUpperCase()}
                     </span>
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-white truncate">{activeUser.name}</p>
-                  <p className="text-[11px] font-mono text-cyan-300 truncate">
+                  <p className="text-[14px] font-semibold text-[#EEF3FA] truncate">{activeUser.name}</p>
+                  <p className="text-[13px] text-[#8C9BB3] truncate">
                     @{activeUser.username || 'student'}
                   </p>
                 </div>
@@ -735,24 +804,24 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                       setErrorMsg(null);
                       setSuccessMsg(null);
                     }}
-                    className={`min-h-[42px] flex items-center gap-2.5 sm:gap-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer shrink-0 md:w-full ${
+                    className={`min-h-[44px] flex items-center gap-2.5 sm:gap-3 px-3 py-2.5 rounded-[10px] text-left transition-colors cursor-pointer shrink-0 md:w-full ${
                       isActive
-                        ? 'bg-cyan-400 text-black font-bold shadow-[0_0_20px_rgba(0,240,255,0.3)]'
-                        : 'text-white/65 hover:text-white hover:bg-white/[0.05]'
+                        ? 'bg-[#38E1F2] text-[#04222A] font-semibold'
+                        : 'text-[#8C9BB3] hover:text-[#EEF3FA] hover:bg-[#162033]'
                     }`}
                   >
                     <Icon
                       className={`w-4 h-4 shrink-0 ${
-                        isActive ? 'text-black' : 'text-cyan-400'
+                        isActive ? 'text-[#04222A]' : 'text-[#8C9BB3]'
                       }`}
                     />
                     <div className="min-w-0">
-                      <div className="text-xs leading-tight whitespace-nowrap">
+                      <div className="text-[14px] leading-tight whitespace-nowrap">
                         {item.label}
                       </div>
                       <div
-                        className={`hidden md:block text-[10px] truncate mt-0.5 ${
-                          isActive ? 'text-black/75 font-medium' : 'text-white/40'
+                        className={`hidden md:block text-[13px] truncate mt-0.5 ${
+                          isActive ? 'text-[#04222A]/80 font-medium' : 'text-[#8C9BB3]/80'
                         }`}
                       >
                         {item.subtitle}
@@ -764,31 +833,31 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
             </div>
 
             {/* Bottom Logout / Reset Button (Desktop Sidebar) */}
-            <div className="hidden md:block pt-3 border-t border-white/10">
+            <div className="hidden md:block pt-3 border-t border-white/[0.08]">
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-300 hover:text-rose-200 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 transition-all cursor-pointer"
+                className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] text-[14px] font-medium text-red-200 hover:text-red-100 bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 transition-colors cursor-pointer"
               >
                 <LogOut className="w-4 h-4 shrink-0" />
-                <span>Logout</span>
+                <span>Sign out</span>
               </button>
             </div>
           </aside>
 
           {/* Right Content Pane */}
-          <div className="flex-1 p-4 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] overflow-y-auto space-y-4 text-xs text-white no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex-1 p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-y-auto space-y-5 text-[14px] text-[#EEF3FA] no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {errorMsg && (
-              <div className="p-3 bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl flex items-center gap-2.5 animate-in fade-in">
-                <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
-                <span className="text-[11px] leading-relaxed">{errorMsg}</span>
+              <div className="p-3.5 bg-red-500/10 border border-red-500/30 text-red-200 rounded-[10px] flex items-center gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+                <span className="text-[14px] leading-relaxed">{errorMsg}</span>
               </div>
             )}
 
             {successMsg && (
-              <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-xl flex items-center gap-2.5 animate-in fade-in">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
-                <span className="text-[11px] leading-relaxed">{successMsg}</span>
+              <div className="p-3.5 bg-[#162033] border border-[#38E1F2]/30 text-[#EEF3FA] rounded-[10px] flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[#38E1F2]" />
+                <span className="text-[14px] leading-relaxed">{successMsg}</span>
               </div>
             )}
 
@@ -796,47 +865,45 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                 TAB 1: STUDENT PROFILE (Identity, Photo & Bio)
                 ======================================================== */}
             {activeTab === 'profile' && (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 {/* Live Student Identity Card Preview */}
-                <div className="p-5 bg-white/[0.03] rounded-2xl border border-white/10 space-y-4 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-36 h-36 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none" />
-
+                <div className="p-5 bg-[#162033] rounded-[14px] border border-white/[0.08] space-y-4 relative overflow-hidden">
                   <div className="flex items-start gap-4">
                     <div className="relative">
                       {editAvatarUrl || activeUser.avatarUrl ? (
                         <img
                           src={editAvatarUrl || activeUser.avatarUrl}
                           alt={editName || activeUser.name}
-                          className="w-16 h-16 rounded-2xl object-cover border-2 border-cyan-400 shadow-[0_0_20px_rgba(0,240,255,0.25)]"
+                          className="w-16 h-16 rounded-[14px] object-cover border-2 border-[#38E1F2]"
                         />
                       ) : (
-                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500/20 to-blue-500/20 border-2 border-cyan-400/40 text-cyan-300 flex items-center justify-center font-bold text-2xl shadow-[0_0_20px_rgba(0,240,255,0.25)]">
+                        <div className="w-16 h-16 rounded-[14px] bg-[#101826] border border-white/[0.12] text-[#38E1F2] flex items-center justify-center font-semibold text-2xl">
                           {(editName || activeUser.name).charAt(0).toUpperCase()}
                         </div>
                       )}
                       <span
-                        className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-400 border-2 border-[#0d0f14]"
+                        className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#38E1F2] border-2 border-[#162033]"
                         title="Active student profile"
                       />
                     </div>
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-bold text-white text-base tracking-tight truncate">
+                        <h3 className="font-semibold text-[#EEF3FA] text-[18px] tracking-tight truncate">
                           {editName || activeUser.name}
                         </h3>
-                        <span className="text-cyan-300 font-mono text-xs">
+                        <span className="text-[#8C9BB3] text-[14px]">
                           @{(editUsername || activeUser.username || 'student').replace(/^@/, '')}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-2 mt-2 flex-wrap">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-md border border-emerald-400/20">
-                          <ShieldCheck className="w-3 h-3" />
-                          <span>Verified Student</span>
+                        <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#EEF3FA] bg-[#101826] px-2.5 py-1 rounded-[8px] border border-white/[0.08]">
+                          <ShieldCheck className="w-3.5 h-3.5 text-[#38E1F2]" />
+                          <span>Verified student</span>
                         </span>
 
-                        <span className="text-[11px] font-mono text-cyan-300 bg-cyan-400/10 px-2 py-0.5 rounded-md border border-cyan-400/20">
+                        <span className="text-[13px] text-[#8C9BB3] bg-[#101826] px-2.5 py-1 rounded-[8px] border border-white/[0.08]">
                           {getLevelLabel(
                             activeUser.educationLevel || activeUser.academicProfile?.educationLevel
                           )}
@@ -845,24 +912,24 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-white/70 text-xs">
-                    <div className="bg-white/[0.02] p-2.5 rounded-xl border border-white/5">
-                      <span className="text-[10px] text-white/40 block mb-0.5 font-jetbrains uppercase tracking-wider">
+                  <div className="pt-3 border-t border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[#8C9BB3] text-[14px]">
+                    <div className="bg-[#101826] p-3 rounded-[10px] border border-white/[0.08]">
+                      <span className="text-[13px] text-[#8C9BB3] block mb-0.5">
                         Institution / University
                       </span>
-                      <span className="font-semibold text-white truncate block">
+                      <span className="font-medium text-[#EEF3FA] truncate block">
                         {activeUser.academicProfile?.institution || activeUser.university}
                       </span>
                     </div>
-                    <div className="bg-white/[0.02] p-2.5 rounded-xl border border-white/5">
-                      <span className="text-[10px] text-white/40 block mb-0.5 font-jetbrains uppercase tracking-wider">
-                        Academic Year & Term
+                    <div className="bg-[#101826] p-3 rounded-[10px] border border-white/[0.08]">
+                      <span className="text-[13px] text-[#8C9BB3] block mb-0.5">
+                        Academic Year &amp; Term
                       </span>
-                      <span className="font-semibold text-white truncate block">
+                      <span className="font-medium text-[#EEF3FA] truncate block">
                         {activeUser.academicProfile?.academicYear ||
                           activeUser.academicYear ||
                           'Freshman (1st Year)'}{' '}
-                        •{' '}
+                        ·{' '}
                         {(activeUser.academicProfile?.semester || activeUser.semester) === 'semester_2'
                           ? 'Semester 2'
                           : 'Semester 1'}
@@ -873,37 +940,37 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
 
                   {/* Profile Edit Form */}
                   <form onSubmit={handleSaveProfile} className="space-y-4">
-                    <div className="p-4 bg-white/[0.03] border border-white/10 rounded-2xl space-y-3">
-                      <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                        <label className="text-xs font-bold text-white tracking-wide uppercase font-jetbrains flex items-center gap-2">
-                          <UserIcon className="w-4 h-4 text-cyan-400" />
-                          <span>Student Identity</span>
+                    <div className="p-4 sm:p-5 bg-[#162033] border border-white/[0.08] rounded-[14px] space-y-4">
+                      <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                        <label className="text-[15px] font-semibold text-[#EEF3FA] flex items-center gap-2">
+                          <UserIcon className="w-4 h-4 text-[#38E1F2]" />
+                          <span>Student identity</span>
                         </label>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-[11px] font-semibold text-white/80 mb-1">
-                            Display Name
+                          <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
+                            Display name
                           </label>
                           <input
                             type="text"
                             required
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className="w-full px-3 py-2 bg-white/[0.04] border border-white/10 rounded-xl text-white text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff] transition-all"
+                            className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#101826] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] text-[14px] focus:outline-none focus:border-[#38E1F2] transition-colors"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-white/80 mb-1 flex items-center justify-between">
-                            <span>Username Handle</span>
-                            <span className="text-cyan-300 font-mono text-[10px]">
+                          <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5 flex items-center justify-between">
+                            <span>Username handle</span>
+                            <span className="text-[#8C9BB3] text-[13px]">
                               {editUsername ? `@${editUsername.replace(/^@/, '')}` : '@handle'}
                             </span>
                           </label>
                           <div className="relative">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 font-mono">
+                            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8C9BB3]">
                               @
                             </span>
                             <input
@@ -912,7 +979,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                               onChange={(e) =>
                                 setEditUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g, ''))
                               }
-                              className="w-full pl-7 pr-3 py-2 bg-white/[0.04] border border-white/10 rounded-xl text-white text-xs font-mono focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff] transition-all"
+                              className="w-full min-h-[44px] pl-8 pr-3.5 py-2.5 bg-[#101826] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] text-[14px] focus:outline-none focus:border-[#38E1F2] transition-colors"
                             />
                           </div>
                         </div>
@@ -920,10 +987,10 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     </div>
 
                     {/* Profile Picture Selection */}
-                    <div className="p-4 bg-white/[0.03] border border-white/10 rounded-2xl space-y-3">
-                      <label className="block text-xs font-bold text-white tracking-wide uppercase font-jetbrains flex items-center gap-2">
-                        <Camera className="w-3.5 h-3.5 text-cyan-400" />
-                        <span>Profile Picture</span>
+                    <div className="p-4 sm:p-5 bg-[#162033] border border-white/[0.08] rounded-[14px] space-y-4">
+                      <label className="block text-[15px] font-semibold text-[#EEF3FA] flex items-center gap-2">
+                        <Camera className="w-4 h-4 text-[#38E1F2]" />
+                        <span>Profile picture</span>
                       </label>
 
                       <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
@@ -932,12 +999,12 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                             <img
                               src={editAvatarUrl}
                               alt="Avatar Preview"
-                              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-cyan-400 shadow-[0_0_20px_rgba(0,240,255,0.3)]"
+                              className="w-16 h-16 sm:w-20 sm:h-20 rounded-[14px] object-cover border-2 border-[#38E1F2]"
                             />
                           ) : (
-                            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/10 border-2 border-dashed border-white/20 text-white/50 flex flex-col items-center justify-center text-xs">
+                            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-[14px] bg-[#101826] border border-dashed border-white/[0.16] text-[#8C9BB3] flex flex-col items-center justify-center text-[13px]">
                               <UserIcon className="w-6 h-6 mb-0.5" />
-                              <span className="text-[10px]">No Photo</span>
+                              <span>No photo</span>
                             </div>
                           )}
                         </div>
@@ -954,45 +1021,45 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                             <button
                               type="button"
                               onClick={() => fileInputRef.current?.click()}
-                              className="py-1.5 px-3 bg-white/10 hover:bg-white/20 text-white font-medium rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1.5 active:scale-95"
+                              className="min-h-[36px] py-1.5 px-3 bg-[#101826] hover:border-white/[0.16] border border-white/[0.08] text-[#EEF3FA] font-medium rounded-[10px] text-[14px] transition-colors cursor-pointer flex items-center gap-1.5"
                             >
-                              <Upload className="w-3 h-3" />
-                              <span>Upload Custom Image</span>
+                              <Upload className="w-4 h-4 text-[#38E1F2]" />
+                              <span>Upload custom image</span>
                             </button>
 
                             {editAvatarUrl && (
                               <button
                                 type="button"
                                 onClick={() => setEditAvatarUrl('')}
-                                className="py-1.5 px-2.5 text-rose-300 hover:text-rose-200 text-xs transition-colors cursor-pointer"
+                                className="min-h-[36px] py-1.5 px-3 text-red-300 hover:text-red-200 text-[14px] transition-colors cursor-pointer"
                               >
-                                Reset Photo
+                                Reset photo
                               </button>
                             )}
                           </div>
 
                           <div className="w-full">
-                            <span className="text-[10px] text-white/60 block mb-2 font-jetbrains uppercase tracking-wider flex items-center justify-center sm:justify-start gap-1.5">
-                              <Sparkles className="w-3 h-3 text-cyan-400" />
-                              <span>Character Avatar Presets</span>
+                            <span className="text-[14px] text-[#8C9BB3] block mb-2 flex items-center justify-center sm:justify-start gap-1.5">
+                              <Sparkles className="w-3.5 h-3.5 text-[#38E1F2]" />
+                              <span>Character avatar presets</span>
                             </span>
-                            <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap p-2.5 rounded-xl bg-black/40 border border-white/10">
+                            <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap p-2.5 rounded-[10px] bg-[#101826] border border-white/[0.08]">
                               {AVATAR_PRESETS.map((preset) => (
                                 <button
                                   key={preset.name}
                                   type="button"
                                   onClick={() => setEditAvatarUrl(preset.url)}
                                   title={preset.name}
-                                  className={`w-10 h-10 rounded-xl overflow-hidden border p-1 transition-all duration-200 cursor-pointer bg-white/[0.04] active:scale-95 group relative ${
+                                  className={`w-10 h-10 rounded-[10px] overflow-hidden border p-1 transition-all cursor-pointer bg-[#162033] ${
                                     editAvatarUrl === preset.url
-                                      ? 'border-[#00f0ff] scale-105 shadow-[0_0_15px_rgba(0,240,255,0.45)] ring-2 ring-[#00f0ff]/60 bg-[#00f0ff]/15'
-                                      : 'border-white/15 opacity-80 hover:opacity-100 hover:border-white/35 hover:scale-105'
+                                      ? 'border-[#38E1F2] ring-2 ring-[#38E1F2]/50'
+                                      : 'border-white/[0.08] opacity-80 hover:opacity-100 hover:border-white/[0.16]'
                                   }`}
                                 >
                                   <img
                                     src={preset.url}
                                     alt={preset.name}
-                                    className="w-full h-full rounded-lg object-contain"
+                                    className="w-full h-full rounded-[6px] object-contain"
                                     loading="lazy"
                                   />
                                 </button>
@@ -1004,13 +1071,13 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     </div>
 
                     {/* Public Bio */}
-                    <div className="p-4 bg-white/[0.03] border border-white/10 rounded-2xl space-y-2">
+                    <div className="p-4 sm:p-5 bg-[#162033] border border-white/[0.08] rounded-[14px] space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-white tracking-wide uppercase font-jetbrains flex items-center gap-2">
-                          <FileText className="w-3.5 h-3.5 text-cyan-400" />
-                          <span>Public Description (Bio)</span>
+                        <label className="text-[15px] font-semibold text-[#EEF3FA] flex items-center gap-2">
+                          <FileText className="w-4 h-4 text-[#38E1F2]" />
+                          <span>Public description (Bio)</span>
                         </label>
-                        <span className="text-[10px] font-mono text-white/40">
+                        <span className="num text-[13px] text-[#8C9BB3]">
                           {editBio.length} / 300
                         </span>
                       </div>
@@ -1020,7 +1087,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                         maxLength={300}
                         value={editBio}
                         onChange={(e) => setEditBio(e.target.value)}
-                        className="w-full p-3 bg-white/[0.04] border border-white/10 rounded-xl text-white text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff] transition-all resize-none leading-relaxed"
+                        className="w-full p-3 bg-[#101826] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] text-[14px] focus:outline-none focus:border-[#38E1F2] transition-colors resize-none leading-relaxed"
                       />
                     </div>
 
@@ -1028,10 +1095,10 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                       <button
                         type="submit"
                         disabled={isSaving}
-                        className="py-2.5 px-5 text-xs font-bold text-black bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-50 rounded-xl transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.3)] flex items-center justify-center gap-2"
+                        className="w-full sm:w-auto min-h-[44px] py-2.5 px-6 text-[14px] font-semibold text-[#04222A] bg-[#38E1F2] hover:bg-[#5ce8f7] disabled:opacity-50 rounded-[10px] transition-colors cursor-pointer flex items-center justify-center gap-2"
                       >
                         <Check className="w-4 h-4" />
-                        <span>{isSaving ? 'Saving Profile...' : 'Save Profile Changes'}</span>
+                        <span>{isSaving ? 'Saving profile...' : 'Save changes'}</span>
                       </button>
                     </div>
                   </form>
@@ -1043,19 +1110,19 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                   ======================================================== */}
               {activeTab === 'academic' && (
                 <form onSubmit={handleSaveAcademicInfo} className="space-y-4">
-                  <div className="p-4 bg-white/[0.03] border border-white/10 rounded-2xl space-y-4">
-                    <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                      <label className="text-xs font-bold text-white tracking-wide uppercase font-jetbrains flex items-center gap-2">
-                        <GraduationCap className="w-4 h-4 text-cyan-400" />
+                  <div className="p-4 sm:p-5 bg-[#162033] border border-white/[0.08] rounded-[14px] space-y-5">
+                    <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                      <label className="text-[15px] font-semibold text-[#EEF3FA] flex items-center gap-2">
+                        <GraduationCap className="w-4 h-4 text-[#8C9BB3]" />
                         <span>Academic Hierarchy & Institution</span>
                       </label>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-white/80 uppercase tracking-wider mb-2 font-jetbrains">
+                      <label className="block text-[14px] font-medium text-[#EEF3FA] mb-2">
                         Education Level
                       </label>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                         {[
                           {
                             id: 'undergraduate',
@@ -1082,23 +1149,23 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                               onClick={() =>
                                 handleEducationLevelChange(lvl.id as EducationLevel)
                               }
-                              className={`p-2.5 text-left rounded-xl transition-all cursor-pointer border flex flex-col justify-between ${
+                              className={`min-h-[44px] p-3 text-left rounded-[10px] transition-colors cursor-pointer border flex flex-col justify-between focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
                                 isSelected
-                                  ? 'bg-cyan-400 text-black border-cyan-400 font-bold shadow-[0_0_15px_rgba(0,240,255,0.35)]'
-                                  : 'bg-white/[0.03] text-white/70 border-white/10 hover:border-white/25 hover:text-white'
+                                  ? 'bg-[#38E1F2] text-[#04222A] border-[#38E1F2] font-semibold'
+                                  : 'bg-[#101826] text-[#EEF3FA] border-white/[0.08] hover:border-white/[0.16]'
                               }`}
                             >
                               <div className="flex items-center justify-between mb-1">
-                                <span className="text-xs font-bold leading-tight">
+                                <span className="text-[14px] font-semibold leading-tight">
                                   {lvl.label}
                                 </span>
                                 {isSelected && (
-                                  <Check className="w-3.5 h-3.5 text-black shrink-0" />
+                                  <Check className="w-4 h-4 text-[#04222A] shrink-0" />
                                 )}
                               </div>
                               <span
-                                className={`text-[10px] ${
-                                  isSelected ? 'text-black/80 font-medium' : 'text-white/40'
+                                className={`text-[13px] ${
+                                  isSelected ? 'text-[#04222A]/85 font-medium' : 'text-[#8C9BB3]'
                                 }`}
                               >
                                 {lvl.desc}
@@ -1110,17 +1177,17 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     </div>
 
                     {educationLevel === 'undergraduate' && (
-                      <div className="p-4 bg-cyan-400/[0.03] border border-cyan-400/20 rounded-xl space-y-4">
-                        <div className="flex items-center gap-2 text-cyan-300 text-xs font-bold font-jetbrains">
-                          <Layers className="w-3.5 h-3.5" />
+                      <div className="p-4 bg-[#101826] border border-white/[0.08] rounded-[14px] space-y-4">
+                        <div className="flex items-center gap-2 text-[#EEF3FA] text-[14px] font-semibold">
+                          <Layers className="w-4 h-4 text-[#8C9BB3]" />
                           <span>Undergraduate Configuration</span>
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-white/80 mb-1.5">
+                          <label className="block text-[14px] font-medium text-[#EEF3FA] mb-2">
                             Academic Stage
                           </label>
-                          <div className="grid grid-cols-2 gap-2">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {[
                               {
                                 id: 'high_school',
@@ -1141,19 +1208,19 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                                   onClick={() =>
                                     setUndergraduateStage(stage.id as UndergraduateStage)
                                   }
-                                  className={`py-2 px-3 text-left rounded-xl transition-all cursor-pointer border ${
+                                  className={`min-h-[44px] py-2.5 px-3 text-left rounded-[10px] transition-colors cursor-pointer border focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
                                     isStageSelected
-                                      ? 'bg-white text-black border-white font-bold shadow-sm'
-                                      : 'bg-white/[0.04] text-white/70 border-white/10 hover:text-white'
+                                      ? 'bg-[#EEF3FA] text-[#04222A] border-[#EEF3FA] font-semibold'
+                                      : 'bg-[#162033] text-[#EEF3FA] border-white/[0.08] hover:border-white/[0.16]'
                                   }`}
                                 >
                                   <div className="flex items-center justify-between">
-                                    <span className="text-xs font-semibold">{stage.label}</span>
-                                    {isStageSelected && <Check className="w-3 h-3 text-black" />}
+                                    <span className="text-[14px] font-semibold">{stage.label}</span>
+                                    {isStageSelected && <Check className="w-4 h-4 text-[#04222A]" />}
                                   </div>
                                   <span
-                                    className={`text-[10px] ${
-                                      isStageSelected ? 'text-black/70' : 'text-white/40'
+                                    className={`text-[13px] ${
+                                      isStageSelected ? 'text-[#04222A]/80' : 'text-[#8C9BB3]'
                                     }`}
                                   >
                                     {stage.subtitle}
@@ -1179,10 +1246,10 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                         />
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-white/80 mb-1.5">
+                          <label className="block text-[14px] font-medium text-[#EEF3FA] mb-2">
                             Academic Year / Term
                           </label>
-                          <div className="grid grid-cols-2 gap-2">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {[
                               {
                                 id: 'semester_1',
@@ -1208,23 +1275,23 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                                         : 'Second Year (Term 2)'
                                     );
                                   }}
-                                  className={`py-2.5 px-3 text-left rounded-xl transition-all cursor-pointer border flex flex-col justify-between ${
+                                  className={`min-h-[44px] py-2.5 px-3 text-left rounded-[10px] transition-colors cursor-pointer border flex flex-col justify-between focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
                                     isSelected
-                                      ? 'bg-cyan-400 text-black border-cyan-400 font-bold shadow-[0_0_12px_rgba(0,240,255,0.3)]'
-                                      : 'bg-white/[0.04] text-white/70 border-white/10 hover:text-white'
+                                      ? 'bg-[#38E1F2] text-[#04222A] border-[#38E1F2] font-semibold'
+                                      : 'bg-[#162033] text-[#EEF3FA] border-white/[0.08] hover:border-white/[0.16]'
                                   }`}
                                 >
                                   <div className="flex items-center justify-between mb-0.5">
-                                    <span className="text-xs font-semibold">{sem.label}</span>
+                                    <span className="text-[14px] font-semibold">{sem.label}</span>
                                     {isSelected && (
-                                      <Check className="w-3.5 h-3.5 text-black shrink-0" />
+                                      <Check className="w-4 h-4 text-[#04222A] shrink-0" />
                                     )}
                                   </div>
                                   <span
-                                    className={`text-[10px] ${
+                                    className={`text-[13px] ${
                                       isSelected
-                                        ? 'text-black/80 font-medium'
-                                        : 'text-white/40'
+                                        ? 'text-[#04222A]/85 font-medium'
+                                        : 'text-[#8C9BB3]'
                                     }`}
                                   >
                                     {sem.subtitle}
@@ -1238,9 +1305,9 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     )}
 
                     {educationLevel === 'bachelors' && (
-                      <div className="p-4 bg-cyan-400/[0.03] border border-cyan-400/20 rounded-xl space-y-4">
-                        <div className="flex items-center gap-2 text-cyan-300 text-xs font-bold font-jetbrains">
-                          <BookOpen className="w-3.5 h-3.5" />
+                      <div className="p-4 bg-[#101826] border border-white/[0.08] rounded-[14px] space-y-4">
+                        <div className="flex items-center gap-2 text-[#EEF3FA] text-[14px] font-semibold">
+                          <BookOpen className="w-4 h-4 text-[#8C9BB3]" />
                           <span>Bachelor's Program</span>
                         </div>
 
@@ -1268,13 +1335,13 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-[11px] font-semibold text-white/80 mb-1">
+                            <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
                               Academic Year
                             </label>
                             <select
                               value={academicYear}
                               onChange={(e) => setAcademicYear(e.target.value)}
-                              className="w-full px-3.5 py-2.5 bg-[#12141a] border border-white/15 rounded-xl text-white text-xs focus:outline-none focus:border-[#00f0ff] cursor-pointer"
+                              className="w-full h-[44px] px-3.5 bg-[#162033] border border-white/[0.08] rounded-[10px] text-[#EEF3FA] text-[14px] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] cursor-pointer"
                             >
                               {UNDERGRAD_BACHELORS_YEARS.map((yr) => (
                                 <option key={yr} value={yr}>
@@ -1285,10 +1352,10 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                           </div>
 
                           <div>
-                            <label className="block text-[11px] font-semibold text-white/80 mb-1">
+                            <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
                               Semester
                             </label>
-                            <div className="grid grid-cols-2 gap-1.5">
+                            <div className="grid grid-cols-2 gap-2">
                               {[
                                 { id: 'semester_1', label: 'Semester 1' },
                                 { id: 'semester_2', label: 'Semester 2' }
@@ -1297,10 +1364,10 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                                   key={sem.id}
                                   type="button"
                                   onClick={() => setSemester(sem.id as AcademicSemester)}
-                                  className={`py-2 px-2 text-center rounded-xl font-medium text-xs transition-all cursor-pointer border ${
+                                  className={`h-[44px] px-2 text-center rounded-[10px] font-medium text-[14px] transition-colors cursor-pointer border focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
                                     semester === sem.id
-                                      ? 'bg-cyan-400 text-black border-cyan-400 font-bold'
-                                      : 'bg-white/[0.04] text-white/70 border-white/10 hover:text-white'
+                                      ? 'bg-[#38E1F2] text-[#04222A] border-[#38E1F2] font-semibold'
+                                      : 'bg-[#162033] text-[#EEF3FA] border-white/[0.08] hover:border-white/[0.16]'
                                   }`}
                                 >
                                   {sem.label}
@@ -1313,9 +1380,9 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     )}
 
                     {educationLevel === 'masters' && (
-                      <div className="p-4 bg-cyan-400/[0.03] border border-cyan-400/20 rounded-xl space-y-4">
-                        <div className="flex items-center gap-2 text-cyan-300 text-xs font-bold font-jetbrains">
-                          <Compass className="w-3.5 h-3.5" />
+                      <div className="p-4 bg-[#101826] border border-white/[0.08] rounded-[14px] space-y-4">
+                        <div className="flex items-center gap-2 text-[#EEF3FA] text-[14px] font-semibold">
+                          <Compass className="w-4 h-4 text-[#8C9BB3]" />
                           <span>Master's Program</span>
                         </div>
 
@@ -1343,19 +1410,19 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-[11px] font-semibold text-white/80 mb-1">
+                            <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
                               Academic Year
                             </label>
-                            <div className="grid grid-cols-2 gap-1.5">
+                            <div className="grid grid-cols-2 gap-2">
                               {MASTERS_YEARS.map((yr) => (
                                 <button
                                   key={yr}
                                   type="button"
                                   onClick={() => setAcademicYear(yr)}
-                                  className={`py-2 px-2 text-center rounded-xl font-medium text-xs transition-all cursor-pointer border ${
+                                  className={`h-[44px] px-2 text-center rounded-[10px] font-medium text-[14px] transition-colors cursor-pointer border focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
                                     academicYear === yr
-                                      ? 'bg-cyan-400 text-black border-cyan-400 font-bold'
-                                      : 'bg-white/[0.04] text-white/70 border-white/10 hover:text-white'
+                                      ? 'bg-[#38E1F2] text-[#04222A] border-[#38E1F2] font-semibold'
+                                      : 'bg-[#162033] text-[#EEF3FA] border-white/[0.08] hover:border-white/[0.16]'
                                   }`}
                                 >
                                   {yr}
@@ -1365,10 +1432,10 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                           </div>
 
                           <div>
-                            <label className="block text-[11px] font-semibold text-white/80 mb-1">
+                            <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
                               Semester
                             </label>
-                            <div className="grid grid-cols-2 gap-1.5">
+                            <div className="grid grid-cols-2 gap-2">
                               {[
                                 { id: 'semester_1', label: 'Semester 1' },
                                 { id: 'semester_2', label: 'Semester 2' }
@@ -1377,10 +1444,10 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                                   key={sem.id}
                                   type="button"
                                   onClick={() => setSemester(sem.id as AcademicSemester)}
-                                  className={`py-2 px-2 text-center rounded-xl font-medium text-xs transition-all cursor-pointer border ${
+                                  className={`h-[44px] px-2 text-center rounded-[10px] font-medium text-[14px] transition-colors cursor-pointer border focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
                                     semester === sem.id
-                                      ? 'bg-cyan-400 text-black border-cyan-400 font-bold'
-                                      : 'bg-white/[0.04] text-white/70 border-white/10 hover:text-white'
+                                      ? 'bg-[#38E1F2] text-[#04222A] border-[#38E1F2] font-semibold'
+                                      : 'bg-[#162033] text-[#EEF3FA] border-white/[0.08] hover:border-white/[0.16]'
                                   }`}
                                 >
                                   {sem.label}
@@ -1393,9 +1460,9 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     )}
 
                     {educationLevel === 'phd' && (
-                      <div className="p-4 bg-cyan-400/[0.03] border border-cyan-400/20 rounded-xl space-y-4">
-                        <div className="flex items-center gap-2 text-cyan-300 text-xs font-bold font-jetbrains">
-                          <Award className="w-3.5 h-3.5" />
+                      <div className="p-4 bg-[#101826] border border-white/[0.08] rounded-[14px] space-y-4">
+                        <div className="flex items-center gap-2 text-[#EEF3FA] text-[14px] font-semibold">
+                          <Award className="w-4 h-4 text-[#8C9BB3]" />
                           <span>PhD Program</span>
                         </div>
 
@@ -1423,19 +1490,19 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-[11px] font-semibold text-white/80 mb-1">
+                            <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
                               Academic Year
                             </label>
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                               {PHD_YEARS.map((yr) => (
                                 <button
                                   key={yr}
                                   type="button"
                                   onClick={() => setAcademicYear(yr)}
-                                  className={`py-2 px-1 text-center rounded-xl font-medium text-xs transition-all cursor-pointer border ${
+                                  className={`h-[44px] px-1 text-center rounded-[10px] font-medium text-[14px] transition-colors cursor-pointer border focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
                                     academicYear === yr
-                                      ? 'bg-cyan-400 text-black border-cyan-400 font-bold'
-                                      : 'bg-white/[0.04] text-white/70 border-white/10 hover:text-white'
+                                      ? 'bg-[#38E1F2] text-[#04222A] border-[#38E1F2] font-semibold'
+                                      : 'bg-[#162033] text-[#EEF3FA] border-white/[0.08] hover:border-white/[0.16]'
                                   }`}
                                 >
                                   {yr}
@@ -1445,10 +1512,10 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                           </div>
 
                           <div>
-                            <label className="block text-[11px] font-semibold text-white/80 mb-1">
+                            <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
                               Semester
                             </label>
-                            <div className="grid grid-cols-2 gap-1.5">
+                            <div className="grid grid-cols-2 gap-2">
                               {[
                                 { id: 'semester_1', label: 'Semester 1' },
                                 { id: 'semester_2', label: 'Semester 2' }
@@ -1457,10 +1524,10 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                                   key={sem.id}
                                   type="button"
                                   onClick={() => setSemester(sem.id as AcademicSemester)}
-                                  className={`py-2 px-2 text-center rounded-xl font-medium text-xs transition-all cursor-pointer border ${
+                                  className={`h-[44px] px-2 text-center rounded-[10px] font-medium text-[14px] transition-colors cursor-pointer border focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
                                     semester === sem.id
-                                      ? 'bg-cyan-400 text-black border-cyan-400 font-bold'
-                                      : 'bg-white/[0.04] text-white/70 border-white/10 hover:text-white'
+                                      ? 'bg-[#38E1F2] text-[#04222A] border-[#38E1F2] font-semibold'
+                                      : 'bg-[#162033] text-[#EEF3FA] border-white/[0.08] hover:border-white/[0.16]'
                                   }`}
                                 >
                                   {sem.label}
@@ -1477,10 +1544,10 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     <button
                       type="submit"
                       disabled={isSaving}
-                      className="py-2.5 px-5 text-xs font-bold text-black bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-50 rounded-xl transition-all cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.3)] flex items-center justify-center gap-2"
+                      className="w-full sm:w-auto h-[44px] px-6 text-[14px] font-semibold text-[#04222A] bg-[#38E1F2] hover:bg-[#38E1F2]/90 disabled:opacity-50 rounded-[10px] transition-colors cursor-pointer flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2"
                     >
                       <Check className="w-4 h-4" />
-                      <span>{isSaving ? 'Saving Academic Settings...' : 'Save Academic Settings'}</span>
+                      <span>{isSaving ? 'Saving changes...' : 'Save changes'}</span>
                     </button>
                   </div>
                 </form>
@@ -1490,33 +1557,27 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                   TAB 3: BACKGROUND FLARE & APPEARANCE
                   ======================================================== */}
               {activeTab === 'appearance' && (
-                <div className="p-4 sm:p-5 bg-white/[0.03] border border-white/10 rounded-2xl space-y-4">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                    <label className="text-xs font-bold text-white tracking-wide uppercase font-jetbrains flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-cyan-400" />
+                <div className="p-4 sm:p-5 bg-[#162033] border border-white/[0.08] rounded-[14px] space-y-4">
+                  <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                    <label className="text-[15px] font-semibold text-[#EEF3FA] flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-[#8C9BB3]" />
                       <span>Atmospheric Background Flare</span>
                     </label>
                     <button
                       type="button"
                       onClick={onResetFlare}
-                      className="text-[11px] text-white/60 hover:text-white flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer"
+                      className="h-[36px] text-[13px] text-[#8C9BB3] hover:text-[#EEF3FA] flex items-center gap-1.5 px-3 rounded-[8px] bg-[#101826] border border-white/[0.08] hover:border-white/[0.16] transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2"
                     >
-                      <RotateCcw className="w-3 h-3 text-cyan-400" />
+                      <RotateCcw className="w-3.5 h-3.5 text-[#8C9BB3]" />
                       <span>Reset Default</span>
                     </button>
                   </div>
 
                   {/* Lock / Unlock Toggle */}
-                  <div className="p-3.5 bg-black/50 border border-white/10 rounded-xl">
+                  <div className="p-4 bg-[#101826] border border-white/[0.08] rounded-[14px]">
                     <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div
-                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-all ${
-                            isFlareLocked
-                              ? 'bg-amber-500/15 border-amber-500/40 text-amber-400'
-                              : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
-                          }`}
-                        >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 border border-white/[0.08] bg-[#162033] text-[#EEF3FA]">
                           {isFlareLocked ? (
                             <Lock className="w-4 h-4" />
                           ) : (
@@ -1525,22 +1586,16 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-semibold text-white text-xs">
+                            <span className="font-semibold text-[#EEF3FA] text-[14px]">
                               {isFlareLocked
                                 ? 'Flare Corner & Color: Locked'
                                 : 'Flare Corner & Color: Dynamic'}
                             </span>
-                            <span
-                              className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${
-                                isFlareLocked
-                                  ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-                                  : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-                              }`}
-                            >
+                            <span className="text-[13px] px-2.5 py-0.5 rounded-[8px] border border-white/[0.08] bg-[#162033] text-[#8C9BB3]">
                               {isFlareLocked ? 'Frozen at Latest' : 'Interactive'}
                             </span>
                           </div>
-                          <p className="text-[11px] text-white/60 mt-0.5">
+                          <p className="text-[13px] text-[#8C9BB3] mt-0.5">
                             {isFlareLocked
                               ? 'The flare is locked at its latest position and color.'
                               : 'Clicking anywhere dynamically glides the flare to that corner and cycles hues.'}
@@ -1551,21 +1606,21 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                       <button
                         type="button"
                         onClick={() => onToggleFlareLock?.(!isFlareLocked)}
-                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 ${
-                          isFlareLocked ? 'bg-amber-500' : 'bg-white/20 hover:bg-white/30'
+                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
+                          isFlareLocked ? 'bg-[#38E1F2]' : 'bg-white/20 hover:bg-white/30'
                         }`}
                         role="switch"
                         aria-checked={isFlareLocked}
                       >
                         <span
-                          className={`pointer-events-none inline-flex items-center justify-center h-5 w-5 rounded-full bg-black shadow-md transition-transform duration-200 ${
+                          className={`pointer-events-none inline-flex items-center justify-center h-5 w-5 rounded-full bg-[#0A1019] shadow-md transition-transform duration-200 ${
                             isFlareLocked ? 'translate-x-5' : 'translate-x-0'
                           }`}
                         >
                           {isFlareLocked ? (
-                            <Lock className="w-3 h-3 text-amber-300 stroke-[2.5]" />
+                            <Lock className="w-3 h-3 text-[#38E1F2] stroke-[2.5]" />
                           ) : (
-                            <Unlock className="w-3 h-3 text-white/90 stroke-[2.5]" />
+                            <Unlock className="w-3 h-3 text-[#EEF3FA] stroke-[2.5]" />
                           )}
                         </span>
                       </button>
@@ -1573,13 +1628,13 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                   </div>
 
                   {/* Brightness Intensity Slider */}
-                  <div className="p-3.5 bg-black/40 border border-white/10 rounded-xl space-y-3">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-white/90 flex items-center gap-1.5">
-                        <Sliders className="w-3.5 h-3.5 text-cyan-400" />
+                  <div className="p-4 bg-[#101826] border border-white/[0.08] rounded-[14px] space-y-3">
+                    <div className="flex items-center justify-between text-[14px]">
+                      <span className="font-medium text-[#EEF3FA] flex items-center gap-2">
+                        <Sliders className="w-4 h-4 text-[#8C9BB3]" />
                         <span>Brightness Intensity</span>
                       </span>
-                      <span className="text-[11px] font-mono font-bold text-cyan-300 bg-cyan-400/10 px-2.5 py-0.5 rounded-full border border-cyan-400/30">
+                      <span className="num text-[13px] font-medium text-[#EEF3FA] bg-[#162033] px-2.5 py-0.5 rounded-[8px] border border-white/[0.08]">
                         {Math.round(rayBrightness * 100)}%
                       </span>
                     </div>
@@ -1592,14 +1647,14 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                         step={0.05}
                         value={rayBrightness}
                         onChange={(e) => onChangeRayBrightness?.(parseFloat(e.target.value))}
-                        className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-white/15 accent-[#00f0ff] focus:outline-none"
+                        className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-white/15 accent-[#38E1F2] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2]"
                       />
-                      <div className="grid grid-cols-2 sm:flex items-center justify-between gap-1.5 pt-0.5">
+                      <div className="grid grid-cols-2 sm:flex items-center justify-between gap-2 pt-0.5">
                         {[
-                          { label: 'Subtle (25%)', value: 0.25 },
-                          { label: 'Default (50%)', value: 0.5 },
-                          { label: 'Balanced (75%)', value: 0.75 },
-                          { label: 'Bright (100%)', value: 1.0 },
+                          { label: 'Subtle', pct: '25%', value: 0.25 },
+                          { label: 'Default', pct: '50%', value: 0.5 },
+                          { label: 'Balanced', pct: '75%', value: 0.75 },
+                          { label: 'Bright', pct: '100%', value: 1.0 },
                         ].map((preset) => {
                           const isSelected = Math.abs(rayBrightness - preset.value) < 0.03;
                           return (
@@ -1607,13 +1662,13 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                               key={preset.label}
                               type="button"
                               onClick={() => onChangeRayBrightness?.(preset.value)}
-                              className={`flex-1 min-h-[36px] py-1.5 px-2 rounded-lg text-[10px] font-mono transition-all cursor-pointer border text-center truncate ${
+                              className={`flex-1 min-h-[36px] py-1.5 px-2.5 rounded-[8px] text-[13px] transition-colors cursor-pointer border text-center truncate focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
                                 isSelected
-                                  ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-300 font-bold'
-                                  : 'bg-white/[0.03] border-white/10 text-white/50 hover:text-white hover:bg-white/10'
+                                  ? 'bg-[#38E1F2] border-[#38E1F2] text-[#04222A] font-semibold'
+                                  : 'bg-[#162033] border-white/[0.08] text-[#8C9BB3] hover:text-[#EEF3FA] hover:border-white/[0.16]'
                               }`}
                             >
-                              {preset.label}
+                              {preset.label} (<span className="num">{preset.pct}</span>)
                             </button>
                           );
                         })}
@@ -1623,12 +1678,12 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
 
                   {/* Origin / Position Selector */}
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-white/80 flex items-center gap-1.5">
-                        <Compass className="w-3.5 h-3.5 text-cyan-400" />
+                    <div className="flex items-center justify-between text-[14px]">
+                      <span className="font-medium text-[#EEF3FA] flex items-center gap-2">
+                        <Compass className="w-4 h-4 text-[#8C9BB3]" />
                         <span>Position / Origin</span>
                       </span>
-                      <span className="text-[10px] font-mono text-cyan-300 bg-cyan-400/10 px-2 py-0.5 rounded border border-cyan-400/20">
+                      <span className="text-[13px] text-[#8C9BB3] bg-[#101826] px-2.5 py-0.5 rounded-[8px] border border-white/[0.08]">
                         {rayOrigin}
                       </span>
                     </div>
@@ -1640,13 +1695,13 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                             key={opt.value}
                             type="button"
                             onClick={() => onChangeRayOrigin?.(opt.value)}
-                            className={`py-2 px-2.5 rounded-xl text-[11px] font-medium border text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                            className={`min-h-[44px] py-2 px-3 rounded-[10px] text-[14px] font-medium border text-center transition-colors cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
                               isSelected
-                                ? 'bg-cyan-500/15 border-cyan-400/60 text-cyan-300 font-semibold'
-                                : 'bg-white/[0.02] border-white/10 text-white/60 hover:text-white hover:bg-white/5'
+                                ? 'bg-[#38E1F2] border-[#38E1F2] text-[#04222A] font-semibold'
+                                : 'bg-[#101826] border-white/[0.08] text-[#8C9BB3] hover:text-[#EEF3FA] hover:border-white/[0.16]'
                             }`}
                           >
-                            {isSelected && <Check className="w-3 h-3 text-cyan-400 shrink-0" />}
+                            {isSelected && <Check className="w-4 h-4 text-[#04222A] shrink-0" />}
                             <span className="truncate">{opt.label}</span>
                           </button>
                         );
@@ -1654,16 +1709,16 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Color Palette Swatches & RGB Selection */}
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-white/80 flex items-center gap-1.5">
-                        <Palette className="w-3.5 h-3.5 text-cyan-400" />
+                  {/* Color Palette Swatches & Color Selection Grid */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-[14px]">
+                      <span className="font-medium text-[#EEF3FA] flex items-center gap-2">
+                        <Palette className="w-4 h-4 text-[#8C9BB3]" />
                         <span>Color Tint</span>
                       </span>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <span
-                          className="w-3.5 h-3.5 rounded-full border border-white/40 shadow-sm shrink-0"
+                          className="w-3.5 h-3.5 rounded-full border border-white/30 shrink-0"
                           style={
                             rayColor.toLowerCase() === 'rgb'
                               ? {
@@ -1673,79 +1728,137 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                               : { backgroundColor: rayColor }
                           }
                         />
-                        <span className="text-[11px] font-mono text-white/80 font-medium">
-                          {rayColor.toLowerCase() === '#9ca3af'
-                            ? 'Ash Grey (Default)'
-                            : rayColor.toLowerCase() === 'rgb'
-                            ? 'RGB Spectrum'
-                            : rayColor.toUpperCase()}
+                        <span className="text-[13px] text-[#8C9BB3] font-medium">
+                          {FLARE_PRESET_COLORS.find((c) => c.hex.toLowerCase() === rayColor.toLowerCase())?.name ||
+                            rayColor.toUpperCase()}
                         </span>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {FLARE_PRESET_COLORS.map((color) => {
-                        const isSelected = rayColor.toLowerCase() === color.hex.toLowerCase();
-                        return (
-                          <button
-                            key={color.hex}
-                            type="button"
-                            onClick={() => onChangeRayColor?.(color.hex)}
-                            className={`p-2 rounded-xl text-[11px] font-medium border transition-all cursor-pointer flex items-center gap-2 ${
-                              isSelected
-                                ? color.isRgb
-                                  ? 'bg-gradient-to-r from-rose-500/20 via-emerald-500/20 to-cyan-500/20 border-cyan-400/60 text-white font-semibold'
-                                  : 'bg-white/10 border-white/40 text-white font-semibold'
-                                : 'bg-white/[0.02] border-white/10 text-white/60 hover:text-white hover:bg-white/5'
-                            }`}
-                          >
-                            <span
-                              className="w-3.5 h-3.5 rounded-full shrink-0 border border-white/30"
-                              style={
-                                color.isRgb
-                                  ? {
-                                      background:
-                                        'conic-gradient(from 0deg, #ff0055, #ffaa00, #00ff66, #00f0ff, #7c3aed, #ff0055)'
+                    {(() => {
+                      const isCustomGridColor = !FLARE_PRESET_COLORS.some(
+                        (c) => c.hex.toLowerCase() === rayColor.toLowerCase()
+                      );
+                      return (
+                        <>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            {FLARE_PRESET_COLORS.map((color) => {
+                              const isSelected = rayColor.toLowerCase() === color.hex.toLowerCase();
+                              return (
+                                <button
+                                  key={color.hex}
+                                  type="button"
+                                  onClick={() => onChangeRayColor?.(color.hex)}
+                                  className={`min-h-[44px] p-2.5 rounded-[10px] text-[13px] font-medium border transition-colors cursor-pointer flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
+                                    isSelected
+                                      ? 'bg-[#162033] border-[#38E1F2] text-[#EEF3FA] font-semibold'
+                                      : 'bg-[#101826] border-white/[0.08] text-[#8C9BB3] hover:text-[#EEF3FA] hover:border-white/[0.16]'
+                                  }`}
+                                >
+                                  <span
+                                    className="w-3.5 h-3.5 rounded-full shrink-0 border border-white/30"
+                                    style={
+                                      color.isRgb
+                                        ? {
+                                            background:
+                                              'conic-gradient(from 0deg, #ff0055, #ffaa00, #00ff66, #00f0ff, #7c3aed, #ff0055)'
+                                          }
+                                        : { backgroundColor: color.hex }
                                     }
-                                  : { backgroundColor: color.hex }
-                              }
-                            />
-                            <span className="truncate">{color.name}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                                  />
+                                  <span className="truncate">{color.name}</span>
+                                </button>
+                              );
+                            })}
 
-                    {/* Custom RGB Color Picker */}
-                    <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-black/40 border border-white/10">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div
-                          className="w-4 h-4 rounded-md shrink-0 border border-white/30"
-                          style={{
-                            background:
-                              'linear-gradient(135deg, #ff0055 0%, #00ff66 50%, #00f0ff 100%)'
-                          }}
-                        />
-                        <span className="text-[11px] text-white/75 font-medium truncate">
-                          Custom RGB Color Picker
-                        </span>
-                      </div>
-                      <label className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 cursor-pointer transition-colors shrink-0">
-                        <input
-                          type="color"
-                          value={
-                            rayColor.startsWith('#') && rayColor.length === 7
-                              ? rayColor
-                              : '#00f0ff'
-                          }
-                          onChange={(e) => onChangeRayColor?.(e.target.value)}
-                          className="w-4 h-4 rounded cursor-pointer bg-transparent border-0 p-0"
-                        />
-                        <span className="text-[10px] font-mono text-cyan-300">
-                          {rayColor.startsWith('#') ? rayColor.toUpperCase() : 'Pick RGB'}
-                        </span>
-                      </label>
-                    </div>
+                            <button
+                              type="button"
+                              aria-expanded={isColorGridOpen}
+                              onClick={() => setIsColorGridOpen((prev) => !prev)}
+                              className={`min-h-[44px] p-2.5 rounded-[10px] text-[13px] font-medium border transition-colors cursor-pointer flex items-center justify-between gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
+                                isColorGridOpen || isCustomGridColor
+                                  ? 'bg-[#162033] border-[#38E1F2] text-[#EEF3FA] font-semibold'
+                                  : 'bg-[#101826] border-white/[0.08] text-[#8C9BB3] hover:text-[#EEF3FA] hover:border-white/[0.16]'
+                              }`}
+                            >
+                              <span className="flex items-center gap-2 min-w-0">
+                                {isCustomGridColor ? (
+                                  <span
+                                    className="w-3.5 h-3.5 rounded-full shrink-0 border border-white/30"
+                                    style={{ backgroundColor: rayColor }}
+                                  />
+                                ) : (
+                                  <span className="grid grid-cols-2 gap-0.5 w-3.5 h-3.5 shrink-0">
+                                    <span className="rounded-[2px] bg-[#38E1F2]" />
+                                    <span className="rounded-[2px] bg-[#f43f5e]" />
+                                    <span className="rounded-[2px] bg-[#facc15]" />
+                                    <span className="rounded-[2px] bg-[#a78bfa]" />
+                                  </span>
+                                )}
+                                <span className="truncate">Color Grid</span>
+                              </span>
+                              <ChevronDown
+                                className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
+                                  isColorGridOpen ? 'rotate-180' : ''
+                                }`}
+                              />
+                            </button>
+                          </div>
+
+                          {isColorGridOpen && (
+                            <div className="p-3.5 rounded-[10px] bg-[#101826] border border-white/[0.08] space-y-3">
+                              <div className="grid grid-cols-4 xs:grid-cols-6 sm:grid-cols-9 gap-2" role="group" aria-label="Color selection grid">
+                                {FLARE_COLOR_GRID_SWATCHES.map((swatch) => {
+                                  const isSwatchActive = rayColor.toLowerCase() === swatch.hex.toLowerCase();
+                                  return (
+                                    <button
+                                      key={swatch.hex}
+                                      type="button"
+                                      title={`${swatch.name} (${swatch.hex.toUpperCase()})`}
+                                      aria-label={`Select ${swatch.name}`}
+                                      aria-pressed={isSwatchActive}
+                                      onClick={() => onChangeRayColor?.(swatch.hex)}
+                                      className={`h-9 w-full rounded-[8px] border transition-transform cursor-pointer flex items-center justify-center ${
+                                        isSwatchActive
+                                          ? 'border-[#EEF3FA] ring-2 ring-[#38E1F2] scale-105'
+                                          : 'border-white/20 hover:border-white/50'
+                                      }`}
+                                      style={{ backgroundColor: swatch.hex }}
+                                    >
+                                      {isSwatchActive && (
+                                        <Check className="w-3.5 h-3.5 text-[#0A1019] drop-shadow-[0_0_2px_rgba(255,255,255,0.9)]" />
+                                      )}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+
+                              {/* Custom RGB Color Picker */}
+                              <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/[0.08]">
+                                <span className="text-[13px] text-[#8C9BB3] font-medium truncate">
+                                  Custom color picker
+                                </span>
+                                <label className="min-h-[36px] flex items-center gap-2 px-3 py-1 rounded-[8px] bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] cursor-pointer transition-colors shrink-0">
+                                  <input
+                                    type="color"
+                                    value={
+                                      rayColor.startsWith('#') && rayColor.length === 7
+                                        ? rayColor
+                                        : '#38E1F2'
+                                    }
+                                    onChange={(e) => onChangeRayColor?.(e.target.value)}
+                                    className="w-4 h-4 rounded cursor-pointer bg-transparent border-0 p-0"
+                                  />
+                                  <span className="num text-[13px] text-[#EEF3FA]">
+                                    {rayColor.startsWith('#') ? rayColor.toUpperCase() : '#38E1F2'}
+                                  </span>
+                                </label>
+                              </div>
+                            </div>
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               )}
@@ -1756,21 +1869,21 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
               {activeTab === 'account' && (
                 <div className="space-y-4">
                   {/* Privacy & Study Preferences */}
-                  <div className="p-4 bg-white/[0.03] border border-white/10 rounded-2xl space-y-3">
-                    <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                      <label className="text-xs font-bold text-white tracking-wide uppercase font-jetbrains flex items-center gap-2">
-                        <ShieldCheck className="w-4 h-4 text-cyan-400" />
+                  <div className="p-4 sm:p-5 bg-[#162033] border border-white/[0.08] rounded-[14px] space-y-3">
+                    <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                      <label className="text-[15px] font-semibold text-[#EEF3FA] flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4 text-[#8C9BB3]" />
                         <span>Privacy & Contributor Preferences</span>
                       </label>
                     </div>
 
                     <div className="space-y-2.5">
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-black/40 border border-white/10">
+                      <div className="flex items-center justify-between gap-3 p-3.5 rounded-[10px] bg-[#101826] border border-white/[0.08]">
                         <div>
-                          <p className="text-xs font-semibold text-white">
+                          <p className="text-[14px] font-semibold text-[#EEF3FA]">
                             Display Verified Student Badge on Uploads
                           </p>
-                          <p className="text-[11px] text-white/50">
+                          <p className="text-[13px] text-[#8C9BB3]">
                             Shows your @handle and verified status on study materials you share
                           </p>
                         </div>
@@ -1786,24 +1899,24 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                               );
                             } catch {}
                           }}
-                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors ${
-                            publicBadgeEnabled ? 'bg-cyan-400' : 'bg-white/20'
+                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
+                            publicBadgeEnabled ? 'bg-[#38E1F2]' : 'bg-white/20'
                           }`}
                         >
                           <span
-                            className={`inline-block h-5 w-5 rounded-full bg-black transition-transform ${
+                            className={`inline-block h-5 w-5 rounded-full bg-[#0A1019] transition-transform ${
                               publicBadgeEnabled ? 'translate-x-5' : 'translate-x-0'
                             }`}
                           />
                         </button>
                       </div>
 
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-black/40 border border-white/10">
+                      <div className="flex items-center justify-between gap-3 p-3.5 rounded-[10px] bg-[#101826] border border-white/[0.08]">
                         <div>
-                          <p className="text-xs font-semibold text-white">
+                          <p className="text-[14px] font-semibold text-[#EEF3FA]">
                             Show University & Program Affiliation
                           </p>
-                          <p className="text-[11px] text-white/50">
+                          <p className="text-[13px] text-[#8C9BB3]">
                             Displays your institution and degree tier alongside your profile
                           </p>
                         </div>
@@ -1816,12 +1929,12 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                               localStorage.setItem('xeusar_pref_uni_badge', JSON.stringify(next));
                             } catch {}
                           }}
-                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors ${
-                            showUniOnNotes ? 'bg-cyan-400' : 'bg-white/20'
+                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2 ${
+                            showUniOnNotes ? 'bg-[#38E1F2]' : 'bg-white/20'
                           }`}
                         >
                           <span
-                            className={`inline-block h-5 w-5 rounded-full bg-black transition-transform ${
+                            className={`inline-block h-5 w-5 rounded-full bg-[#0A1019] transition-transform ${
                               showUniOnNotes ? 'translate-x-5' : 'translate-x-0'
                             }`}
                           />
@@ -1835,7 +1948,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="w-full min-h-[44px] py-3 px-4 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full h-[44px] px-4 rounded-[10px] text-[14px] font-semibold text-red-200 bg-red-500/10 hover:bg-red-500/15 border border-red-500/30 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-2"
                     >
                       <LogOut className="w-4 h-4" />
                       <span>Sign Out of Session</span>

@@ -8,7 +8,6 @@ import {
   Plus,
   X,
   AlertCircle,
-  Sparkles,
   MapPin
 } from 'lucide-react';
 import { University } from '../../types/index.ts';
@@ -33,7 +32,7 @@ interface HecUniversitySelectProps {
 export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
   value,
   onChange,
-  placeholder = 'Select HEC-recognized university or institution...',
+  placeholder = 'Select HEC-recognized university or institution',
   label,
   required = false,
   className = '',
@@ -76,7 +75,6 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
 
   const allUniversities = useMemo(() => getAllHecUniversities(), [isOpen, isCustomFormOpen]);
 
-  // Find currently selected university object if available
   const selectedUni = useMemo(() => {
     if (!value) return null;
     const clean = value.toLowerCase().trim();
@@ -90,16 +88,12 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
     );
   }, [value, allUniversities]);
 
-  // Filtered universities based on search and pills
   const filteredUniversities = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     return allUniversities.filter(u => {
-      // Sector filter
       if (sectorFilter !== 'All' && u.sector !== sectorFilter) return false;
-      // Province filter
       if (provinceFilter !== 'All' && u.province !== provinceFilter) return false;
 
-      // Text search
       if (!q) return true;
       const matchName = u.name.toLowerCase().includes(q);
       const matchShort = u.shortName.toLowerCase().includes(q);
@@ -160,14 +154,14 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
   return (
     <div className={`relative ${className}`} ref={containerRef}>
       {label && (
-        <label className="block text-[11px] font-semibold text-white/80 mb-1 flex items-center justify-between">
-          <span className="flex items-center gap-1.5">
-            <Building2 className="w-3.5 h-3.5 text-cyan-400" />
+        <label className="block text-[14px] font-medium text-[#EEF3FA] mb-2 flex items-center justify-between gap-2 flex-wrap">
+          <span className="flex items-center gap-2">
+            <Building2 className="w-4 h-4 text-[#8C9BB3]" />
             <span>{label}</span>
           </span>
-          <span className="text-[10px] text-cyan-300 font-mono flex items-center gap-1">
-            <ShieldCheck className="w-3 h-3 text-emerald-400" />
-            <span>HEC Master Directory</span>
+          <span className="text-[13px] text-[#8C9BB3] inline-flex items-center gap-1">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#8C9BB3]" />
+            <span>HEC directory</span>
           </span>
         </label>
       )}
@@ -176,47 +170,42 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-3.5 py-2.5 bg-white/[0.04] hover:bg-white/[0.07] border border-white/15 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 rounded-xl text-left text-xs transition-all flex items-center justify-between gap-2 cursor-pointer shadow-inner group"
+        className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#162033] hover:border-white/[0.16] border border-white/[0.08] focus:border-[#38E1F2] rounded-[10px] text-left text-[15px] transition-colors flex items-center justify-between gap-2.5 cursor-pointer"
       >
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="w-6 h-6 rounded-lg bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-cyan-400 shrink-0 group-hover:scale-105 transition-transform">
-            <Building2 className="w-3.5 h-3.5" />
+          <div className="w-7 h-7 rounded-[8px] bg-[#101826] border border-white/[0.08] flex items-center justify-center text-[#8C9BB3] shrink-0">
+            <Building2 className="w-4 h-4" />
           </div>
 
           {selectedUni ? (
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-semibold text-white truncate">
+                <span className="font-medium text-[#EEF3FA] truncate">
                   {selectedUni.name}
                 </span>
                 {selectedUni.shortName && (
-                  <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-cyan-400/10 border border-cyan-400/20 text-cyan-300">
-                    {selectedUni.shortName}
-                  </span>
-                )}
-                {selectedUni.isCustom && (
-                  <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300">
-                    Pending Verification
+                  <span className="text-[13px] text-[#8C9BB3]">
+                    ({selectedUni.shortName})
                   </span>
                 )}
               </div>
-              <span className="text-[10px] text-white/40 block truncate">
-                {selectedUni.location || selectedUni.city} • {selectedUni.sector || 'HEC Institution'}
+              <span className="text-[13px] text-[#8C9BB3] block truncate">
+                {selectedUni.location || selectedUni.city} · {selectedUni.sector || 'HEC Institution'}
               </span>
             </div>
           ) : value ? (
             <div className="min-w-0 flex-1">
-              <span className="font-medium text-white truncate block">{value}</span>
-              <span className="text-[10px] text-amber-300/80 font-mono">Custom Institution</span>
+              <span className="font-medium text-[#EEF3FA] truncate block">{value}</span>
+              <span className="text-[13px] text-[#8C9BB3]">Custom institution</span>
             </div>
           ) : (
-            <span className="text-white/40 truncate">{placeholder}</span>
+            <span className="text-[#8C9BB3] truncate">{placeholder}</span>
           )}
         </div>
 
         <ChevronDown
-          className={`w-4 h-4 text-white/40 transition-transform shrink-0 ${
-            isOpen ? 'rotate-180 text-cyan-400' : ''
+          className={`w-4 h-4 text-[#8C9BB3] transition-transform shrink-0 ${
+            isOpen ? 'rotate-180 text-[#EEF3FA]' : ''
           }`}
         />
       </button>
@@ -234,89 +223,82 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
 
       {/* Dropdown Panel */}
       {isOpen && (
-        <div className="absolute z-50 left-0 right-0 mt-2 bg-[#0d0f14]/98 border border-white/15 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.85)] backdrop-blur-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150 font-outfit">
-          {/* Cyan top accent */}
-          <div className="h-0.5 bg-gradient-to-r from-cyan-500/20 via-cyan-400 to-cyan-500/20" />
-
+        <div className="absolute z-50 left-0 right-0 mt-2 bg-[#101826] border border-white/[0.16] rounded-[14px] shadow-[0_24px_56px_rgba(0,0,0,0.85)] overflow-hidden font-outfit">
           {/* Search Bar */}
-          <div className="p-3 border-b border-white/10 bg-white/[0.02]">
+          <div className="p-3 border-b border-white/[0.08]">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#8C9BB3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search by institution name, acronym (e.g. NUST, FAST), or city..."
-                className="w-full pl-8 pr-8 py-2 bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-white/30 text-xs focus:outline-none focus:border-cyan-400 transition-colors"
+                placeholder="Search by institution name, acronym, or city"
+                className="w-full min-h-[44px] pl-10 pr-9 bg-[#162033] border border-white/[0.08] rounded-[10px] text-[#EEF3FA] placeholder-[#8C9BB3] text-[14px] focus:outline-none focus:border-[#38E1F2]"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
+                  aria-label="Clear university search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8C9BB3] hover:text-[#EEF3FA] cursor-pointer p-1"
                 >
-                  <X className="w-3 h-3" />
+                  <X className="w-4 h-4" />
                 </button>
               )}
             </div>
 
-            {/* Quick Filter Pills */}
-            <div className="flex items-center gap-1.5 mt-2.5 overflow-x-auto no-scrollbar pb-0.5 text-[10px]">
-              <div className="flex items-center gap-1 shrink-0 bg-white/[0.03] p-0.5 rounded-lg border border-white/10">
-                {(['All', 'Public', 'Private'] as const).map(sec => (
-                  <button
-                    key={sec}
-                    type="button"
-                    onClick={() => setSectorFilter(sec)}
-                    className={`px-2 py-0.5 rounded-md font-medium transition-all ${
-                      sectorFilter === sec
-                        ? 'bg-cyan-400 text-black font-bold'
-                        : 'text-white/60 hover:text-white'
-                    }`}
-                  >
-                    {sec === 'All' ? 'All Sectors' : `${sec} Sector`}
-                  </button>
-                ))}
-              </div>
+            {/* Filter Chips */}
+            <div className="flex flex-wrap items-center gap-1.5 mt-3 text-[13px]">
+              {(['All', 'Public', 'Private'] as const).map(sec => (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => setSectorFilter(sec)}
+                  className={`h-8 px-2.5 rounded-[8px] border font-medium transition-colors cursor-pointer ${
+                    sectorFilter === sec
+                      ? 'bg-[#EEF3FA] text-[#0A1019] border-[#EEF3FA]'
+                      : 'bg-[#162033] text-[#8C9BB3] border-white/[0.08] hover:text-[#EEF3FA]'
+                  }`}
+                >
+                  {sec === 'All' ? 'All sectors' : sec}
+                </button>
+              ))}
 
-              {/* Province Pill Selector */}
-              <div className="flex items-center gap-1 shrink-0">
-                {provinces.slice(0, 5).map(prov => (
-                  <button
-                    key={prov}
-                    type="button"
-                    onClick={() => setProvinceFilter(prov)}
-                    className={`px-2 py-0.5 rounded-lg border transition-all ${
-                      provinceFilter === prov
-                        ? 'bg-white/20 text-white border-white/40 font-semibold'
-                        : 'bg-white/[0.02] border-white/5 text-white/50 hover:text-white'
-                    }`}
-                  >
-                    {prov === 'All' ? 'All Regions' : prov}
-                  </button>
-                ))}
-              </div>
+              {provinces.slice(0, 5).map(prov => (
+                <button
+                  key={prov}
+                  type="button"
+                  onClick={() => setProvinceFilter(prov)}
+                  className={`h-8 px-2.5 rounded-[8px] border transition-colors cursor-pointer ${
+                    provinceFilter === prov
+                      ? 'bg-[#EEF3FA] text-[#0A1019] border-[#EEF3FA] font-medium'
+                      : 'bg-transparent border-white/[0.08] text-[#8C9BB3] hover:text-[#EEF3FA]'
+                  }`}
+                >
+                  {prov === 'All' ? 'All regions' : prov}
+                </button>
+              ))}
             </div>
           </div>
 
           {/* List of Universities */}
-          <div className="max-h-60 sm:max-h-68 overflow-y-auto p-1.5 space-y-1 no-scrollbar">
+          <div className="max-h-60 overflow-y-auto p-2 space-y-1">
             {filteredUniversities.length === 0 ? (
               <div className="py-6 px-4 text-center">
-                <Building2 className="w-8 h-8 text-white/20 mx-auto mb-2" />
-                <p className="text-xs font-semibold text-white/70">No matching HEC university found</p>
-                <p className="text-[11px] text-white/40 mt-1 max-w-xs mx-auto">
-                  Can't find your specific college or degree institute in the master registry?
+                <Building2 className="w-7 h-7 text-[#8C9BB3] mx-auto mb-2" />
+                <p className="text-[15px] font-medium text-[#EEF3FA]">No matching institution found</p>
+                <p className="text-[14px] text-[#8C9BB3] mt-1 max-w-xs mx-auto">
+                  Add a custom college or university below if yours is not listed.
                 </p>
                 {allowCustom && (
                   <button
                     type="button"
                     onClick={() => setIsCustomFormOpen(true)}
-                    className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+                    className="mt-3 h-10 px-4 bg-[#162033] hover:border-white/[0.16] text-[#EEF3FA] border border-white/[0.08] rounded-[10px] text-[14px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add Custom / Other Institution</span>
+                    <Plus className="w-4 h-4" />
+                    <span>Add custom institution</span>
                   </button>
                 )}
               </div>
@@ -331,55 +313,39 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
                     key={uni.id}
                     type="button"
                     onClick={() => handleSelect(uni)}
-                    className={`w-full text-left p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-between gap-3 border ${
+                    className={`w-full text-left p-3 rounded-[10px] transition-colors cursor-pointer flex items-center justify-between gap-3 border ${
                       isSelected
-                        ? 'bg-cyan-400/[0.12] border-cyan-400/50 text-white shadow-[0_0_15px_rgba(0,240,255,0.15)]'
-                        : 'bg-white/[0.02] border-transparent hover:bg-white/[0.05] hover:border-white/10 text-white/80 hover:text-white'
+                        ? 'bg-[#162033] border-white/[0.16] text-[#EEF3FA]'
+                        : 'bg-transparent border-transparent hover:bg-[#162033] text-[#EEF3FA]'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                        <span className="font-semibold text-xs leading-tight">
+                        <span className="font-medium text-[14px] leading-snug">
                           {uni.name}
                         </span>
                         {uni.shortName && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-white/10 text-cyan-300 border border-white/10">
-                            {uni.shortName}
-                          </span>
-                        )}
-                        {uni.sector && (
-                          <span className="text-[9px] px-1.5 py-0.2 rounded bg-white/5 border border-white/10 text-white/60">
-                            {uni.sector}
-                          </span>
-                        )}
-                        {uni.isCustom && (
-                          <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">
-                            Custom
+                          <span className="text-[13px] text-[#8C9BB3]">
+                            · {uni.shortName}
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2 text-[10px] text-white/40 truncate">
-                        <span className="flex items-center gap-1">
-                          <MapPin className="w-2.5 h-2.5 text-cyan-400 shrink-0" />
+                      <div className="flex items-center gap-2 text-[13px] text-[#8C9BB3] truncate">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">{uni.city || uni.location}</span>
                         </span>
-                        {uni.hecRecognized && (
-                          <span className="text-emerald-400 flex items-center gap-0.5 font-mono">
-                            <ShieldCheck className="w-2.5 h-2.5 shrink-0" />
-                            <span>HEC Verified</span>
-                          </span>
-                        )}
+                        {uni.sector && <span>· {uni.sector}</span>}
+                        {uni.hecRecognized && <span>· HEC verified</span>}
                       </div>
                     </div>
 
-                    <div className="shrink-0 flex items-center gap-1.5">
-                      {isSelected ? (
-                        <div className="w-5 h-5 rounded-full bg-cyan-400 text-black flex items-center justify-center">
-                          <Check className="w-3 h-3 stroke-[3]" />
-                        </div>
-                      ) : (
-                        <span className="text-[10px] text-white/30 font-mono">Select</span>
+                    <div className="shrink-0">
+                      {isSelected && (
+                        <span className="w-6 h-6 rounded-full bg-[#EEF3FA] text-[#0A1019] flex items-center justify-center">
+                          <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                        </span>
                       )}
                     </div>
                   </button>
@@ -388,19 +354,19 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
             )}
           </div>
 
-          {/* Footer Action: Custom / Other Institution */}
+          {/* Footer Action */}
           {allowCustom && (
-            <div className="p-2.5 border-t border-white/10 bg-white/[0.02] flex items-center justify-between">
-              <span className="text-[10px] text-white/40">
-                Can't find your institution?
+            <div className="p-3 border-t border-white/[0.08] bg-[#101826] flex items-center justify-between gap-2">
+              <span className="text-[13px] text-[#8C9BB3]">
+                Not on the list?
               </span>
               <button
                 type="button"
                 onClick={() => setIsCustomFormOpen(true)}
-                className="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 transition-colors flex items-center gap-1 cursor-pointer hover:underline"
+                className="text-[14px] font-medium text-[#EEF3FA] hover:text-[#38E1F2] transition-colors inline-flex items-center gap-1 cursor-pointer"
               >
-                <Plus className="w-3 h-3" />
-                <span>Custom / Other Institution</span>
+                <Plus className="w-4 h-4" />
+                <span>Add custom institution</span>
               </button>
             </div>
           )}
@@ -409,19 +375,16 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
 
       {/* Custom Institution Modal Flow */}
       {isCustomFormOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md font-outfit animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto bg-[#0c0d12] border-t sm:border border-white/15 rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-white">
-            <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-cyan-500 via-amber-400 to-cyan-500" />
-
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md font-outfit">
+          <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto bg-[#101826] border border-white/[0.16] rounded-t-[14px] sm:rounded-[14px] shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[#EEF3FA]">
             <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm tracking-tight">Add Custom / Other Institution</h3>
-                  <p className="text-[11px] text-white/50">Register an unlisted college or university</p>
-                </div>
+              <div>
+                <h3 className="font-semibold text-[18px] tracking-[-0.02em]">
+                  Add custom institution
+                </h3>
+                <p className="text-[14px] text-[#8C9BB3] mt-0.5">
+                  Register an unlisted college or university
+                </p>
               </div>
               <button
                 type="button"
@@ -430,33 +393,23 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
                   setCustomError(null);
                 }}
                 aria-label="Close modal"
-                className="min-w-[40px] min-h-[40px] p-2 text-white/40 hover:text-white rounded-xl flex items-center justify-center"
+                className="min-w-[40px] min-h-[40px] p-2 text-[#8C9BB3] hover:text-[#EEF3FA] rounded-[10px] flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Explanatory Banner */}
-            <div className="p-3 bg-white/[0.03] border border-white/10 rounded-xl mb-4 text-[11px] text-white/70 space-y-1 leading-relaxed">
-              <p className="flex items-center gap-1.5 font-medium text-amber-300">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>Pending Verification Directory</span>
-              </p>
-              <p className="text-white/50">
-                Entering a custom institution creates an unverified campus directory mapped strictly to your academic profile. It will immediately unlock and appear in Explore so your classmates can find and join it.
-              </p>
-            </div>
-
             {customError && (
-              <div className="p-2.5 mb-3 bg-rose-500/10 border border-rose-500/30 text-rose-300 rounded-xl text-[11px]">
-                {customError}
+              <div className="p-3 mb-4 bg-[#162033] border border-white/[0.16] text-[#EEF3FA] rounded-[10px] text-[14px] flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{customError}</span>
               </div>
             )}
 
-            <form onSubmit={handleCreateCustom} className="space-y-3.5">
+            <form onSubmit={handleCreateCustom} className="space-y-4">
               <div>
-                <label className="block text-[11px] font-semibold text-white/80 mb-1">
-                  Full Institution / College Name *
+                <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
+                  Full institution or college name
                 </label>
                 <input
                   type="text"
@@ -464,47 +417,45 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
                   value={customName}
                   onChange={e => setCustomName(e.target.value)}
                   placeholder="e.g. Government Postgraduate College Sialkot"
-                  className="w-full min-h-[42px] px-3 py-2 bg-white/[0.04] border border-white/15 rounded-xl text-xs text-white placeholder-white/30 focus:outline-none focus:border-cyan-400 transition-colors"
+                  className="w-full min-h-[44px] px-3.5 bg-[#162033] border border-white/[0.08] rounded-[10px] text-[15px] text-[#EEF3FA] placeholder-[#8C9BB3] focus:outline-none focus:border-[#38E1F2]"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-semibold text-white/80 mb-1">
-                    City / District
-                  </label>
-                  <input
-                    type="text"
-                    value={customCity}
-                    onChange={e => setCustomCity(e.target.value)}
-                    placeholder="e.g. Sialkot, Rawalpindi"
-                    className="w-full min-h-[42px] px-3 py-2 bg-white/[0.04] border border-white/15 rounded-xl text-xs text-white placeholder-white/30 focus:outline-none focus:border-cyan-400 transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-white/80 mb-1">
-                    Province / Region
-                  </label>
-                  <select
-                    value={customProvince}
-                    onChange={e => setCustomProvince(e.target.value)}
-                    className="w-full min-h-[42px] px-2.5 py-2 bg-[#12141a] border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:border-cyan-400 transition-colors"
-                  >
-                    <option value="Punjab">Punjab</option>
-                    <option value="Sindh">Sindh</option>
-                    <option value="Islamabad">Islamabad (ICT)</option>
-                    <option value="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</option>
-                    <option value="Balochistan">Balochistan</option>
-                    <option value="Azad Jammu & Kashmir">AJK</option>
-                    <option value="Gilgit-Baltistan">Gilgit-Baltistan</option>
-                  </select>
-                </div>
+              <div>
+                <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
+                  City or district
+                </label>
+                <input
+                  type="text"
+                  value={customCity}
+                  onChange={e => setCustomCity(e.target.value)}
+                  placeholder="e.g. Sialkot, Rawalpindi"
+                  className="w-full min-h-[44px] px-3.5 bg-[#162033] border border-white/[0.08] rounded-[10px] text-[15px] text-[#EEF3FA] placeholder-[#8C9BB3] focus:outline-none focus:border-[#38E1F2]"
+                />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-white/80 mb-1.5">
-                  Sector Classification
+                <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
+                  Province or region
+                </label>
+                <select
+                  value={customProvince}
+                  onChange={e => setCustomProvince(e.target.value)}
+                  className="w-full min-h-[44px] px-3 bg-[#162033] border border-white/[0.08] rounded-[10px] text-[15px] text-[#EEF3FA] focus:outline-none focus:border-[#38E1F2]"
+                >
+                  <option value="Punjab">Punjab</option>
+                  <option value="Sindh">Sindh</option>
+                  <option value="Islamabad">Islamabad (ICT)</option>
+                  <option value="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</option>
+                  <option value="Balochistan">Balochistan</option>
+                  <option value="Azad Jammu & Kashmir">AJK</option>
+                  <option value="Gilgit-Baltistan">Gilgit-Baltistan</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5">
+                  Sector
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {(['Public', 'Private'] as const).map(sec => (
@@ -512,32 +463,32 @@ export const HecUniversitySelect: React.FC<HecUniversitySelectProps> = ({
                       key={sec}
                       type="button"
                       onClick={() => setCustomSector(sec)}
-                      className={`min-h-[42px] py-2 px-3 rounded-xl border text-xs font-semibold transition-all ${
+                      className={`min-h-[44px] px-3 rounded-[10px] border text-[14px] font-medium transition-colors cursor-pointer ${
                         customSector === sec
-                          ? 'bg-cyan-400 text-black border-cyan-400 font-bold shadow-sm'
-                          : 'bg-white/[0.04] text-white/60 border-white/10 hover:text-white'
+                          ? 'bg-[#EEF3FA] text-[#0A1019] border-[#EEF3FA]'
+                          : 'bg-[#162033] text-[#8C9BB3] border-white/[0.08] hover:text-[#EEF3FA]'
                       }`}
                     >
-                      {sec} Sector
+                      {sec}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-2 flex items-center gap-2">
+              <div className="pt-2 flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setIsCustomFormOpen(false)}
-                  className="flex-1 min-h-[44px] py-2 px-3 bg-white/5 hover:bg-white/10 text-white/70 rounded-xl text-xs transition-colors"
+                  className="flex-1 min-h-[44px] px-4 border border-white/[0.16] hover:bg-[#162033] text-[#EEF3FA] rounded-[10px] text-[15px] font-medium transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 min-h-[44px] py-2 px-3 bg-cyan-400 hover:bg-cyan-300 text-black font-bold rounded-xl text-xs transition-all shadow-[0_0_15px_rgba(0,240,255,0.3)] flex items-center justify-center gap-1.5 active:scale-98"
+                  className="flex-1 min-h-[44px] px-4 bg-[#38E1F2] hover:brightness-105 text-[#04222A] font-semibold rounded-[10px] text-[15px] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Link &amp; Unlock Campus</span>
+                  <Check className="w-4 h-4" />
+                  <span>Save institution</span>
                 </button>
               </div>
             </form>

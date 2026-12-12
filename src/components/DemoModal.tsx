@@ -152,20 +152,20 @@ export const DemoModal: React.FC<DemoModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="xeusar-demo-modal-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-150 font-outfit"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#0A1019]/85 backdrop-blur-md font-outfit"
     >
-      <div className="glass-card bg-[#0a0a0a]/95 border-t sm:border border-white/20 w-full max-w-3xl rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-[0_28px_90px_rgba(0,0,0,0.92)] flex flex-col text-white max-h-[92dvh] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <div className="bg-[#101826] border-t sm:border border-white/[0.08] w-full max-w-3xl rounded-t-[14px] sm:rounded-[14px] overflow-hidden shadow-2xl flex flex-col text-[#EEF3FA] max-h-[92dvh] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         {/* Header */}
-        <header className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-8 h-8 rounded-lg bg-cyan-400/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300 shrink-0">
+        <header className="px-6 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-9 h-9 rounded-[10px] bg-[#162033] border border-white/[0.08] flex items-center justify-center text-[#38E1F2] shrink-0">
               <Film className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 id="xeusar-demo-modal-title" className="font-bold text-sm sm:text-base tracking-tight truncate">
-                Xeusar Commercial &amp; Platform Tour
+              <h3 id="xeusar-demo-modal-title" className="font-semibold text-[16px] tracking-tight truncate text-[#EEF3FA]">
+                Xeusar commercial &amp; platform tour
               </h3>
-              <p className="text-[11px] sm:text-xs text-white/50 truncate">
+              <p className="text-[14px] text-[#8C9BB3] truncate">
                 Watch or download the official Xeusar commercial in MP4 or MP3
               </p>
             </div>
@@ -173,30 +173,30 @@ export const DemoModal: React.FC<DemoModalProps> = ({
 
           <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-between sm:justify-end">
             {/* Switch between Promo Ad Video & Interactive Tour */}
-            <div className="flex items-center bg-white/[0.04] border border-white/10 rounded-xl p-0.5 text-xs">
+            <div className="flex items-center bg-[#162033] border border-white/[0.08] rounded-[10px] p-1 text-[14px]">
               <button
                 type="button"
                 onClick={() => setViewMode('video')}
-                className={`min-h-[38px] px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+                className={`min-h-[36px] px-3 rounded-[8px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
                   viewMode === 'video'
-                    ? 'bg-cyan-400 text-black font-bold'
-                    : 'text-white/65 hover:text-white'
+                    ? 'bg-[#38E1F2] text-[#04222A] font-semibold'
+                    : 'text-[#8C9BB3] hover:text-[#EEF3FA]'
                 }`}
               >
-                <Play className="w-3 h-3 fill-current" />
-                <span>Ad Video</span>
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>Ad video</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('tour')}
-                className={`min-h-[38px] px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+                className={`min-h-[36px] px-3 rounded-[8px] font-medium transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
                   viewMode === 'tour'
-                    ? 'bg-cyan-400 text-black font-bold'
-                    : 'text-white/65 hover:text-white'
+                    ? 'bg-[#38E1F2] text-[#04222A] font-semibold'
+                    : 'text-[#8C9BB3] hover:text-[#EEF3FA]'
                 }`}
               >
-                <Sparkles className="w-3 h-3" />
-                <span>Feature Tour</span>
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Feature tour</span>
               </button>
             </div>
 
@@ -204,7 +204,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close demo modal"
-              className="min-w-[40px] min-h-[40px] p-2 text-white/50 hover:text-white rounded-xl transition-colors cursor-pointer flex items-center justify-center"
+              className="min-w-[44px] min-h-[44px] p-2 text-[#8C9BB3] hover:text-[#EEF3FA] rounded-[10px] transition-colors cursor-pointer flex items-center justify-center"
             >
               <X className="w-5 h-5" />
             </button>
@@ -212,10 +212,10 @@ export const DemoModal: React.FC<DemoModalProps> = ({
         </header>
 
         {/* Body */}
-        <div className="p-4 sm:p-7 overflow-y-auto space-y-4">
+        <div className="p-6 overflow-y-auto space-y-4">
           {viewMode === 'video' ? (
             <>
-              <div className="relative rounded-2xl overflow-hidden bg-black border border-cyan-400/25 shadow-[0_0_40px_rgba(0,229,255,0.14)] aspect-video group">
+              <div className="relative rounded-[14px] overflow-hidden bg-[#0A1019] border border-white/[0.08] aspect-video group">
                 <video
                   ref={videoRef}
                   src={AD_VIDEO_URL}
@@ -231,7 +231,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                   onError={() =>
                     setVideoError('Unable to stream video preview directly. You can download the MP4 or MP3 below.')
                   }
-                  className="w-full h-full object-contain bg-black"
+                  className="w-full h-full object-contain bg-[#0A1019]"
                 >
                   <source src={AD_VIDEO_URL} type="video/mp4" />
                   Your browser does not support embedded MP4 playback.
@@ -242,10 +242,10 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                   <button
                     type="button"
                     onClick={handleToggleMute}
-                    className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/80 hover:bg-black border border-cyan-400/45 text-cyan-300 text-xs font-semibold backdrop-blur-md transition-all cursor-pointer shadow-lg"
+                    className="min-h-[36px] absolute top-3 right-3 inline-flex items-center gap-1.5 px-3.5 rounded-[10px] bg-[#101826] border border-white/[0.16] text-[#EEF3FA] text-[14px] font-medium transition-colors cursor-pointer"
                   >
-                    <VolumeX className="w-3.5 h-3.5" />
-                    <span>Tap for Sound</span>
+                    <VolumeX className="w-4 h-4 text-[#38E1F2]" />
+                    <span>Tap for sound</span>
                   </button>
                 )}
 
@@ -254,9 +254,9 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                     type="button"
                     onClick={handleToggleMute}
                     aria-label="Mute video"
-                    className="opacity-0 group-hover:opacity-100 absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/75 border border-white/20 text-white/80 hover:text-white text-xs backdrop-blur-md transition-all cursor-pointer"
+                    className="opacity-0 group-hover:opacity-100 absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] bg-[#101826] border border-white/[0.16] text-[#8C9BB3] hover:text-[#EEF3FA] text-[14px] transition-all cursor-pointer"
                   >
-                    <Volume2 className="w-3.5 h-3.5" />
+                    <Volume2 className="w-4 h-4" />
                   </button>
                 )}
 
@@ -266,38 +266,38 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                     type="button"
                     onClick={handleTogglePlay}
                     aria-label="Play Xeusar Commercial"
-                    className="absolute inset-0 flex items-center justify-center bg-black/35 hover:bg-black/20 transition-colors cursor-pointer"
+                    className="absolute inset-0 flex items-center justify-center bg-[#0A1019]/50 hover:bg-[#0A1019]/30 transition-colors cursor-pointer"
                   >
-                    <span className="w-16 h-16 rounded-full bg-cyan-400 text-black flex items-center justify-center shadow-[0_0_30px_rgba(0,229,255,0.55)] hover:scale-105 transition-transform">
-                      <Play className="w-7 h-7 fill-black ml-0.5" />
+                    <span className="w-16 h-16 rounded-full bg-[#38E1F2] text-[#04222A] flex items-center justify-center shadow-lg">
+                      <Play className="w-7 h-7 fill-[#04222A] ml-0.5" />
                     </span>
                   </button>
                 )}
 
                 {videoError && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-black/85">
-                    <p className="text-xs sm:text-sm text-white/80 mb-4">{videoError}</p>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#101826]">
+                    <p className="text-[15px] text-[#EEF3FA] mb-4">{videoError}</p>
                     <a
                       href={AD_VIDEO_URL}
                       download="Xeusar_Commercial.mp4"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-cyan-400 text-black text-xs font-bold"
+                      className="min-h-[44px] inline-flex items-center gap-2 px-5 rounded-[10px] bg-[#38E1F2] text-[#04222A] text-[14px] font-semibold"
                     >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Download MP4 Video</span>
+                      <Download className="w-4 h-4" />
+                      <span>Download MP4 video</span>
                     </a>
                   </div>
                 )}
               </div>
 
               {/* Companion MP3 Audio Bar */}
-              <div className="p-3 sm:p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <div className="w-8 h-8 rounded-xl bg-cyan-400/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+              <div className="p-4 rounded-[14px] bg-[#162033] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3 shrink-0">
+                  <div className="w-9 h-9 rounded-[10px] bg-[#101826] border border-white/[0.08] flex items-center justify-center text-[#38E1F2]">
                     <Music className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-white">Commercial Voiceover &amp; Music (MP3)</div>
-                    <div className="text-[11px] text-white/50">192 kbps Stereo Audio · 0:31</div>
+                    <div className="text-[14px] font-semibold text-[#EEF3FA]">Commercial voiceover &amp; music (MP3)</div>
+                    <div className="text-[13px] text-[#8C9BB3] num">192 kbps stereo · 0:31</div>
                   </div>
                 </div>
                 <audio
@@ -313,17 +313,17 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                   <a
                     href={AD_VIDEO_URL}
                     download="Xeusar_Commercial.mp4"
-                    className="flex-1 sm:flex-initial min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-all cursor-pointer whitespace-nowrap"
+                    className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-2 px-4 rounded-[10px] bg-[#162033] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/[0.16] text-[14px] font-medium text-[#EEF3FA] transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <Download className="w-3.5 h-3.5 text-cyan-300" />
+                    <Download className="w-4 h-4 text-[#8C9BB3]" />
                     <span>Download MP4</span>
                   </a>
                   <a
                     href={AD_AUDIO_URL}
                     download="Xeusar_Commercial.mp3"
-                    className="flex-1 sm:flex-initial min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-400/35 text-xs font-semibold text-cyan-200 transition-all cursor-pointer whitespace-nowrap"
+                    className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-2 px-4 rounded-[10px] bg-[#162033] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/[0.16] text-[14px] font-medium text-[#EEF3FA] transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <Download className="w-3.5 h-3.5 text-cyan-300" />
+                    <Download className="w-4 h-4 text-[#8C9BB3]" />
                     <span>Download MP3</span>
                   </a>
                   <button
@@ -332,10 +332,10 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                       onClose();
                       onLaunchUpload();
                     }}
-                    className="w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white/[0.04] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white/85 transition-all cursor-pointer whitespace-nowrap"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-4 rounded-[10px] bg-[#162033] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/[0.16] text-[14px] font-medium text-[#EEF3FA] transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <Upload className="w-3.5 h-3.5 text-cyan-300" />
-                    <span>Quick Upload</span>
+                    <Upload className="w-4 h-4 text-[#8C9BB3]" />
+                    <span>Quick upload</span>
                   </button>
                 </div>
 
@@ -345,10 +345,10 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                     onClose();
                     onLaunchLibrary();
                   }}
-                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold text-black bg-white hover:bg-white/90 rounded-full transition-all cursor-pointer shadow-md whitespace-nowrap"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 text-[14px] font-semibold text-[#04222A] bg-[#38E1F2] hover:opacity-90 rounded-[10px] transition-opacity cursor-pointer whitespace-nowrap"
                 >
-                  <span>Launch Study Library</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>Explore Study Library</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </>
@@ -362,36 +362,36 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                     type="button"
                     onClick={() => setActiveStep(idx)}
                     aria-label={`Step ${idx + 1}`}
-                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    className={`h-1.5 rounded-full transition-colors cursor-pointer ${
                       activeStep === idx
-                        ? 'bg-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.8)]'
-                        : 'bg-white/20 hover:bg-white/40'
+                        ? 'bg-[#38E1F2]'
+                        : 'bg-[#162033] hover:bg-white/25'
                     }`}
                   />
                 ))}
               </div>
 
               {/* Step Detail Card */}
-              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+              <div className="p-6 rounded-[14px] bg-[#162033] border border-white/[0.08] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-widest text-cyan-300/80 font-jetbrains">
-                    Feature Spotlight
+                  <span className="text-[14px] font-medium text-[#8C9BB3]">
+                    Feature spotlight
                   </span>
-                  <span className="text-xs text-white/60 font-mono">
+                  <span className="text-[13px] text-[#8C9BB3] num">
                     {activeStep + 1} / {steps.length}
                   </span>
                 </div>
 
-                <h4 className="text-xl font-bold text-white">
+                <h4 className="text-[20px] font-semibold text-[#EEF3FA]">
                   {steps[activeStep].title}
                 </h4>
 
-                <p className="text-sm text-white/75 leading-relaxed">
+                <p className="text-[15px] text-[#8C9BB3] leading-relaxed">
                   {steps[activeStep].desc}
                 </p>
 
-                <div className="pt-2 flex items-center gap-2 text-xs text-emerald-400 font-medium">
-                  <CheckCircle2 className="w-4 h-4" />
+                <div className="pt-2 flex items-center gap-2 text-[14px] text-[#EEF3FA] font-medium">
+                  <CheckCircle2 className="w-4 h-4 text-[#38E1F2]" />
                   <span>{steps[activeStep].highlight}</span>
                 </div>
               </div>
@@ -403,7 +403,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                     type="button"
                     onClick={() => setActiveStep(prev => Math.max(0, prev - 1))}
                     disabled={activeStep === 0}
-                    className="px-4 py-2 text-xs font-semibold text-white/60 hover:text-white disabled:opacity-30 rounded-lg transition-colors cursor-pointer"
+                    className="min-h-[44px] px-4 text-[14px] font-medium text-[#8C9BB3] hover:text-[#EEF3FA] disabled:opacity-30 rounded-[10px] transition-colors cursor-pointer"
                   >
                     Previous
                   </button>
@@ -411,9 +411,9 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                     type="button"
                     onClick={() => setActiveStep(prev => Math.min(steps.length - 1, prev + 1))}
                     disabled={activeStep === steps.length - 1}
-                    className="px-4 py-2 text-xs font-semibold text-white bg-white/10 hover:bg-white/20 disabled:opacity-30 rounded-lg transition-colors cursor-pointer"
+                    className="min-h-[44px] px-4 text-[14px] font-medium text-[#EEF3FA] bg-[#162033] hover:bg-white/[0.08] border border-white/[0.08] disabled:opacity-30 rounded-[10px] transition-colors cursor-pointer"
                   >
-                    Next Feature
+                    Next feature
                   </button>
                 </div>
 
@@ -423,10 +423,10 @@ export const DemoModal: React.FC<DemoModalProps> = ({
                     onClose();
                     onLaunchLibrary();
                   }}
-                  className="w-full sm:w-auto px-5 py-2.5 text-xs font-bold text-black bg-white hover:bg-white/90 rounded-full transition-all cursor-pointer shadow-md inline-flex items-center justify-center gap-1.5"
+                  className="w-full sm:w-auto min-h-[44px] px-5 text-[14px] font-semibold text-[#04222A] bg-[#38E1F2] hover:opacity-90 rounded-[10px] transition-opacity cursor-pointer inline-flex items-center justify-center gap-2"
                 >
-                  <span>Launch Study Library</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>Explore Study Library</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </div>

@@ -353,47 +353,47 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
   }
 
   return (
-    <div className="relative z-10 flex-1 flex flex-col justify-center items-center px-4 py-6 sm:py-16 pb-24 md:pb-16 font-outfit">
+    <div className="relative z-10 flex-1 flex flex-col justify-center items-center px-6 py-8 sm:py-16 pb-24 md:pb-16 font-outfit">
       <div className="w-full max-w-md">
         {/* Top Back to Xeusar Navigation */}
-        <div className="flex items-center justify-between mb-5 sm:mb-6">
+        <div className="flex items-center justify-between mb-6">
           <button
             type="button"
             onClick={onBackToHome}
-            className="min-h-[40px] inline-flex items-center gap-2 text-xs font-medium text-white/60 hover:text-white transition-colors cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-2 text-[14px] font-medium text-[#8C9BB3] hover:text-[#EEF3FA] transition-colors cursor-pointer rounded-[10px] px-1"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-4 h-4" />
             <span>Back to Xeusar</span>
           </button>
 
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-white rounded-lg flex items-center justify-center">
-              <GraduationCap className="w-4 h-4 text-black" />
+            <div className="w-7 h-7 bg-[#EEF3FA] rounded-[8px] flex items-center justify-center">
+              <GraduationCap className="w-4 h-4 text-[#0A1019]" />
             </div>
-            <span className="text-sm font-bold tracking-tight uppercase text-white">
+            <span className="text-[15px] font-semibold tracking-tight text-[#EEF3FA]">
               Xeusar
             </span>
           </div>
         </div>
 
         {/* Main Card */}
-        <div className="bg-[#080a0f]/95 border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.9)] backdrop-blur-2xl">
-          {/* External Callback Feedback Banner (e.g. Expired / Invalid Verification Link or Confirmation Success) */}
+        <div className="bg-[#101826] border border-white/[0.08] rounded-[14px] p-6 sm:p-8 shadow-2xl">
+          {/* External Callback Feedback Banner */}
           {externalBannerMessage && (
             <div
               role={externalBannerMessage.type === 'error' ? 'alert' : 'status'}
-              className={`mb-5 p-3.5 rounded-xl text-xs flex items-start gap-2.5 border ${
+              className={`mb-6 p-4 rounded-[10px] text-[14px] flex items-start gap-2.5 border ${
                 externalBannerMessage.type === 'error'
-                  ? 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+                  ? 'bg-red-500/10 border-red-500/30 text-red-200'
                   : externalBannerMessage.type === 'success'
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
-                  : 'bg-cyan-500/10 border-cyan-500/30 text-cyan-200'
+                  ? 'bg-[#162033] border-[#38E1F2]/30 text-[#EEF3FA]'
+                  : 'bg-[#162033] border-white/[0.12] text-[#EEF3FA]'
               }`}
             >
               {externalBannerMessage.type === 'error' ? (
-                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
               ) : (
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-[#38E1F2] shrink-0 mt-0.5" />
               )}
               <div className="flex-1 leading-relaxed">{externalBannerMessage.text}</div>
             </div>
@@ -401,8 +401,8 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
 
           {/* Header */}
           <div className="mb-6">
-            <div className="inline-flex items-center gap-1.5 text-cyan-300 text-[10px] font-mono uppercase tracking-[0.18em] mb-2">
-              <ShieldCheck className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-2 text-[#8C9BB3] text-[14px] font-medium mb-2">
+              <ShieldCheck className="w-4 h-4 text-[#38E1F2]" />
               <span>
                 {mode === 'login'
                   ? 'Xeusar Account Access'
@@ -412,14 +412,14 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
               </span>
             </div>
 
-            <h1 className="text-2xl font-bold text-white tracking-tight">
+            <h1 className="text-[28px] font-semibold text-[#EEF3FA] tracking-[-0.03em] leading-tight">
               {mode === 'login'
                 ? 'Log in to Xeusar'
                 : mode === 'forgot-password'
                 ? 'Reset your password'
                 : 'Choose a new password'}
             </h1>
-            <p className="text-xs text-white/60 mt-1 leading-relaxed">
+            <p className="text-[15px] text-[#8C9BB3] mt-1.5 leading-relaxed">
               {mode === 'login'
                 ? 'Sign in with your verified email and password to access your academic workspace.'
                 : mode === 'forgot-password'
@@ -432,19 +432,19 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
           {errorMsg && (
             <div
               role="alert"
-              className="mb-5 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs flex items-start gap-2.5"
+              className="mb-6 p-4 rounded-[10px] bg-red-500/10 border border-red-500/30 text-red-200 text-[14px] flex items-start gap-2.5"
             >
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
               <div className="flex-1 space-y-2">
                 <p className="leading-relaxed">{errorMsg}</p>
                 {!supabaseConfig.isConnected && onOpenBackendConfig && (
                   <button
                     type="button"
                     onClick={onOpenBackendConfig}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-[11px] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-[10px] bg-[#162033] hover:border-white/[0.16] border border-white/[0.08] text-[#EEF3FA] font-medium text-[14px] transition-colors cursor-pointer"
                   >
                     <span>Configure Connection</span>
-                    <ArrowRight className="w-3 h-3" />
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
@@ -455,9 +455,9 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
           {infoMsg && (
             <div
               role="status"
-              className="mb-5 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-xs flex items-start gap-2.5"
+              className="mb-6 p-4 rounded-[10px] bg-[#162033] border border-[#38E1F2]/30 text-[#EEF3FA] text-[14px] flex items-start gap-2.5"
             >
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#38E1F2] shrink-0 mt-0.5" />
               <span className="leading-relaxed">{infoMsg}</span>
             </div>
           )}
@@ -465,261 +465,261 @@ export const AuthPages: React.FC<AuthPagesProps> = ({
           {/* ============================================================
               1. CUSTOM XEUSAR LOGIN PAGE FORM
               ============================================================ */}
-              {mode === 'login' && (
-                <form onSubmit={handleLoginSubmit} className="space-y-4" noValidate>
-                  {/* Email Address */}
-                  <div>
-                    <label
-                      htmlFor="xeusar-login-email"
-                      className="block text-xs font-semibold text-white/85 mb-1.5"
-                    >
-                      Email Address
-                    </label>
-                    <div className="relative">
-                      <Mail className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="xeusar-login-email"
-                        type="email"
-                        required
-                        autoComplete="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@gmail.com"
-                        className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-sm sm:text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
-                      />
-                    </div>
-                  </div>
+          {mode === 'login' && (
+            <form onSubmit={handleLoginSubmit} className="space-y-4" noValidate>
+              {/* Email Address */}
+              <div>
+                <label
+                  htmlFor="xeusar-login-email"
+                  className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5"
+                >
+                  Email Address
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-[#8C9BB3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="xeusar-login-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@gmail.com"
+                    className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2]"
+                  />
+                </div>
+              </div>
 
-                  {/* Password */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label
-                        htmlFor="xeusar-login-password"
-                        className="block text-xs font-semibold text-white/85"
-                      >
-                        Password
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => onChangeMode('forgot-password')}
-                        className="text-[11px] font-medium text-cyan-300 hover:text-cyan-200 transition-colors cursor-pointer py-1"
-                      >
-                        Forgot Password?
-                      </button>
-                    </div>
-                    <div className="relative">
-                      <Lock className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="xeusar-login-password"
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        autoComplete="current-password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Enter your password"
-                        className="w-full min-h-[44px] pl-10 pr-11 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-sm sm:text-xs font-mono focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-white/45 hover:text-white cursor-pointer"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="w-4 h-4" />
-                        ) : (
-                          <Eye className="w-4 h-4" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Login Button */}
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full min-h-[44px] mt-2 py-3 px-5 rounded-xl bg-white hover:bg-white/90 disabled:opacity-50 text-black font-bold text-xs transition-all cursor-pointer shadow-[0_0_24px_rgba(255,255,255,0.2)] flex items-center justify-center gap-2"
+              {/* Password */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label
+                    htmlFor="xeusar-login-password"
+                    className="block text-[14px] font-medium text-[#EEF3FA]"
                   >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Logging in...</span>
-                      </>
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => onChangeMode('forgot-password')}
+                    className="text-[14px] font-medium text-[#8C9BB3] hover:text-[#EEF3FA] transition-colors cursor-pointer py-1 rounded-[8px]"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-[#8C9BB3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="xeusar-login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="w-full min-h-[44px] pl-10 pr-11 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#8C9BB3] hover:text-[#EEF3FA] cursor-pointer rounded-[8px]"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" />
                     ) : (
-                      <>
-                        <span>Login</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
+                      <Eye className="w-4 h-4" />
                     )}
                   </button>
+                </div>
+              </div>
 
-                  {/* Link to Signup Page */}
-                  <div className="pt-4 border-t border-white/10 text-center">
-                    <p className="text-xs text-white/60">
-                      Don't have a Xeusar account?{' '}
-                      <button
-                        type="button"
-                        onClick={() => onChangeMode('signup')}
-                        className="text-cyan-300 hover:text-cyan-200 font-semibold cursor-pointer underline underline-offset-4"
-                      >
-                        Sign Up
-                      </button>
-                    </p>
-                  </div>
-                </form>
-              )}
+              {/* Login Button */}
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full min-h-[44px] mt-2 py-2.5 px-5 rounded-[10px] bg-[#38E1F2] hover:bg-[#5ce8f7] disabled:opacity-50 text-[#04222A] font-semibold text-[14px] transition-colors cursor-pointer flex items-center justify-center gap-2"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Logging in...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Log in</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
 
-              {/* ============================================================
-                  3. FORGOT PASSWORD RECOVERY REQUEST FORM
-                  ============================================================ */}
-              {mode === 'forgot-password' && (
-                <form onSubmit={handleForgotPasswordSubmit} className="space-y-4" noValidate>
-                  <div>
-                    <label
-                      htmlFor="xeusar-recovery-email"
-                      className="block text-xs font-semibold text-white/85 mb-1.5"
-                    >
-                      Account Email Address
-                    </label>
-                    <div className="relative">
-                      <Mail className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="xeusar-recovery-email"
-                        type="email"
-                        required
-                        autoComplete="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@gmail.com"
-                        className="w-full pl-10 pr-3.5 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-xs focus:outline-none focus:border-[#00f0ff] focus:ring-1 focus:ring-[#00f0ff]"
-                      />
-                    </div>
-                  </div>
-
+              {/* Link to Signup Page */}
+              <div className="pt-4 border-t border-white/[0.08] text-center">
+                <p className="text-[14px] text-[#8C9BB3]">
+                  Don&apos;t have a Xeusar account?{' '}
                   <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full py-3 px-5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-50 text-black font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
+                    type="button"
+                    onClick={() => onChangeMode('signup')}
+                    className="text-[#EEF3FA] hover:text-[#38E1F2] font-semibold cursor-pointer underline underline-offset-4 rounded-[8px]"
                   >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Sending Recovery Link...</span>
-                      </>
+                    Sign up
+                  </button>
+                </p>
+              </div>
+            </form>
+          )}
+
+          {/* ============================================================
+              3. FORGOT PASSWORD RECOVERY REQUEST FORM
+              ============================================================ */}
+          {mode === 'forgot-password' && (
+            <form onSubmit={handleForgotPasswordSubmit} className="space-y-4" noValidate>
+              <div>
+                <label
+                  htmlFor="xeusar-recovery-email"
+                  className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5"
+                >
+                  Account Email Address
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-[#8C9BB3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="xeusar-recovery-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@gmail.com"
+                    className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2]"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full min-h-[44px] py-2.5 px-5 rounded-[10px] bg-[#38E1F2] hover:bg-[#5ce8f7] disabled:opacity-50 text-[#04222A] font-semibold text-[14px] transition-colors cursor-pointer flex items-center justify-center gap-2"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Sending recovery link...</span>
+                  </>
+                ) : (
+                  <>
+                    <KeyRound className="w-4 h-4" />
+                    <span>Send recovery email</span>
+                  </>
+                )}
+              </button>
+
+              <div className="pt-4 border-t border-white/[0.08] text-center">
+                <button
+                  type="button"
+                  onClick={() => onChangeMode('login')}
+                  className="min-h-[44px] text-[14px] text-[#8C9BB3] hover:text-[#EEF3FA] font-medium cursor-pointer inline-flex items-center gap-1.5 rounded-[8px]"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Return to log in</span>
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* ============================================================
+              4. SET NEW PASSWORD FORM (Password Recovery Callback)
+              ============================================================ */}
+          {mode === 'reset-password' && (
+            <form onSubmit={handleResetPasswordSubmit} className="space-y-4" noValidate>
+              <div>
+                <label
+                  htmlFor="xeusar-new-password"
+                  className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5"
+                >
+                  New Password <span className="text-[#38E1F2]">*</span>
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-[#8C9BB3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="xeusar-new-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Minimum 8 characters"
+                    className="w-full min-h-[44px] pl-10 pr-11 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#8C9BB3] hover:text-[#EEF3FA] cursor-pointer rounded-[8px]"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" />
                     ) : (
-                      <>
-                        <KeyRound className="w-4 h-4" />
-                        <span>Send Recovery Email</span>
-                      </>
+                      <Eye className="w-4 h-4" />
                     )}
                   </button>
+                </div>
+              </div>
 
-                  <div className="pt-4 border-t border-white/10 text-center">
-                    <button
-                      type="button"
-                      onClick={() => onChangeMode('login')}
-                      className="text-xs text-white/60 hover:text-white font-medium cursor-pointer inline-flex items-center gap-1.5"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                      <span>Return to Login</span>
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {/* ============================================================
-                  4. SET NEW PASSWORD FORM (Password Recovery Callback)
-                  ============================================================ */}
-              {mode === 'reset-password' && (
-                <form onSubmit={handleResetPasswordSubmit} className="space-y-4" noValidate>
-                  <div>
-                    <label
-                      htmlFor="xeusar-new-password"
-                      className="block text-xs font-semibold text-white/85 mb-1.5"
-                    >
-                      New Password <span className="text-cyan-400">*</span>
-                    </label>
-                    <div className="relative">
-                      <Lock className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="xeusar-new-password"
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        minLength={8}
-                        autoComplete="new-password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Minimum 8 characters"
-                        className="w-full pl-10 pr-10 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-xs font-mono focus:outline-none focus:border-[#00f0ff]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-white/45 hover:text-white cursor-pointer"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="w-4 h-4" />
-                        ) : (
-                          <Eye className="w-4 h-4" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="xeusar-confirm-new-password"
-                      className="block text-xs font-semibold text-white/85 mb-1.5"
-                    >
-                      Confirm New Password <span className="text-cyan-400">*</span>
-                    </label>
-                    <div className="relative">
-                      <Lock className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="xeusar-confirm-new-password"
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        required
-                        minLength={8}
-                        autoComplete="new-password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Repeat new password"
-                        className="w-full pl-10 pr-10 py-2.5 bg-white/[0.04] border border-white/15 rounded-xl text-white placeholder-white/30 text-xs font-mono focus:outline-none focus:border-[#00f0ff]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword((prev) => !prev)}
-                        aria-label={
-                          showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
-                        }
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-white/45 hover:text-white cursor-pointer"
-                      >
-                        {showConfirmPassword ? (
-                          <EyeOff className="w-4 h-4" />
-                        ) : (
-                          <Eye className="w-4 h-4" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
+              <div>
+                <label
+                  htmlFor="xeusar-confirm-new-password"
+                  className="block text-[14px] font-medium text-[#EEF3FA] mb-1.5"
+                >
+                  Confirm New Password <span className="text-[#38E1F2]">*</span>
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-[#8C9BB3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="xeusar-confirm-new-password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Repeat new password"
+                    className="w-full min-h-[44px] pl-10 pr-11 py-2.5 bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] rounded-[10px] text-[#EEF3FA] placeholder:text-[#8C9BB3]/60 text-[14px] focus:outline-none focus:border-[#38E1F2]"
+                  />
                   <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full py-3 px-5 rounded-xl bg-[#00f0ff] hover:bg-[#00f0ff]/90 disabled:opacity-50 text-black font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    aria-label={
+                      showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
+                    }
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#8C9BB3] hover:text-[#EEF3FA] cursor-pointer rounded-[8px]"
                   >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Updating Password...</span>
-                      </>
+                    {showConfirmPassword ? (
+                      <EyeOff className="w-4 h-4" />
                     ) : (
-                      <span>Save New Password</span>
+                      <Eye className="w-4 h-4" />
                     )}
                   </button>
-                </form>
-              )}
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full min-h-[44px] py-2.5 px-5 rounded-[10px] bg-[#38E1F2] hover:bg-[#5ce8f7] disabled:opacity-50 text-[#04222A] font-semibold text-[14px] transition-colors cursor-pointer flex items-center justify-center gap-2"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Updating password...</span>
+                  </>
+                ) : (
+                  <span>Save new password</span>
+                )}
+              </button>
+            </form>
+          )}
         </div>
       </div>
     </div>

@@ -4,16 +4,45 @@
   --breakpoint-xs: 24rem;
 }
 
+:root {
+  --bg: #0A1019;
+  --s1: #101826;
+  --s2: #162033;
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: rgba(255, 255, 255, 0.16);
+  --tx: #EEF3FA;
+  --mu: #8C9BB3;
+  --ac: #38E1F2;
+  --on: #04222A;
+  --subj-cs: #38E1F2;
+  --subj-math: #F5B544;
+  --subj-ai: #A78BFA;
+  --r: 14px;
+  --r-btn: 10px;
+  --r-chip: 8px;
+  --sp-1: 8px;
+  --sp-2: 12px;
+  --sp-3: 16px;
+  --sp-4: 24px;
+  --sp-5: 32px;
+  --sp-6: 48px;
+  --sp-7: 72px;
+}
+
 @layer base {
   html {
     overflow-x: clip;
     -webkit-text-size-adjust: 100%;
+    background-color: var(--bg);
+    color: var(--tx);
   }
 
   body {
     font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    color: #ffffff;
-    background-color: #030305;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--tx);
+    background-color: var(--bg);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
@@ -22,7 +51,7 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  h1, h2, .font-display {
+  h1, h2, h3, h4, .font-display {
     font-family: 'Outfit', system-ui, -apple-system, sans-serif;
   }
 
@@ -33,6 +62,11 @@
   input,
   textarea {
     touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 3px;
   }
 }
 
@@ -48,6 +82,11 @@
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
+.num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Safe-area spacing utilities for notched/home-indicator phones */
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -57,32 +96,29 @@
   margin-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Neon Cyber Glow Accents */
+/* Subtle typography/surface accents */
 .neon-text {
-  text-shadow: 0 0 24px rgba(0, 240, 255, 0.32), 0 0 48px rgba(59, 130, 246, 0.18);
+  text-shadow: none;
 }
 
 .neon-glow-card {
-  box-shadow: 0 0 32px rgba(0, 240, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.85);
 }
 
-/* Translucent Cyber Glass Surfaces */
+/* Solid Academic Surfaces over Background Flare */
 .glass-card {
-  background: linear-gradient(145deg, rgba(16, 20, 30, 0.72), rgba(7, 9, 14, 0.82));
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 22px;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  background-color: var(--s1);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: 0 20px 44px -28px rgba(0, 0, 0, 0.85);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 /* Prevent sticky :hover states on touch screens */
 @media (hover: hover) and (pointer: fine) {
   .glass-card:hover {
-    background: linear-gradient(145deg, rgba(20, 26, 38, 0.85), rgba(10, 13, 20, 0.92));
-    border-color: rgba(0, 240, 255, 0.38);
-    box-shadow: 0 0 30px rgba(0, 240, 255, 0.14), 0 16px 40px rgba(0, 0, 0, 0.7);
+    background-color: var(--s1);
+    border-color: var(--line2);
   }
 }
 
@@ -92,6 +128,20 @@
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 240, 255, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 /* Hide scrollbars cleanly across all browsers */

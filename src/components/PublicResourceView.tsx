@@ -21,6 +21,7 @@ import {
   getSubjectPath,
   isNoteIndexable
 } from '../lib/seoRoutes.ts';
+import { getSubjectDotColor } from '../lib/subjectColors.ts';
 
 interface PublicResourceViewProps {
   note: StudyNote | null;
@@ -75,11 +76,11 @@ export const PublicResourceView: React.FC<PublicResourceViewProps> = ({
 
   if (status === 'loading') {
     return (
-      <main className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-6 pb-24 md:pb-12 font-outfit text-white">
-        <div className="glass-card p-6 sm:p-8 animate-pulse space-y-4">
-          <div className="h-4 w-48 bg-white/10 rounded" />
-          <div className="h-8 w-3/4 bg-white/10 rounded" />
-          <div className="h-20 w-full bg-white/5 rounded-xl" />
+      <main className="relative z-10 flex-1 max-w-[1160px] w-full mx-auto px-6 md:pl-24 pt-6 pb-24 md:pb-12 font-outfit text-[#EEF3FA]">
+        <div className="rounded-[14px] bg-[#101826] border border-white/[0.08] p-6 sm:p-8 space-y-4">
+          <div className="h-4 w-48 bg-[#162033] rounded" />
+          <div className="h-8 w-3/4 bg-[#162033] rounded" />
+          <div className="h-20 w-full bg-[#162033] rounded-[10px]" />
         </div>
       </main>
     );
@@ -87,33 +88,33 @@ export const PublicResourceView: React.FC<PublicResourceViewProps> = ({
 
   if (status === 'restricted') {
     return (
-      <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-8 pb-24 md:pb-14 font-outfit text-white">
-        <div className="glass-card p-6 sm:p-10 text-center max-w-xl mx-auto">
-          <div className="w-14 h-14 rounded-full bg-amber-500/10 border border-amber-400/25 flex items-center justify-center mx-auto mb-4 text-amber-300">
-            <Lock className="w-6 h-6" />
+      <main className="relative z-10 flex-1 max-w-[1160px] w-full mx-auto px-6 md:pl-24 pt-8 pb-24 md:pb-14 font-outfit text-[#EEF3FA]">
+        <div className="rounded-[14px] bg-[#101826] border border-white/[0.08] p-6 sm:p-10 text-center max-w-xl mx-auto">
+          <div className="w-12 h-12 rounded-[10px] bg-[#162033] border border-white/[0.08] flex items-center justify-center mx-auto mb-4 text-[#8C9BB3]">
+            <Lock className="w-5 h-5" />
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-white mb-2">
-            Restricted Study Material
+          <h1 className="text-[22px] sm:text-[26px] font-semibold text-[#EEF3FA] mb-2">
+            Restricted study material
           </h1>
-          <p className="text-xs sm:text-sm text-white/65 leading-relaxed mb-6">
+          <p className="text-[15px] text-[#8C9BB3] leading-relaxed mb-6">
             This resource is private or restricted to authorized members and is excluded from public indexing.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <a
               href="/library"
               onClick={e => handleInternalLinkClick(e, '/library')}
-              className="px-5 py-2.5 text-xs font-bold text-black bg-white hover:bg-white/90 rounded-full transition-colors inline-flex items-center gap-2"
+              className="min-h-[44px] px-5 text-[14px] font-semibold text-[#04222A] bg-[#38E1F2] hover:opacity-90 rounded-[10px] transition-opacity inline-flex items-center gap-2"
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Browse Public Library</span>
+              <BookOpen className="w-4 h-4" />
+              <span>Browse public library</span>
             </a>
             {onSignIn && (
               <button
                 type="button"
                 onClick={onSignIn}
-                className="px-5 py-2.5 text-xs font-semibold text-white/85 bg-white/10 hover:bg-white/20 rounded-full transition-colors cursor-pointer"
+                className="min-h-[44px] px-5 text-[14px] font-medium text-[#EEF3FA] bg-[#162033] hover:bg-white/[0.08] border border-white/[0.08] rounded-[10px] transition-colors cursor-pointer"
               >
-                Sign In
+                Sign in
               </button>
             )}
           </div>
@@ -124,32 +125,32 @@ export const PublicResourceView: React.FC<PublicResourceViewProps> = ({
 
   if (status === 'not-found' || !note) {
     return (
-      <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-8 pb-24 md:pb-14 font-outfit text-white">
-        <div className="glass-card p-6 sm:p-10 text-center max-w-xl mx-auto">
-          <div className="w-14 h-14 rounded-full bg-white/5 border border-white/15 flex items-center justify-center mx-auto mb-4 text-white/50">
-            <Search className="w-6 h-6" />
+      <main className="relative z-10 flex-1 max-w-[1160px] w-full mx-auto px-6 md:pl-24 pt-8 pb-24 md:pb-14 font-outfit text-[#EEF3FA]">
+        <div className="rounded-[14px] bg-[#101826] border border-white/[0.08] p-6 sm:p-10 text-center max-w-xl mx-auto">
+          <div className="w-12 h-12 rounded-[10px] bg-[#162033] border border-white/[0.08] flex items-center justify-center mx-auto mb-4 text-[#8C9BB3]">
+            <Search className="w-5 h-5" />
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-white mb-2">
-            Study Material Not Found
+          <h1 className="text-[22px] sm:text-[26px] font-semibold text-[#EEF3FA] mb-2">
+            Study material not found
           </h1>
-          <p className="text-xs sm:text-sm text-white/65 leading-relaxed mb-6">
+          <p className="text-[15px] text-[#8C9BB3] leading-relaxed mb-6">
             The requested document could not be found or is no longer publicly available. Explore public past papers and study notes in the library instead.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <a
               href="/library"
               onClick={e => handleInternalLinkClick(e, '/library')}
-              className="px-5 py-2.5 text-xs font-bold text-black bg-white hover:bg-white/90 rounded-full transition-colors inline-flex items-center gap-2"
+              className="min-h-[44px] px-5 text-[14px] font-semibold text-[#04222A] bg-[#38E1F2] hover:opacity-90 rounded-[10px] transition-opacity inline-flex items-center gap-2"
             >
-              <BookOpen className="w-3.5 h-3.5" />
+              <BookOpen className="w-4 h-4" />
               <span>Study Library</span>
             </a>
             <a
               href="/past-papers"
               onClick={e => handleInternalLinkClick(e, '/past-papers')}
-              className="px-5 py-2.5 text-xs font-semibold text-cyan-300 bg-white/5 hover:bg-white/10 border border-white/15 rounded-full transition-colors"
+              className="min-h-[44px] px-5 text-[14px] font-medium text-[#EEF3FA] bg-[#162033] hover:bg-white/[0.08] border border-white/[0.08] rounded-[10px] transition-colors inline-flex items-center"
             >
-              Past Papers Archive
+              Past papers archive
             </a>
           </div>
         </div>
@@ -187,18 +188,18 @@ export const PublicResourceView: React.FC<PublicResourceViewProps> = ({
   };
 
   return (
-    <main className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 md:pl-24 md:pr-8 pt-6 pb-24 md:pb-14 font-outfit text-white">
+    <main className="relative z-10 flex-1 max-w-[1160px] w-full mx-auto px-6 md:pl-24 pt-6 pb-24 md:pb-14 font-outfit text-[#EEF3FA]">
       {/* Breadcrumb Navigation */}
       <nav
         aria-label="Breadcrumb"
-        className="flex flex-wrap items-center gap-1.5 text-xs text-white/55 mb-4 font-jetbrains"
+        className="flex flex-wrap items-center gap-1.5 text-[14px] text-[#8C9BB3] mb-5"
       >
         <a
           href="/library"
           onClick={e => handleInternalLinkClick(e, '/library')}
-          className="inline-flex items-center gap-1 text-white/75 hover:text-cyan-300 transition-colors"
+          className="inline-flex items-center gap-1.5 text-[#8C9BB3] hover:text-[#EEF3FA] transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft className="w-4 h-4" />
           <span>Study Library</span>
         </a>
         {note.materialType === 'past_exam' && (
@@ -207,9 +208,9 @@ export const PublicResourceView: React.FC<PublicResourceViewProps> = ({
             <a
               href="/past-papers"
               onClick={e => handleInternalLinkClick(e, '/past-papers')}
-              className="hover:text-cyan-300 transition-colors"
+              className="hover:text-[#EEF3FA] transition-colors"
             >
-              Past Papers
+              Past papers
             </a>
           </>
         )}
@@ -217,28 +218,38 @@ export const PublicResourceView: React.FC<PublicResourceViewProps> = ({
         <a
           href={subjectPath}
           onClick={e => handleInternalLinkClick(e, subjectPath)}
-          className="text-cyan-300 hover:text-cyan-200 transition-colors"
+          className="text-[#EEF3FA] hover:text-[#38E1F2] transition-colors inline-flex items-center gap-1.5"
         >
-          {subject}
+          <span
+            className="w-2 h-2 rounded-full shrink-0"
+            style={{ backgroundColor: getSubjectDotColor(subject) }}
+            aria-hidden="true"
+          />
+          <span>{subject}</span>
         </a>
         <ChevronRight className="w-3.5 h-3.5 text-white/25" />
-        <span className="text-white/80 truncate max-w-[260px] sm:max-w-md">{note.title}</span>
+        <span className="text-[#EEF3FA] truncate max-w-[260px] sm:max-w-md">{note.title}</span>
       </nav>
 
       {/* Primary Resource Header Card */}
-      <article className="glass-card p-5 sm:p-8 mb-6 shadow-2xl">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-jetbrains text-cyan-300 mb-3">
+      <article className="rounded-[14px] bg-[#101826] border border-white/[0.08] p-6 sm:p-8 mb-6">
+        <div className="flex flex-wrap items-center gap-2 text-[14px] text-[#8C9BB3] mb-3">
           <a
             href={subjectPath}
             onClick={e => handleInternalLinkClick(e, subjectPath)}
-            className="font-bold hover:underline"
+            className="font-medium text-[#EEF3FA] hover:underline inline-flex items-center gap-2"
           >
-            {subject}
+            <span
+              className="w-2 h-2 rounded-full shrink-0"
+              style={{ backgroundColor: getSubjectDotColor(subject) }}
+              aria-hidden="true"
+            />
+            <span>{subject}</span>
           </a>
           {courseDisplay && courseDisplay.toLowerCase() !== subject.toLowerCase() && (
             <>
               <span aria-hidden="true" className="text-white/25">·</span>
-              <span className="text-white/80">{courseDisplay}</span>
+              <span className="text-[#EEF3FA]">{courseDisplay}</span>
             </>
           )}
           <span aria-hidden="true" className="text-white/25">·</span>
@@ -250,50 +261,50 @@ export const PublicResourceView: React.FC<PublicResourceViewProps> = ({
                 note.materialType === 'past_exam' ? '/past-papers' : '/library'
               )
             }
-            className="text-white/75 hover:text-white transition-colors"
+            className="text-[#8C9BB3] hover:text-[#EEF3FA] transition-colors"
           >
             {materialLabel}
           </a>
           {note.programName && (
             <>
               <span aria-hidden="true" className="text-white/25">·</span>
-              <span className="text-white/65">{note.programName}</span>
+              <span className="text-[#8C9BB3]">{note.programName}</span>
             </>
           )}
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-snug mb-3">
+        <h1 className="text-[24px] sm:text-[32px] font-semibold tracking-[-0.03em] text-[#EEF3FA] leading-snug mb-3">
           {note.title}
         </h1>
 
-        <p className="text-sm text-white/75 leading-relaxed mb-5 max-w-3xl">
+        <p className="text-[15px] text-[#8C9BB3] leading-relaxed mb-6 max-w-3xl">
           {descriptiveSummary}
         </p>
 
         {/* Academic Metadata Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-4 border-y border-white/10 text-xs mb-6 font-jetbrains">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-4 border-y border-white/[0.08] text-[14px] mb-6">
           <div>
-            <div className="text-white/45 mb-0.5">Document File</div>
-            <div className="text-white/85 truncate" title={note.fileName}>
+            <div className="text-[#8C9BB3] mb-0.5">Document file</div>
+            <div className="text-[#EEF3FA] truncate" title={note.fileName}>
               {note.fileName || 'Study Document PDF'}
             </div>
           </div>
           <div>
-            <div className="text-white/45 mb-0.5">Format &amp; Length</div>
-            <div className="text-white/85 tabular-nums">
+            <div className="text-[#8C9BB3] mb-0.5">Format &amp; length</div>
+            <div className="text-[#EEF3FA] num text-[13px]">
               {note.pageCount} pages · {formattedSize}
             </div>
           </div>
           <div>
-            <div className="text-white/45 mb-0.5">Course / Year</div>
-            <div className="text-white/85 truncate">
-              {courseDisplay} · {note.academicYear}
+            <div className="text-[#8C9BB3] mb-0.5">Course &amp; year</div>
+            <div className="text-[#EEF3FA] truncate">
+              {courseDisplay} · <span className="num text-[13px]">{note.academicYear}</span>
             </div>
           </div>
           <div>
-            <div className="text-white/45 mb-0.5">Shared By</div>
-            <div className="text-white/85 truncate">
-              {note.uploaderName || 'Student Contributor'}
+            <div className="text-[#8C9BB3] mb-0.5">Shared by</div>
+            <div className="text-[#EEF3FA] truncate">
+              {note.uploaderName || 'Student contributor'}
             </div>
           </div>
         </div>
@@ -303,35 +314,37 @@ export const PublicResourceView: React.FC<PublicResourceViewProps> = ({
           <button
             type="button"
             onClick={() => onPreview(note)}
-            className="min-h-[42px] px-5 py-2.5 rounded-full bg-white text-black hover:bg-white/90 text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer active:scale-95"
+            className="min-h-[44px] px-5 rounded-[10px] bg-[#162033] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/[0.16] text-[#EEF3FA] text-[14px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Eye className="w-4 h-4" />
-            <span>Open PDF Viewer</span>
+            <span>Preview</span>
           </button>
 
           <button
             type="button"
             onClick={() => onDownload(note)}
-            className="min-h-[42px] px-5 py-2.5 rounded-full bg-[#00f0ff] hover:bg-[#00f0ff]/90 text-black text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer active:scale-95"
+            className="min-h-[44px] px-5 rounded-[10px] bg-[#38E1F2] hover:opacity-90 text-[#04222A] text-[14px] font-semibold inline-flex items-center gap-2 transition-opacity cursor-pointer"
           >
             <Download className="w-4 h-4" />
-            <span>Download PDF ({formattedSize})</span>
+            <span>
+              Download PDF (<span className="num">{formattedSize}</span>)
+            </span>
           </button>
 
           <button
             type="button"
             onClick={handleCopyCanonical}
-            className="min-h-[42px] px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white/85 text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="min-h-[44px] px-4 rounded-[10px] bg-[#162033] hover:bg-white/[0.08] border border-white/[0.08] text-[#EEF3FA] text-[14px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             {copiedLink ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Link Copied</span>
+                <Check className="w-4 h-4 text-[#38E1F2]" />
+                <span>Link copied</span>
               </>
             ) : (
               <>
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Copy Page Link</span>
+                <Share2 className="w-4 h-4 text-[#8C9BB3]" />
+                <span>Copy link</span>
               </>
             )}
           </button>
@@ -340,44 +353,45 @@ export const PublicResourceView: React.FC<PublicResourceViewProps> = ({
             <button
               type="button"
               onClick={() => onUpvote(note.id)}
-              className={`min-h-[42px] px-4 py-2.5 rounded-full border text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+              className={`min-h-[44px] px-4 rounded-[10px] border text-[14px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer ${
                 note.hasUpvoted
-                  ? 'border-cyan-400 bg-cyan-400/15 text-cyan-300'
-                  : 'border-white/15 bg-white/5 text-white/75 hover:text-white'
+                  ? 'border-[#38E1F2] bg-[#162033] text-[#EEF3FA]'
+                  : 'border-white/[0.08] bg-[#162033] text-[#8C9BB3] hover:text-[#EEF3FA]'
               }`}
             >
-              <ThumbsUp className={`w-3.5 h-3.5 ${note.hasUpvoted ? 'fill-cyan-400 text-cyan-400' : ''}`} />
-              <span className="tabular-nums">{note.upvotesCount}</span>
+              <ThumbsUp className={`w-4 h-4 ${note.hasUpvoted ? 'fill-[#38E1F2] text-[#38E1F2]' : ''}`} />
+              <span className="num text-[13px]">{note.upvotesCount}</span>
             </button>
           ) : (
-            <span className="min-h-[42px] px-4 py-2.5 rounded-full border border-white/10 bg-white/5 text-white/55 text-xs inline-flex items-center gap-2 tabular-nums">
-              <ThumbsUp className="w-3.5 h-3.5" />
-              <span>{note.upvotesCount}</span>
+            <span className="min-h-[44px] px-4 rounded-[10px] border border-white/[0.08] bg-[#162033] text-[#8C9BB3] text-[14px] inline-flex items-center gap-2">
+              <ThumbsUp className="w-4 h-4" />
+              <span className="num text-[13px]">{note.upvotesCount}</span>
             </span>
           )}
         </div>
       </article>
 
       {/* Crawl-friendly Structured Study Text & Sections */}
-      <section className="glass-card p-5 sm:p-8 mb-6 space-y-6">
+      <section className="rounded-[14px] bg-[#101826] border border-white/[0.08] p-6 sm:p-8 mb-6 space-y-6">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-white mb-2 flex items-center gap-2">
-            <FileText className="w-4 h-4 text-cyan-400" />
-            <span>Resource Summary &amp; Topics Covered</span>
+          <h2 className="text-[20px] font-semibold text-[#EEF3FA] mb-2 flex items-center gap-2">
+            <FileText className="w-4 h-4 text-[#38E1F2]" />
+            <span>Resource summary &amp; topics covered</span>
           </h2>
-          <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
-            This {materialLabel.toLowerCase()} resource in {subject} ({courseDisplay}) includes {note.pageCount}{' '}
-            pages prepared for {note.semester || 'academic coursework'} ({note.academicYear}). Instructors and study topics:{' '}
+          <p className="text-[15px] text-[#8C9BB3] leading-relaxed">
+            This {materialLabel.toLowerCase()} resource in {subject} ({courseDisplay}) includes{' '}
+            <span className="num">{note.pageCount}</span> pages prepared for{' '}
+            {note.semester || 'academic coursework'} (<span className="num">{note.academicYear}</span>). Instructors and study topics:{' '}
             {[note.professor, ...(note.tags || [])].filter(Boolean).join(', ') || subject}.
           </p>
         </div>
 
         {extractedSegments.length > 0 && (
-          <div className="pt-4 border-t border-white/10 space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-white">
-              Extracted Document Excerpts
+          <div className="pt-5 border-t border-white/[0.08] space-y-3">
+            <h2 className="text-[18px] font-semibold text-[#EEF3FA]">
+              Extracted document excerpts
             </h2>
-            <div className="space-y-2.5 text-xs sm:text-sm text-white/70 leading-relaxed">
+            <div className="space-y-2.5 text-[15px] text-[#8C9BB3] leading-relaxed">
               {extractedSegments.map((paragraph, idx) => (
                 <p key={idx}>{paragraph}</p>
               ))}
@@ -386,29 +400,29 @@ export const PublicResourceView: React.FC<PublicResourceViewProps> = ({
         )}
 
         {visiblePages.length > 0 && (
-          <div className="pt-4 border-t border-white/10 space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-white">
-              Section Guide &amp; Key Study Points
+          <div className="pt-5 border-t border-white/[0.08] space-y-3">
+            <h2 className="text-[18px] font-semibold text-[#EEF3FA]">
+              Section guide &amp; key study points
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {visiblePages.map(page => (
                 <div
                   key={page.pageNumber}
-                  className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2"
+                  className="p-4 rounded-[14px] bg-[#162033] border border-white/[0.08] space-y-2"
                 >
-                  <div className="text-[11px] font-jetbrains text-cyan-300">
+                  <div className="text-[13px] num text-[#8C9BB3]">
                     Page {page.pageNumber}
                   </div>
-                  <h3 className="text-sm font-bold text-white">
+                  <h3 className="text-[16px] font-semibold text-[#EEF3FA]">
                     {page.sectionTitle || note.title}
                   </h3>
                   {page.content && (
-                    <p className="text-xs text-white/65 leading-relaxed line-clamp-4">
+                    <p className="text-[14px] text-[#8C9BB3] leading-relaxed line-clamp-4">
                       {page.content}
                     </p>
                   )}
                   {Array.isArray(page.keyFormulasOrPoints) && page.keyFormulasOrPoints.length > 0 && (
-                    <ul className="list-disc list-inside text-[11px] text-white/55 space-y-0.5">
+                    <ul className="list-disc list-inside text-[14px] text-[#8C9BB3] space-y-1">
                       {page.keyFormulasOrPoints.slice(0, 4).map((pt, i) => (
                         <li key={i}>{pt}</li>
                       ))}
@@ -422,32 +436,32 @@ export const PublicResourceView: React.FC<PublicResourceViewProps> = ({
       </section>
 
       {/* Related Public Resources Internal Links */}
-      <section className="glass-card p-5 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 className="text-lg font-bold text-white">
-            More Public {subject} &amp; Exam Materials
+      <section className="rounded-[14px] bg-[#101826] border border-white/[0.08] p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <h2 className="text-[20px] font-semibold text-[#EEF3FA]">
+            More public {subject} materials
           </h2>
-          <div className="flex items-center gap-3 text-xs font-jetbrains">
+          <div className="flex items-center gap-3 text-[14px]">
             <a
               href={subjectPath}
               onClick={e => handleInternalLinkClick(e, subjectPath)}
-              className="text-cyan-300 hover:text-cyan-200 hover:underline"
+              className="text-[#EEF3FA] hover:text-[#38E1F2] hover:underline"
             >
-              All {subject} Notes
+              All {subject} notes
             </a>
             <span className="text-white/25" aria-hidden="true">·</span>
             <a
               href="/past-papers"
               onClick={e => handleInternalLinkClick(e, '/past-papers')}
-              className="text-white/75 hover:text-white hover:underline"
+              className="text-[#8C9BB3] hover:text-[#EEF3FA] hover:underline"
             >
-              Past Papers Archive
+              Past papers archive
             </a>
           </div>
         </div>
 
         {relatedNotes.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {relatedNotes.map(rel => {
               const relPath = getResourcePath(rel);
               const relSubj = getNoteCourseCategory(rel);
@@ -457,15 +471,23 @@ export const PublicResourceView: React.FC<PublicResourceViewProps> = ({
                   key={rel.id}
                   href={relPath}
                   onClick={e => handleInternalLinkClick(e, relPath)}
-                  className="p-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 hover:bg-white/[0.05] transition-all block"
+                  className="p-5 rounded-[14px] bg-[#162033] border border-white/[0.08] hover:border-white/[0.16] transition-colors block"
                 >
-                  <div className="text-[11px] font-jetbrains text-cyan-300 mb-1">
-                    {relSubj} · {relType}
+                  <div className="flex items-center justify-between gap-2 text-[14px] text-[#8C9BB3] mb-2">
+                    <span className="inline-flex items-center gap-2 text-[#EEF3FA]">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: getSubjectDotColor(relSubj) }}
+                        aria-hidden="true"
+                      />
+                      <span>{relSubj}</span>
+                    </span>
+                    <span>{relType}</span>
                   </div>
-                  <h3 className="text-sm font-bold text-white mb-1 line-clamp-1">
+                  <h3 className="text-[18px] font-semibold text-[#EEF3FA] mb-1 line-clamp-1">
                     {rel.title}
                   </h3>
-                  <p className="text-xs text-white/60 line-clamp-2">
+                  <p className="text-[14px] text-[#8C9BB3] line-clamp-2">
                     {rel.description || `${getNoteCourseDisplay(rel)} (${rel.pageCount} pages)`}
                   </p>
                 </a>
@@ -473,12 +495,12 @@ export const PublicResourceView: React.FC<PublicResourceViewProps> = ({
             })}
           </div>
         ) : (
-          <p className="text-xs text-white/60">
+          <p className="text-[15px] text-[#8C9BB3]">
             Browse all shared documents and past papers inside the{' '}
             <a
               href="/library"
               onClick={e => handleInternalLinkClick(e, '/library')}
-              className="text-cyan-300 underline"
+              className="text-[#EEF3FA] hover:text-[#38E1F2] underline"
             >
               Xeusar Study Library
             </a>

@@ -420,7 +420,7 @@ const HolographicScannerBoxSvg: React.FC = () => {
           scanProximity > 0.35
             ? '#ffffff'
             : isTopVertex || depthNorm > 0.55
-            ? '#00f0ff'
+            ? '#38E1F2'
             : 'rgba(255,255,255,0.7)'
         );
 
@@ -639,7 +639,7 @@ const HolographicScannerBoxSvg: React.FC = () => {
         y1="70"
         x2="148"
         y2="102"
-        stroke="#00f0ff"
+        stroke="#38E1F2"
         strokeWidth="2.8"
         strokeOpacity="0.52"
         strokeLinecap="round"
@@ -695,7 +695,7 @@ const HolographicScannerBoxSvg: React.FC = () => {
             cx="120"
             cy="54"
             r="2.6"
-            fill="#00f0ff"
+            fill="#38E1F2"
           />
         </g>
       ))}
@@ -712,26 +712,26 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   return (
     <section
       aria-labelledby="xeusar-products-heading"
-      className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-24 md:pb-20 font-outfit text-white flex flex-col justify-center min-h-[calc(100dvh-9rem)] md:min-h-[75vh]"
+      className="relative z-10 max-w-[1160px] w-full mx-auto px-6 pt-12 sm:pt-16 pb-24 md:pb-20 font-outfit text-[#EEF3FA] flex flex-col justify-center min-h-[calc(100dvh-9rem)] md:min-h-[75vh]"
     >
       {isComingSoon && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Column: Core Store Copy & Primary Action */}
-          <div className="lg:col-span-7 space-y-5 text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00f0ff]/10 border border-[#00f0ff]/35 text-xs font-semibold text-[#00f0ff] shadow-[0_0_20px_rgba(0,240,255,0.18)]">
+          <div className="lg:col-span-7 space-y-6 text-left">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[8px] bg-[#101826] border border-white/[0.08] text-[14px] font-medium text-[#EEF3FA]">
               <span>Xeusar Store</span>
-              <span aria-hidden="true" className="text-[#00f0ff]/40">·</span>
-              <span className="text-cyan-200">In development</span>
+              <span aria-hidden="true" className="text-[#8C9BB3]">·</span>
+              <span className="text-[#8C9BB3]">In development</span>
             </div>
 
             <h1
               id="xeusar-products-heading"
-              className="font-display text-[clamp(2rem,6vw,3.35rem)] font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-[#00f0ff] bg-clip-text text-transparent neon-text leading-[1.06] [text-wrap:balance]"
+              className="text-[clamp(2rem,5vw,3.5rem)] font-bold tracking-[-0.04em] text-[#EEF3FA] leading-[1.08] [text-wrap:balance]"
             >
               Practical study tools, thoughtfully built.
             </h1>
 
-            <p className="text-sm sm:text-base text-white/65 leading-relaxed max-w-xl">
+            <p className="text-[15px] sm:text-[16px] text-[#8C9BB3] leading-relaxed max-w-xl">
               We are preparing a focused collection of academic accessories and study aids designed to pair with the Xeusar platform. Details and release dates will be shared here as soon as the first lineup is ready.
             </p>
 
@@ -739,25 +739,21 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
               <button
                 type="button"
                 onClick={onBackToHome}
-                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#00f0ff] text-black hover:bg-cyan-300 shadow-[0_0_24px_rgba(0,240,255,0.4)] hover:shadow-[0_0_32px_rgba(0,240,255,0.65)] text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f0ff]"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 rounded-[10px] bg-[#38E1F2] text-[#04222A] hover:opacity-90 text-[14px] font-semibold transition-opacity cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Back to Overview</span>
+                <span>Back to overview</span>
               </button>
             </div>
           </div>
 
           {/* Right Column: Animated 3D Holographic Scanner Box */}
           <div className="lg:col-span-5 flex items-center justify-center">
-            <div className="glass-card neon-glow-card relative w-full max-w-[270px] sm:max-w-[310px] aspect-square rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center overflow-hidden border border-[#00f0ff]/25">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,240,255,0.14)_0%,transparent_65%)]"
-              />
+            <div className="relative w-full max-w-[270px] sm:max-w-[310px] aspect-square rounded-[14px] bg-[#101826] border border-white/[0.08] p-6 flex flex-col items-center justify-center overflow-hidden">
               <HolographicScannerBoxSvg />
 
               <div className="mt-2 text-center relative z-10">
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#00f0ff]/10 border border-[#00f0ff]/30 text-[11px] font-jetbrains text-[#00f0ff]">
+                <span className="inline-flex items-center px-3 py-1 rounded-[8px] bg-[#162033] border border-white/[0.08] text-[13px] font-medium text-[#8C9BB3]">
                   Release pending
                 </span>
               </div>

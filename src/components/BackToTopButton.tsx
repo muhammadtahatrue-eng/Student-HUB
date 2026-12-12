@@ -34,7 +34,11 @@ export const BackToTopButton: React.FC = () => {
   if (!isVisible) return null;
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
   return (
@@ -43,7 +47,7 @@ export const BackToTopButton: React.FC = () => {
       onClick={scrollToTop}
       aria-label="Back to top"
       title="Back to top"
-      className="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-40 w-11 h-11 rounded-full bg-black/80 border border-[#00f0ff]/40 text-[#00f0ff] hover:bg-[#00f0ff] hover:text-black shadow-[0_0_20px_rgba(0,240,255,0.28)] hover:shadow-[0_0_28px_rgba(0,240,255,0.6)] backdrop-blur-xl flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-95"
+      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:bottom-6 right-4 sm:right-6 z-40 w-11 h-11 rounded-full bg-[#101826] border border-white/[0.16] text-[#EEF3FA] hover:border-[#38E1F2] hover:bg-[#38E1F2] hover:text-[#04222A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38E1F2] focus-visible:outline-offset-[3px] shadow-[0_12px_28px_rgba(0,0,0,0.65)] flex items-center justify-center transition-colors duration-150 cursor-pointer"
     >
       <ArrowUp className="w-4 h-4" />
     </button>

@@ -28,6 +28,8 @@
     "node_modules",
     "dist",
     "docs",
-    "supabase/functions"
+    "supabase/functions",
+    "public/assets",
+    "assets"
   ]
 }
